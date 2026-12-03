@@ -873,7 +873,7 @@ html,body{height:100%}body{overflow:hidden}
 .sbf{margin-top:auto;display:grid;gap:5px}.sbf .keluar{text-decoration:none;justify-content:center}.sbf .keluar:hover{background:#ffffff26}.sbf .chip{background:#ffffff12;border-color:#ffffff1f;color:#dfe7ee;font-size:11.5px;border-radius:8px;padding:5px 8px;white-space:normal;line-height:1.3}
 .app.mini .menu span,.app.mini .menu .bd,.app.mini .sbh>div,.app.mini .sbf{display:none}.app.mini .menu button{justify-content:center;padding:10px 0}.app.mini .sbh{justify-content:center;padding:0}
 .main{min-width:0;height:100%;overflow:hidden}
-.view[hidden],#sv-tab{display:none!important}#hasil[data-pane=entri] .vh,#hasil[data-pane=unduh] .vh{display:none}
+.view[hidden],#sv-tab{display:none!important}.demo.dmo{background:#fff8e6;border:1px solid #f1d9ad;color:#6b4a00;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}#hasil[data-pane=entri] .vh,#hasil[data-pane=unduh] .vh{display:none}
 .view{display:none;height:100%;flex-direction:column;gap:10px;padding:12px 16px;margin:0}.view.on{display:flex}
 .vh{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.vh h2{font-size:17px}.vh p{margin:1px 0 0;color:var(--mut);font-size:12.5px}
 .st{display:flex;gap:5px;flex-wrap:wrap}.st button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12.5px;font-weight:500}.st button:hover{border-color:var(--accent)}.st button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -1141,10 +1141,38 @@ html,body{height:100%}body{overflow:hidden}
 .gdk{height:18px;margin:2px 0 4px}.gdk em{font-size:10.5px}.gdl{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;color:var(--mut)}.gdl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.gdl b{color:var(--ink)}
 .hmh{max-height:320px}.hmh td.c{min-width:14px;height:18px;padding:0}.hmh th{font-size:10px;padding:2px 3px}.hmh tr[data-bs]{cursor:pointer}
 @media(max-width:1250px){.bsk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- Formulir Isi Survei: ilustratif, berikon, beranimasi ---------- */
+.enh{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#e8f4f4,#f4f8fb 60%,#fff6e8);border:1px solid #d5e6e8;border-radius:16px;padding:12px 16px;margin-bottom:12px;overflow:hidden;animation:rkin .5s both}
+.enht{flex:1;min-width:0;display:grid;gap:3px}.enht>b{font:700 18px/1.2 var(--disp)}.enht span{font-size:12.5px;color:var(--mut)}.enht span b{color:var(--ink);font-weight:600}
+.enil{width:300px;max-width:42%;height:auto;flex:none}.entr{animation:endrv 5s ease-in-out infinite}.enrd{animation:enrd .8s linear infinite}.enzp{animation:enzp 1.4s ease-in-out infinite}
+@keyframes endrv{0%{transform:translateX(-60px)}55%,75%{transform:translateX(170px)}100%{transform:translateX(170px);opacity:0}}@keyframes enrd{to{transform:translateX(-20px)}}@keyframes enzp{50%{opacity:.25}}
+#en .en2{border-radius:16px;box-shadow:0 6px 20px #13212e0d}
+#en .enl{font-weight:600;color:var(--ink)}
+#en .alur .stp{position:relative;transition:transform .18s,box-shadow .18s;border-radius:14px}#en .alur .stp:hover{transform:translateY(-2px);box-shadow:0 8px 18px #13212e1a}
+#en .alur .stp .sti{position:relative;font-style:normal;font-size:24px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff;box-shadow:0 2px 6px #13212e1a;flex:none}
+#en .alur .stp .sti u{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#1f8a5b;color:#fff;font:700 11px/18px var(--sans,inherit);text-decoration:none;text-align:center;animation:sdin .4s both}
+#en .alur .stp.nx .sti{animation:enpul 1.6s ease-in-out infinite}@keyframes enpul{50%{box-shadow:0 0 0 7px #e9a43a33}}
+#en .alur .stp .stb2{display:block;height:5px;border-radius:3px;background:#0000001a;margin-top:5px;overflow:hidden;text-decoration:none}#en .alur .stp .stb2 q{display:block;height:100%;background:linear-gradient(90deg,#1f8a5b,#5cc08b);border-radius:3px;transition:width .8s cubic-bezier(.2,.7,.2,1)}#en .alur .stp .stb2 q::before,#en .alur .stp .stb2 q::after{content:none}
+#en .alur .stp.on .stb2{background:#ffffff40}
+#en details.sec{border-radius:14px;transition:box-shadow .2s,border-color .2s}#en details.sec[open]{box-shadow:0 6px 18px #13212e12}
+#en details.sec summary{position:relative;gap:10px}#en details.sec .sic{font-size:22px;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#eef5f5;flex:none;transition:transform .2s}#en details.sec[open] .sic{transform:scale(1.08) rotate(-4deg)}
+#en details.sec summary>b{flex:1 1 auto;min-width:0}#en details.sec summary .sc{flex:none;width:auto;font-style:normal;font-size:12px;color:var(--mut);background:#f1f4f6;border-radius:99px;padding:3px 9px}#en details.sec.s-ok summary .sc{background:#e9f5ee;color:#1f8a5b}
+#en details.sec .sbr{position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:2px;background:#eef2f5;overflow:hidden;text-decoration:none}#en details.sec .sbr q{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9a43a,#1f8a5b);transition:width .5s}#en details.sec .sbr q::before,#en details.sec .sbr q::after{content:none}
+#en details.sec[open] .fg{animation:enfg .35s ease-out both}@keyframes enfg{from{opacity:0;transform:translateY(-6px)}}
+#en .fg label,#en .lb{transition:transform .15s}#en .fl{display:flex;gap:5px;align-items:center}#en .fi{font-style:normal;font-size:14px}
+#en input:not([type=checkbox]):not([type=radio]),#en select{border-radius:10px;transition:border-color .15s,box-shadow .15s,background .15s}
+#en input:not([type=checkbox]):not([type=radio]):focus,#en select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #0e6f7326;outline:none}
+#en input[placeholder]:not(:placeholder-shown):not(:focus),#en select:not(:has(option[value=""]:checked)){border-color:#9fd3b5;background:#f6fcf8}
+#en .tile.ftl{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;border-radius:12px;background:linear-gradient(135deg,#fff,#f1f7f7);animation:rkin .4s both}#en .tile.ftl i{grid-row:span 2;font-style:normal;font-size:22px}
+#en .tr{border-radius:12px;animation:rkin .3s both}#en .tkl .tk{transition:transform .15s,box-shadow .15s}#en .tkl .tk:hover{transform:translateX(3px)}
+#en .sbar .btn.pri{box-shadow:0 4px 12px #0e6f7340;transition:transform .15s}#en .sbar .btn.pri:hover{transform:translateY(-1px)}
+@media(max-width:760px){.enil{display:none}.enh{padding:10px 12px}.enht>b{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.entr,.enrd,.enzp,#en .alur .stp.nx .sti{animation:none}}
 </style></head><body><div class="app" id="app">
 <header class="hb" id="topbar">
  <div class="hb1"><div class="hbb"><b>Pantau HDV</b><small>Depo–Gardu · IESR</small></div>
-  <nav class="tng" id="tng" role="tablist" aria-label="Menu"><button type="button" data-g="isi" role="tab" class="on" aria-selected="true"><i aria-hidden="true">📝</i><span>Isi Survei</span></button><button type="button" data-g="hasil" role="tab" aria-selected="false"><i aria-hidden="true">📊</i><span>Hasil Survei</span></button><button type="button" data-g="peta" role="tab" aria-selected="false"><i aria-hidden="true">🗺️</i><span>Depo &amp; Gardu</span></button><button type="button" data-g="unduh" role="tab" aria-selected="false"><i aria-hidden="true">⬇️</i><span>Unduh</span></button></nav>
+  <nav class="tng" id="tng" role="tablist" aria-label="Menu"><button type="button" data-g="hasil" role="tab" class="on" aria-selected="true"><i aria-hidden="true">📊</i><span>Hasil Survei</span></button><button type="button" data-g="isi" role="tab" aria-selected="false"><i aria-hidden="true">📝</i><span>Isi Survei</span></button><button type="button" data-g="peta" role="tab" aria-selected="false"><i aria-hidden="true">🗺️</i><span>Depo &amp; Gardu</span></button><button type="button" data-g="unduh" role="tab" aria-selected="false"><i aria-hidden="true">⬇️</i><span>Unduh</span></button></nav>
   <div class="hbi"><span class="chip" id="c-day">–</span><span class="chip" id="c-fase">–</span><span class="chip" id="c-live"><i class="dotl"></i><span>Menyambung…</span></span><a class="chip keluar" href="/keluar" title="Keluar dan kunci lagi halaman ini di perangkat ini">🔒 Keluar</a></div></div>
 </header>
 <main class="main" id="main">
@@ -1962,6 +1990,6 @@ head();gantt();mon();checks();setInterval(()=>{head();gantt()},6e4);
  if(!window.L){$('map').innerHTML='<p class="note" style="padding:16px">Pustaka peta (Leaflet) tidak termuat. Muat ulang halaman.</p>';try{side(null)}catch(e){console.error(e)}return}
  try{initMap(land);side(null)}catch(e){console.error(e);$('side').innerHTML='<p class="note">Peta gagal digambar ('+esc(e.message)+'). Menu lain, termasuk daftar depo di Monitoring, tetap bisa dipakai.</p>'}})();
 connect();
-{let h=decodeURIComponent(location.hash.slice(1)),pn;if(['detail-s','dash','mon','rfp','info'].includes(h))h='peta';if(!h||h==='isi'||h==='entri'){h='hasil';pn='entri'}else if(h==='unduh'){h='hasil';pn='unduh'}else if(h==='hasil'||h==='rek'||h==='detail'){h='hasil';pn='simpul'}if(h&&$(h)&&$(h).classList.contains('view'))goView(h,pn)}
+{let h=decodeURIComponent(location.hash.slice(1)),pn;if(['detail-s','dash','mon','rfp','info'].includes(h))h='peta';if(h==='isi'||h==='entri'){h='hasil';pn='entri'}else if(h==='unduh'){h='hasil';pn='unduh'}else if(!h||h==='hasil'||h==='rek'||h==='detail'){h='hasil';pn='simpul'}if(h&&$(h)&&$(h).classList.contains('view'))goView(h,pn)}
 </script>
 <script src="survei.js" defer></script><script src="unduh.js" defer></script></body></html>

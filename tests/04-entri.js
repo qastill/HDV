@@ -3,19 +3,19 @@ const auto=require('./auto.js');const {chromium,devices}=require('playwright');c
 const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 const ctx=await b.newContext({viewport:{width:1400,height:1000}});await ctx.addInitScript(()=>{window.SV_TUNDA=45000});const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});p.on('dialog',d=>d.accept());
 await p.goto(URL);await p.waitForTimeout(3500);const T=id=>p.evaluate(i=>document.getElementById(i)?.textContent||'',id);
-ok((await T('hs-sub')).includes('Belum ada entri')||/lembar diary/.test(await T('hs-sub')),'bagian Hasil survei tampil: '+(await T('hs-sub')).slice(0,70));
+ok(/Contoh data/.test(await T('hs'))||/lembar diary/.test(await T('hs-sub')),'dashboard Hasil survei langsung tampil (contoh data berlabel bila belum ada diary)');await p.click('#tng [data-g="isi"]');await p.waitForTimeout(300);
 // masuk
 await pilihPool(p,POOL);await p.fill('#en-pin',PIN);await p.fill('#en-enm','Uji Otomatis');await p.click('#en-login button[type=submit]');await p.waitForTimeout(1500);
 ok(/admin/.test(await T('en-st')),'masuk dengan PIN → '+(await T('en-st')).replace(/\n/g,' | '));
 // F1
 await p.click('.tab[data-tab=f1]');const set=async(k,v)=>{const el=p.locator(`#en-body [data-k="${k}"]`).first();const tag=await el.evaluate(e=>e.type==='hidden'?'SEG':e.tagName);if(tag==='SEG')await p.click(`#en-body .seg[data-seg="${k}"] button[data-v="${v}"]`);else if(tag==='SELECT')await el.selectOption(v);else await el.fill(String(v))};
-for(const [k,v] of [['perusahaan','PT Uji Rahasia'],['nama_pool','Pool Uji'],['kab','Subang'],['prov','Jawa Barat'],['lat','-6.2637'],['lon','107.1758'],['jenis_usaha','3pl'],['pola','P'],['hdv_rigid','20'],['hdv_tt','40'],['pln_va','197000'],['beban_kw','120'],['jarak_gardu_m','150'],['ruang_charger','Y'],['n_hdv','60'],['t_hdv','50']])await set(k,v);
+for(const [k,v] of [['perusahaan','PT Uji Rahasia'],['nama_pool','Pool Uji'],['kab','Subang'],['prov','Jawa Barat'],['lat','-6.2637'],['lon','107.1758'],['jenis_usaha','3pl'],['pola','P'],['hdv_rigid','20'],['hdv_tt','40'],['pln_va','197000'],['beban_kw','120'],['jarak_gardu_m','150'],['ruang_charger','Y']])await set(k,v);
 await p.locator('#en-body [data-k=komoditas] input[value="6"]').check();
-const f1c=await T('f1-calc');ok(/60 unit/.test(f1c)&&/50 \+ 5 = 55/.test(f1c)&&/Sukatani/.test(f1c)&&!/500/.test(f1c),'F1 hitung otomatis: armada, sampel+cadangan, GI terdekat → '+f1c.replace(/\n/g,' ').slice(0,150));
+const f1c=await T('f1-calc');ok(/60 unit/.test(f1c)&&/Sukatani · 2,9 km/.test(f1c)&&/120 MVA/.test(f1c)&&/197 kVA/.test(f1c),'F1 hitung otomatis: armada, GI terdekat, kapasitas GI, daya tersambung → '+f1c.replace(/\n/g,' ').slice(0,150));
 await p.click('#f1f button[type=submit]:not([data-next])');await p.waitForTimeout(300);ok(await p.evaluate(()=>[...document.querySelectorAll('#f1f details.sec')].every(d=>/s-(ok|isi|kosong)/.test(d.className))&&/s-(ok|isi)/.test(document.querySelector('#f1f details.sec').className)&&document.querySelector('#en-alur [data-tab=f1]').classList.contains('s-ok')),'F1 tersimpan: langkah 1 hijau, tiap bagian diberi warna isian');
 // F2: dua truk
 await p.click('.tab[data-tab=f2]');
-for(const t of [{kelas:'H',status:'U',jenis:'T',bodi:'car carrier',merek:'Hino',tahun:2019,jbb:26,bbm:'S',kml:3.2,pola:'P',komoditas:'6',rute:'Patimban → Cikarang',odo0:120000,gps:'Y',parkir:'A',tiba_h0:'19.30'},{kelas:'H',status:'U',jenis:'R',bodi:'box',merek:'Isuzu',tahun:2021,jbb:16,bbm:'S',kml:4.0,pola:'P',komoditas:'6',rute:'Patimban → Karawang',odo0:80000,gps:'T',parkir:'A',tiba_h0:'18.10'}]){for(const [k,v] of Object.entries(t))await set(k,v);await p.click('#f2f button[data-lagi]');await p.waitForTimeout(250)}
+for(const t of [{kelas:'H',status:'U',jenis:'T',bodi:'car carrier',tahun:2019,bbm:'S',kml:3.2,pola:'P',komoditas:'6',odo0:120000,parkir:'A',tiba_h0:'19.30'},{kelas:'H',status:'U',jenis:'R',bodi:'box',tahun:2021,bbm:'S',kml:4.0,pola:'P',komoditas:'6',odo0:80000,parkir:'A',tiba_h0:'18.10'}]){for(const [k,v] of Object.entries(t))await set(k,v);await p.click('#f2f button[data-lagi]');await p.waitForTimeout(250)}
 ok((await p.locator('#en-tkl .tk[data-truk]:not([data-truk="+"])').count())===2,'F2: dua truk terdaftar di daftar truk pool, kode otomatis '+(await p.locator('#en-tkl .tk .tkn b').allInnerTexts()).join(', '));
 // F3 hari 1 truk 1
 ok((await T('en-tkl')).includes('0 dari 14 lembar'),'daftar truk: 0 dari 14 lembar');
@@ -52,7 +52,7 @@ ok(/60/.test(row)&&/197/.test(row)&&/Sukatani/.test(row),'tabel kebutuhan daya p
  ok(/2 \/ 50/.test(x.row)&&/Berjalan/.test(x.row)&&/Daftarkan 48 truk lagi/.test(x.row)&&/lembar diary lagi/.test(x.row),'daftar tugas mengikuti entri: '+x.row.slice(0,150));
  ok(/1 \/ 10/.test(x.cek)&&/2 \/ 500/.test(x.cek)&&new RegExp(POOL+' · Daftarkan 48 truk lagi').test(x.todo),'ketentuan RFP dan urutan tugas ikut terhitung')}
 // pengunjung tanpa PIN: lihat hasil, tidak lihat identitas
-const c2=await b.newContext({viewport:{width:1400,height:1000}});const v=auto(await c2.newPage());await v.goto(URL);await v.waitForTimeout(3500);
+const c2=await b.newContext({viewport:{width:1400,height:1000}});const v=auto(await c2.newPage());await v.goto(URL);await v.waitForTimeout(3500);await v.click('#tng [data-g="isi"]');await v.waitForTimeout(300);
 const pub=await v.evaluate(P=>({hs:document.getElementById('hs').textContent+document.getElementById('sv-tg').textContent,st:surveiDebug.state(),html:document.body.textContent}),POOL);
 ok(/3 \/ 3\.500/.test(pub.hs)&&!pub.st.auth,'pengunjung tanpa PIN melihat hasil yang sama (mode baca)');
 ok(!JSON.stringify(pub.st.S).includes('PT Uji Rahasia')&&!pub.html.includes('PT Uji Rahasia')&&!JSON.stringify(pub.st.S).includes('Uji Otomatis'),'nama perusahaan & enumerator TIDAK terkirim ke pengunjung tanpa PIN');
