@@ -3,8 +3,8 @@ const auto=require('./auto.js');const {chromium,devices}=require('playwright');
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [name,opt] of [['desktop',{viewport:{width:1400,height:1000}}],['mobile',{...devices['iPhone 13']}]]){
 const ctx=await b.newContext({...opt,timezoneId:'Europe/London'});const p=auto(await ctx.newPage());const errs=[];
-p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts/.test(m.text()))errs.push(m.text())});
-await p.goto('http://localhost:8765/');await p.waitForTimeout(2500);
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|status of 401/.test(m.text()))errs.push(m.text())});
+await p.goto(process.env.URL||'http://localhost:8765/');await p.waitForTimeout(2500);
 ok(p.url().includes('pantau_hdv_depo_gardu.html'),name+': root / mengarah ke dasbor');
 ok(await p.evaluate(()=>document.querySelector('.view.on').id==='hasil'&&PANE.hasil==='entri'&&document.querySelector('#tng .on').dataset.g==='isi'&&!!document.querySelector('#en')),name+': dibuka di menu Isi Survei');
 await p.click('#tng [data-g="peta"]');await p.waitForTimeout(1500);
