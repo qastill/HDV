@@ -38,7 +38,7 @@ const U=(process.env.URL||'http://localhost:8765/'),PIN=process.env.PIN||'uji-12
  ok(a.b==='06.30'&&a.t==='08.15'&&a.m==='06.00',name+`: jam bisa diketik 0630/815/600 → ${a.b}, ${a.t}, ${a.m}`);ok(a.dari==='Tanjung Priok'&&a.rows===2,name+': “Dari” baris berikutnya terisi otomatis dari “Ke”');
  await p.fill('#e-t1-b','0930');await p.waitForTimeout(100);ok(await p.locator('#f3-rows .tr').count()===3,name+': mengisi baris terakhir memunculkan baris kosong baru');
  await p.fill('#e-t1-ke','Pool');await p.fill('#e-t1-t','1100');await p.fill('#e-t1-odo','50080');await p.fill('#e-odo_akhir','50080');await p.fill('#e-tiba_parkir','1100');await p.locator('#e-parkir').selectOption('A');
- a=await tx('#f3-chk');ok(/80 km/.test(a)&&/2 perjalanan/.test(a)&&/Lolos/.test(a),name+': cek logika ringkas: '+a.replace(/\n+/g,' · '));
+ a=await tx('#f3-chk');ok(/80 km/.test(a)&&/\b2\s+perjalanan/.test(a)&&/Lolos/.test(a)&&/Hasil hari ini/.test(a)&&/kWh/.test(a)&&/waktu ngecas/.test(a),name+': hasil hari ini langsung keluar saat diketik: '+a.replace(/\n+/g,' · '));
  await p.locator('#f3-h button[data-h="3"]').click();await p.waitForTimeout(200);ok(dlg===1&&await p.evaluate(()=>document.querySelector('#f3-h button.on').textContent==='1'),name+': pindah hari saat isian belum disimpan → ditanya dulu, isian tidak hilang');
  await p.locator('#f3f button[data-next]').click();await p.waitForTimeout(400);L=await st();
  a=await p.evaluate(()=>({h:document.querySelector('#f3-h button.on').textContent,ok:[...document.querySelectorAll('#f3-h button.ok')].map(x=>x.textContent).join(','),odo:document.getElementById('e-odo_awal').value,dd:[...document.querySelectorAll('#en-tkl .tk.on .dd i')].map(i=>i.className||'-').join(' '),tl:document.getElementById('en-tkl').innerText}));
