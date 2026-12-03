@@ -2,7 +2,7 @@ const auto=require('./auto.js');const {chromium}=require('playwright');const {ex
 const start=env=>{try{execSync("pkill -f 'node server.js'")}catch(e){}const c=spawn('node',['server.js'],{cwd:__dirname,env:{...process.env,...env},stdio:'ignore',detached:true});c.unref();return new Promise(r=>setTimeout(r,1500))};
 (async()=>{let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};try{fs.unlinkSync(require('path').join(__dirname,'.data.json'))}catch(e){}
 await start({NOREADY:'1'});const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1400,height:1000}});const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('http://localhost:8765/');await p.waitForTimeout(3500);const T=id=>p.evaluate(i=>document.getElementById(i)?.textContent||'',id);
+await p.goto('http://localhost:8765/');await p.waitForTimeout(3500);await p.click('#tng [data-g="isi"]');await p.waitForTimeout(300);const T=id=>p.evaluate(i=>document.getElementById(i)?.textContent||'',id);
 ok(/Server belum aktif · tersimpan di perangkat/.test(await T('en-st')),'server belum aktif → status jelas: '+(await T('en-st')).replace(/\n/g,' | '));
 await p.click('#en-pool');await p.fill('#en-pq','P2');await p.click('#en-pl [data-pool="P2"]');await p.fill('#en-pin','pin-saya');await p.click('#en-login button[type=submit]');await p.waitForTimeout(800);
 const set=async(k,v)=>{const el=p.locator(`#en-body [data-k="${k}"]`).first();if((await el.evaluate(e=>e.tagName))==='SELECT')await el.selectOption(v);else await el.fill(String(v))};

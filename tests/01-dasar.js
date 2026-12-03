@@ -1,4 +1,4 @@
-// dasar: halaman dibuka di Isi Survei, 4 menu, peta depo + gardu, kartu depo, tanpa galat
+// dasar: halaman dibuka di dashboard Hasil Survei, 4 menu, peta depo + gardu, kartu depo, tanpa galat
 const auto=require('./auto.js');const {chromium,devices}=require('playwright');
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [name,opt] of [['desktop',{viewport:{width:1400,height:1000}}],['mobile',{...devices['iPhone 13']}]]){
@@ -6,7 +6,7 @@ const ctx=await b.newContext({...opt,timezoneId:'Europe/London'});const p=auto(a
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|status of 401/.test(m.text()))errs.push(m.text())});
 await p.goto(process.env.URL||'http://localhost:8765/');await p.waitForTimeout(2500);
 ok(p.url().includes('pantau_hdv_depo_gardu.html'),name+': root / mengarah ke dasbor');
-ok(await p.evaluate(()=>document.querySelector('.view.on').id==='hasil'&&PANE.hasil==='entri'&&document.querySelector('#tng .on').dataset.g==='isi'&&!!document.querySelector('#en')),name+': dibuka di menu Isi Survei');
+ok(await p.evaluate(()=>document.querySelector('.view.on').id==='hasil'&&PANE.hasil==='simpul'&&document.querySelector('#tng .on').dataset.g==='hasil'&&!!document.querySelector('#hs .hsp')&&!document.querySelector('#hs .kos')),name+': dibuka di dashboard Hasil Survei (tanpa kartu "Belum ada entri")');
 await p.click('#tng [data-g="peta"]');await p.waitForTimeout(1500);
 const s=await p.evaluate(()=>({cw:document.querySelector('#map canvas').getBoundingClientRect().width,n:D.DP.length,gi:D.GI.length,open:document.getElementById('layers').open,hs:document.documentElement.scrollWidth>innerWidth}));
 ok(s.cw>300,name+': canvas peta terlihat ('+s.cw+'px)');ok(s.n===114&&s.gi>900,name+`: ${s.n} depo dan ${s.gi} gardu induk tertanam`);ok(!s.hs,name+': tanpa scroll horizontal');

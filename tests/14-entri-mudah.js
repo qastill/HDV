@@ -19,9 +19,9 @@ const U=(process.env.URL||'http://localhost:8765/'),PIN=process.env.PIN||'uji-12
  ok(NP.test(P2)&&f1&&f1.data.nama_pool==='Pool Uji Cikande Baru'&&/Pool Uji Cikande Baru/.test(await tx('#en-pool')),name+`: mengetik nama yang belum terdata membuat pool baru ${P2}`);
  await p.click('#en-pool');await p.fill('#en-pq','cikande');await p.waitForTimeout(150);ok(await p.evaluate(id=>{const o=document.querySelector('#en-pl .pko');return o&&o.dataset.pool===id&&o.classList.contains('act')},P2),name+': pool baru langsung muncul di daftar, paling atas saat dicari');await p.keyboard.press('Escape');await p.waitForTimeout(150);
  // 3. langkah 1: data pool
- a=await lk();ok(a.on==='f1'&&a.nx==='f1'&&a.st==='isi,kosong,kosong'&&/Isi ini dulu/.test(a.txt)&&/1 Data pool.*2 Data truk.*3 Diary 7 hari/.test(a.txt),name+': pool baru dibuka di langkah 1 “Data pool”, ditandai “Isi ini dulu” → '+a.txt.slice(0,120));
+ a=await lk();ok(a.on==='f1'&&a.nx==='f1'&&a.st==='isi,kosong,kosong'&&/Isi ini dulu/.test(a.txt)&&/Data depo.*Data truk.*Diary 7 hari/.test(a.txt),name+': pool baru dibuka di langkah 1 “Data depo”, ditandai “Isi ini dulu” → '+a.txt.slice(0,120));
  a=await p.evaluate(()=>[...document.querySelectorAll('#f1f details.sec')].map(d=>d.open+':'+d.className+':'+d.querySelector('.sc').textContent));
- ok(a.length===5&&a[0].startsWith('true:sec s-isi')&&a.slice(1).every(x=>x.startsWith('false')),name+': data pool dibagi 5 bagian berpenanda isian; bagian yang belum lengkap terbuka '+a[0]);
+ ok(a.length===4&&a[0].startsWith('true:sec s-isi')&&a.slice(1).every(x=>x.startsWith('false')),name+': data depo dibagi 4 bagian berpenanda isian; bagian yang belum lengkap terbuka '+a[0]);
  await p.locator('#e-kab').fill('Serang');await p.waitForTimeout(100);ok(/2 \/ \d+ terisi/.test(await tx('#f1f details.sec .sc')),name+': hitungan isian bagian ikut bertambah saat mengetik');
  await p.locator('#f1f button[data-next]').click();await p.waitForTimeout(400);a=await lk();
  ok(a.on==='f2'&&a.nx==='f2'&&a.st.startsWith('ok,')&&/Data pool tersimpan/.test(await tx('#en-msg')),name+': “Simpan, lanjut” → langkah 1 hijau ✓, pindah ke langkah 2 “Data truk”');
