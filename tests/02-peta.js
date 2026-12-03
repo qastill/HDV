@@ -43,7 +43,7 @@ if(MODE==='real'){await p.evaluate(()=>{document.getElementById('layers').open=t
  const s2=await p.evaluate(()=>({base:document.getElementById('map').dataset.base,imgs:document.querySelectorAll('#map img.leaflet-tile-loaded').length}));ok(s2.base==='sat'&&s2.imgs>3,name+': citra satelit termuat ('+s2.imgs+')');await p.screenshot({path:`m-${MODE}-${name}-sat.png`});
  await p.click('input[name=base][value=osm]');await p.waitForTimeout(1500)}
 // tabel → terbang ke depo
-await p.locator('#tb tbody tr').nth(3).click();await p.waitForTimeout(MODE==='real'?5000:1800);ok(await p.evaluate(()=>map.getZoom()>=11),name+': klik tabel → zoom ke depo (z='+await p.evaluate(()=>map.getZoom())+')');
+await p.evaluate(()=>{smode='daftar';side(null)});await p.waitForTimeout(300);await p.locator('#s-list .dli').nth(3).click();await p.waitForTimeout(MODE==='real'?5000:1800);ok(await p.evaluate(()=>map.getZoom()>=11),name+': klik daftar depo → zoom ke depo (z='+await p.evaluate(()=>map.getZoom())+')');
 await p.evaluate(()=>document.getElementById('map').scrollIntoView({block:'center'}));await p.waitForTimeout(400);await p.screenshot({path:`m-${MODE}-${name}-3.png`});
 ok(errs.length===0,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
 await b.close();process.exit(fail?1:0)})();

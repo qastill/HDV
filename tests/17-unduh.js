@@ -1,4 +1,4 @@
-// unduhan keluaran RFP: peta .shp/GeoJSON, Excel banyak lembar, formulir cetak F1–F3, dan cakupan komoditas/operator di tracker
+// unduhan keluaran RFP: peta .shp/GeoJSON, Excel banyak lembar, formulir cetak F1–F3, dan cakupan komoditas/operator di Hasil Survei
 const {chromium}=require('playwright');const auto=require('./auto.js');let n=0,f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?n++:f++};const U=(process.env.URL||'http://localhost:8765/');
 // pembaca ZIP tanpa kompresi (format yang ditulis unduh.js)
 function bukaZip(b){const o={};let p=0;while(b.readUInt32LE(p)===0x04034b50){const met=b.readUInt16LE(p+8),len=b.readUInt32LE(p+18),nl=b.readUInt16LE(p+26),xl=b.readUInt16LE(p+28),nm=b.slice(p+30,p+30+nl).toString('utf8');if(met!==0)throw new Error('terkompresi');o[nm]=b.slice(p+30+nl+xl,p+30+nl+xl+len);p+=30+nl+xl+len}return o}
@@ -17,8 +17,8 @@ function bukaZip(b){const o={};let p=0;while(b.readUInt32LE(p)===0x04034b50){con
  z=bukaZip(await ambil('geojson'));ok(L.every((l,i)=>{const g=JSON.parse(z[l+'.geojson'].toString('utf8'));return g.type==='FeatureCollection'&&g.features.length===J[i]&&g.features[0].geometry.type===(l==='transmisi'?'LineString':'Point')}),'GeoJSON: 5 lapisan dengan jumlah fitur yang sama');
  // 3. Excel
  z=bukaZip(await ambil('xlsx'));const wb=z['xl/workbook.xml'].toString('utf8'),nama=[...wb.matchAll(/<sheet name="([^"]+)"/g)].map(m=>m[1]),baris=i=>(z[`xl/worksheets/sheet${i+1}.xml`].toString('utf8').match(/<row /g)||[]).length;
- ok(nama.join('|')==='Baca saya|Diary harian|Perjalanan|Truk|Pool|Statistik survei|Depo|Statistik depo|Gardu induk|Trafo GI|Penyulang|GD per GI|Profil 15 menit|Gardu distribusi|GD sebaran|Kamus data'&&z['[Content_Types].xml']&&z['xl/styles.xml'],'Excel: 16 lembar ('+nama.slice(1,6).join(', ')+', …)');
- ok(baris(6)===N.dp+1&&baris(8)===N.gi+1&&baris(9)===N.tr+1&&baris(10)===2248+1&&baris(11)>100&&baris(12)>=121&&baris(13)===N.gd+1&&baris(7)>20&&baris(15)>60,`Excel: lembar Depo ${baris(6)-1} baris, Gardu induk ${baris(8)-1}, Trafo GI ${baris(9)-1}, Penyulang ${baris(10)-1}, GD per GI ${baris(11)-1}, Profil 15 menit ${baris(12)-1}, Gardu distribusi ${baris(13)-1}; statistik depo dan kamus data terisi`);
+ ok(nama.join('|')==='Baca saya|Diary harian|Perjalanan|Truk|Pool|Statistik survei|Depo|Statistik depo|Gardu induk|Trafo GI|Gardu distribusi|GD sebaran|Kamus data'&&z['[Content_Types].xml']&&z['xl/styles.xml'],'Excel: 13 lembar ('+nama.slice(1,6).join(', ')+', …)');
+ ok(baris(6)===N.dp+1&&baris(8)===N.gi+1&&baris(9)===N.tr+1&&baris(10)===N.gd+1&&baris(7)>20&&baris(12)>60,`Excel: lembar Depo ${baris(6)-1} baris, Gardu induk ${baris(8)-1}, Trafo GI ${baris(9)-1}, Gardu distribusi ${baris(10)-1}; statistik depo dan kamus data terisi`);
  {const s=z['xl/worksheets/sheet7.xml'].toString('utf8');ok(/<c r="A1" t="inlineStr" s="1">/.test(s)&&/<c r="[A-Z]+2"><v>-?\d/.test(s)&&!/NaN|undefined|Infinity/.test(s)&&/state="frozen"/.test(s),'Excel: judul kolom tebal dan dibekukan, angka tersimpan sebagai angka, tanpa NaN')}
  ok(baris(5)>=2&&/kelompok/.test(z['xl/worksheets/sheet6.xml'].toString('utf8')),'Excel: lembar Statistik survei tersedia (kelompok: semua, kelas truk, pola operasi, pool)');
  // 4. Formulir cetak
@@ -28,9 +28,9 @@ function bukaZip(b){const o={};let p=0;while(b.readUInt32LE(p)===0x04034b50){con
  ok(await p.evaluate(()=>['xlsx','shp','geojson','cetak'].every(k=>{const b=document.querySelector(`#sv-un [data-unduh="${k}"]`);return b&&b.offsetHeight>0})&&document.querySelectorAll('#sv-un [data-csv]').length===6),'Unduh data: tombol Excel, Shapefile, GeoJSON, formulir cetak, dan 6 CSV');
  const [hal]=await Promise.all([c.waitForEvent('page'),p.click('#sv-un [data-unduh="cetak"]')]);await hal.waitForLoadState();ok(/Diary harian truk/.test(await hal.content())&&await hal.locator('.bar button').count()===1,'tombol formulir cetak membuka halaman baru dengan tombol Cetak');await hal.close();
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#sv-un [data-unduh="shp"]')]);ok(/^peta-depo-gardu-shp-\d{4}-\d\d-\d\d\.zip$/.test(dl.suggestedFilename()),'tombol Shapefile mengunduh '+dl.suggestedFilename());
- // 5. Tracker: cakupan komoditas dan operator besar
- await p.evaluate(()=>goView('hasil','trk'));await p.waitForTimeout(300);
- const t=await p.evaluate(()=>({ch:document.querySelectorAll('.t5ch span').length,h:document.querySelector('.t5ch').previousElementSibling.textContent,k:[...document.querySelectorAll('.t5k li')].map(l=>l.innerText.replace(/\s+/g,' ')),j:document.querySelector('.t5k').previousElementSibling.textContent,f1:window.svSkema().F1.flatMap(s=>s[1]).some(x=>x.k==='op_besar')}));
- ok(t.ch===10&&/^Komoditas \d\/8 · operator besar \d\/3$/.test(t.h)&&t.k.length===10&&/dari 10 terpenuhi/.test(t.j)&&t.k.some(x=>/8 komoditas utama terwakili/.test(x))&&t.k.some(x=>/3 operator logistik besar/.test(x))&&t.f1,'Tracker: cakupan 8 komoditas RFP dan 3 operator besar ('+t.h+'); F1 punya isian operator besar');
+ // 5. Hasil Survei: cakupan target RFP (500 truk, 8 komoditas, 3 operator besar)
+ await p.evaluate(()=>goView('hasil','simpul'));await p.waitForTimeout(400);
+ const t=await p.evaluate(()=>({k:[...document.querySelectorAll('#hs>.kpis .kpi')].map(x=>x.innerText.replace(/\s+/g,' ')),f1:window.svSkema().F1.flatMap(s=>s[1]).some(x=>x.k==='op_besar')}));
+ ok(t.k.length===6&&t.k.some(x=>/\/ 500 truk disurvei/.test(x))&&t.k.some(x=>/\d \/ 8 komoditas utama tercakup/.test(x))&&t.k.some(x=>/\d \/ 3 operator besar/.test(x))&&t.f1,'Hasil Survei: cakupan target RFP terlihat ('+t.k.slice(0,4).join(' | ')+'); F1 punya isian operator besar');
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'tanpa gulir mendatar');ok(!errs.length,'tanpa galat JS '+errs.join(' | '));
  console.log(`\n${n} lolos, ${f} gagal`);await b.close();process.exit(f?1:0)})();
