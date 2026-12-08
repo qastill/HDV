@@ -9,8 +9,10 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
 - Isian yang tidak dipakai analisa (sumbu, merek, rute, GPS, dsb.) tidak diambil.
 - Aman dijalankan ulang: entri dari wilayah yang sama diganti.
 
-Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB
-        (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat)
+Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02]
+        (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat.
+         --op-besar = kode pool di rekap yang milik operator logistik/forwarder besar; rekap belum punya
+         kolomnya. Bila lembar F1 punya kolom "Operator besar" (Ya/Tidak), kolom itu yang dipakai.)
 """
 import datetime, json, math, re, sys, warnings
 import openpyxl
@@ -75,7 +77,7 @@ def pola(v):
     return POLA.get(v) or POLA.get(v.split('/')[0]) or (POLA.get(v[:1]) if v else None)
 
 
-def main(xlsx, wil='KLB'):
+def main(xlsx, wil='KLB', op_besar=()):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -98,7 +100,8 @@ def main(xlsx, wil='KLB'):
              'parkir_unit': num(f.get('Truk parkir malam')), 'jam_operasi': f.get('Jam operasi pool'),
              'pln_va': num(f.get('Daya PLN (VA)')), 'jarak_gardu_m': num(f.get('Jarak ke tiang/gardu PLN (m)')),
              'ruang_charger': YA(f.get('Ruang untuk charger?')), 'rencana_ev': 'Y' if str(f.get('Rencana truk listrik?') or '').lower().startswith('ya') else 'B',
-             'setuju': YA(f.get('Persetujuan ditandatangani')), 'tgl': tgl(f.get('Tanggal survei')), 'enum': f.get('Enumerator')}
+             'setuju': YA(f.get('Persetujuan ditandatangani')),
+             'op_besar': YA(f.get('Operator besar')) or ('Y' if f['Kode pool'] in op_besar else None), 'tgl': tgl(f.get('Tanggal survei')), 'enum': f.get('Enumerator')}
         if lat is not None and lon is not None:
             g = min(GI20, key=lambda g: hav(lat, lon, g['lat'], g['lon']))
             d.update(gi_n=re.sub(r'^GI\s+', '', g['n']).title(), gi_km=round(hav(lat, lon, g['lat'], g['lon']), 2), gi_mva=g.get('cap') or g.get('mva'), gi_ld=g.get('ld'))
@@ -159,6 +162,8 @@ def main(xlsx, wil='KLB'):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (2, 3):
+    arg = [a for a in sys.argv[1:] if not a.startswith('--op-besar=')]
+    ob = [x.strip() for a in sys.argv[1:] if a.startswith('--op-besar=') for x in a.split('=', 1)[1].split(',') if x.strip()]
+    if len(arg) not in (1, 2):
         sys.exit(__doc__)
-    main(sys.argv[1], *(sys.argv[2:3] or []))
+    main(arg[0], *(arg[1:2] or ['KLB']), op_besar=ob)
