@@ -11,3 +11,4 @@ tests/*.png
 # Foto/lampiran kiriman tim tidak disimpan di repo
 *.jpeg
 *.jpg
+*.docx

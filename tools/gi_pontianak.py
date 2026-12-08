@@ -23,7 +23,7 @@ def main():
     for nama, tr, lat, lon in TABEL:
         g = next((x for x in D['GI'] if x['n'].upper() in (nama, nama[3:])), None)
         if g is None:
-            g = {'id': 'GI-KLM-9001', 'n': nama, 'v': '150/20', 'pr': 'Kalimantan Barat', 'sy': 'Kalbar', 'lat': lat, 'lon': lon}
+            g = {'id': 'GI-KLM-9001', 'n': nama, 'v': '150/20', 'pr': 'Kalimantan Barat', 'sy': 'Khatulistiwa', 'lat': lat, 'lon': lon}
             D['GI'] = [x for x in D['GI'] if x['id'] != g['id']] + [g]
             baru.append(nama)
         else:
