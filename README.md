@@ -4,7 +4,7 @@ Dasbor pemantauan untuk pekerjaan survei truk berat (MDV/HDV) dan pemetaan depo�
 
 ## Isi situs
 
-Disederhanakan agar fokus ke tujuan RFP: **mengumpulkan travel diary 500 truk, memetakan depo dan gardu induk terdekat (jarak dan kapasitas MVA), lalu menghitung pola operasi, waktu ngecas paling efektif, dan kebutuhan listrik bila 100% truk listrik.** Data cukup diketik di Isi Survei; hasilnya langsung dihitung ulang.
+Disederhanakan agar fokus ke tujuan RFP: **mengumpulkan travel diary 500 truk, memetakan depo dan gardu induk terdekat (jarak dan kapasitas MVA), lalu menghitung pola operasi, waktu ngecas paling efektif, dan kebutuhan listrik bila 100% truk listrik.** Data cukup diketik di Isi Survei, atau rekap Excel lapangan diimpor dengan `tools/impor_rekap.py`; hasilnya langsung dihitung ulang. Data yang sudah masuk: rekap **Kalimantan Barat** (1 pool BBM di Pontianak, 52 truk tangki, 350 hari diary, 2.375 singgah).
 
 | Menu | Isi |
 |---|---|
@@ -29,6 +29,8 @@ Menu lama (Grid, Rekomendasi, Tracker/Jadwal/Tugas/Lapor harian, Detail depo) su
 | `tools/gabung_gardu_gi.py` | Menambahkan ringkasan gardu distribusi 20 kV per gardu induk (jumlah, kapasitas, sebaran beban, beban siang dan malam) ke data yang tertanam di halaman. |
 | `tools/gabung_amr.py` | Menambahkan profil beban 15 menit tiap trafo gardu induk dari rekaman meter (`combined.xlsx`). Kode gardu di berkas meter dicocokkan ke gardu induk di peta (kode GL, kode GI, atau tabel `PETA` di skrip); hanya jam yang disimpan, tanpa tanggal. Meter yang kosong, macet, atau titiknya kurang dari 80% dibuang. |
 | `tools/kota_gi.py` | Menambahkan kota/kabupaten tiap gardu induk yang punya beban harian (kolom CITY lembar GARDU INDUK berkas `DATA GI DAN TRAFO.xlsx`) sebagai saringan kota di tab Profil Beban Gardu. |
+| `tools/impor_rekap.py` | Mengimpor rekap survei lapangan (Excel F1–F3 per regional) ke data tertanam (D.SV) sehingga langsung dihitung di Hasil Survei. Kode pool P01… diberi kode web N+wilayah+huruf (Kalimantan Barat P01 → **NKLBA**), kode asal disimpan. Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) tidak dimuat; koordinat hanya untuk menghitung GI 20 kV terdekat. Pakai: `python3 -I tools/impor_rekap.py "Rekap ….xlsx" KLB`. |
+| `tools/gi_pontianak.py` | Memperbarui kapasitas/jumlah trafo GI 150/20 kV sekitar Pontianak sesuai tabel PLN (Sei Raya 3×60, Siantan 2×60, Cendana 30, Kota Baru 30+30+60, Senggiring/Mempawah 30+30+60 MVA) dan menambahkan GI Senggiring. |
 | `tools/pilih_depo_berdata.py` | Mengisi beban gardu distribusi yang kosong dari berkas Excel. Bisa juga membatasi tampilan ke depo yang datanya ada; `--semua` menampilkan lagi seluruh depo dan gardu induk (keadaan sekarang). |
 | `unduh.js` | Unduhan keluaran: peta depo & gardu (.shp dalam .zip, GeoJSON), satu berkas Excel banyak lembar, dan formulir kertas F1–F3. Tanpa pustaka luar. |
 | `tests/` | Uji otomatis. Tidak ikut ter-deploy. |

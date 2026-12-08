@@ -1,0 +1,164 @@
+"""Impor rekap survei lapangan (Excel F1–F3, format "Rekap Survei HDV IESR 2026 (F1–F3) - Regional …")
+ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil Survei.
+
+- Lembar "F1 Pool", "F2 Truk", "F3 Harian", "F3 Singgah" diubah ke format entri web (f1/f2/f3).
+- Kode pool di rekap (P01 … P10) diberi kode web yang sah untuk server survei: N + 3 huruf wilayah +
+  huruf urut (mis. Kalimantan Barat P01 → NKLBA). Kode asal disimpan di isian `kode_asal`.
+- Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) TIDAK ikut dimuat;
+  koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat.
+- Isian yang tidak dipakai analisa (sumbu, merek, rute, GPS, dsb.) tidak diambil.
+- Aman dijalankan ulang: entri dari wilayah yang sama diganti.
+
+Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB
+        (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat)
+"""
+import datetime, json, math, re, sys, warnings
+import openpyxl
+
+HTML = 'pantau_hdv_depo_gardu.html'
+HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+
+
+def hm(v):
+    if v is None or v == '':
+        return None
+    if isinstance(v, datetime.time):
+        return f'{v.hour:02d}.{v.minute:02d}'
+    if isinstance(v, datetime.datetime):
+        return f'{v.hour:02d}.{v.minute:02d}'
+    m = re.match(r'^(\d{1,2})[:.](\d{2})', str(v).strip())
+    return f'{int(m.group(1)):02d}.{m.group(2)}' if m else None
+
+
+def tgl(v):
+    if isinstance(v, (datetime.datetime, datetime.date)):
+        return v.strftime('%Y-%m-%d')
+    return str(v)[:10] if v else None
+
+
+def num(v):
+    if v is None or v == '' or isinstance(v, bool):
+        return None
+    try:
+        return float(str(v).replace(',', '.')) if not isinstance(v, (int, float)) else v
+    except ValueError:
+        return None
+
+
+def kode(v):
+    """'8 Energi & tambang (BBM)' → '8'"""
+    m = re.match(r'^\s*(\d+)', str(v or ''))
+    return m.group(1) if m else None
+
+
+def hav(a, b, c, d):
+    r = math.pi / 180
+    x = math.sin((c - a) * r / 2) ** 2 + math.cos(a * r) * math.cos(c * r) * math.sin((d - b) * r / 2) ** 2
+    return 12742 * math.asin(math.sqrt(x))
+
+
+def baris(ws):
+    it = ws.iter_rows(values_only=True)
+    h = [str(x or '').strip() for x in next(it)]
+    for r in it:
+        if r and r[0]:
+            yield dict(zip(h, r))
+
+
+POLA = {'pelabuhan': 'P', 'quasi-shuttle': 'Q', 'regional': 'R', 'regional/jarak jauh': 'R', 'lainnya': 'L', 'p': 'P', 'q': 'Q', 'r': 'R', 'l': 'L'}
+USAHA = {'pemilik barang': 'pemilik', 'angkutan/3pl': '3pl', 'forwarder': 'forwarder', 'lainnya': 'lain'}
+YA = lambda v: 'Y' if str(v or '').strip().lower() in ('ya', 'sudah', 'y') else ('T' if v else None)
+
+
+def pola(v):
+    v = str(v or '').strip().lower()
+    return POLA.get(v) or POLA.get(v.split('/')[0]) or (POLA.get(v[:1]) if v else None)
+
+
+def main(xlsx, wil='KLB'):
+    s = open(HTML, encoding='utf-8').read()
+    m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
+    D = json.loads(m.group(2))
+    GI20 = [g for g in D['GI'] if re.search(r'/20$', g.get('v') or '')]
+    warnings.simplefilter('ignore')
+    wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
+    ts = int(datetime.datetime.now().timestamp() * 1000)
+    SV = {k: v for k, v in (D.get('SV') or {}).items() if not v['pool'].startswith('N' + wil)}
+    peta = {}
+    for f in baris(wb['F1 Pool']):
+        if not f.get('Nama pool') and not f.get('Truk terdaftar (F2)'):
+            continue
+        n = int(re.sub(r'\D', '', f['Kode pool']) or 0)
+        pid = 'N' + wil + HURUF[n - 1]
+        peta[f['Kode pool']] = pid
+        lat, lon = num(f.get('Lat')), num(f.get('Lon'))
+        d = {'kode_asal': f['Kode pool'], 'kab': f.get('Kab/Kota'), 'prov': f.get('Provinsi'),
+             'jenis_usaha': USAHA.get(str(f.get('Jenis usaha') or '').strip().lower()), 'pola': pola(f.get('Pola dominan')),
+             'komoditas': [k for k in [kode(x) for x in str(f.get('Komoditas (kode)') or '').split(',')] if k],
+             'parkir_unit': num(f.get('Truk parkir malam')), 'jam_operasi': f.get('Jam operasi pool'),
+             'pln_va': num(f.get('Daya PLN (VA)')), 'jarak_gardu_m': num(f.get('Jarak ke tiang/gardu PLN (m)')),
+             'ruang_charger': YA(f.get('Ruang untuk charger?')), 'rencana_ev': 'Y' if str(f.get('Rencana truk listrik?') or '').lower().startswith('ya') else 'B',
+             'setuju': YA(f.get('Persetujuan ditandatangani')), 'tgl': tgl(f.get('Tanggal survei')), 'enum': f.get('Enumerator')}
+        if lat is not None and lon is not None:
+            g = min(GI20, key=lambda g: hav(lat, lon, g['lat'], g['lon']))
+            d.update(gi_n=re.sub(r'^GI\s+', '', g['n']).title(), gi_km=round(hav(lat, lon, g['lat'], g['lon']), 2), gi_mva=g.get('cap') or g.get('mva'), gi_ld=g.get('ld'))
+        d['_rigid'], d['_tt'] = num(f.get('Armada rigid')), num(f.get('Armada tractor+trailer'))
+        SV['f1:' + pid] = {'k': 'f1', 'pool': pid, 'id': pid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
+    truk, kelas = {}, {}
+    for t in baris(wb['F2 Truk']):
+        pid = peta.get(t.get('Kode pool'))
+        if not pid:
+            continue
+        tid = pid + '-' + str(t['Kode truk']).split('-')[-1].zfill(3)
+        truk[t['Kode truk']] = tid
+        gvw = num(t.get('GVW (ton)'))
+        th = re.search(r'(19|20)\d{2}', str(t.get('Merek & tahun') or ''))
+        d = {'kode_asal': t['Kode truk'], 'kelas': 'H' if gvw and gvw > 12 else 'M' if gvw and gvw > 3.5 else None,
+             'status': 'C' if str(t.get('Status') or '').lower().startswith('cad') else 'U', 'jenis': (t.get('Jenis (R/T)') or '')[:1] or None,
+             'bodi': t.get('Bodi'), 'tahun': int(th.group(0)) if th else None, 'bbm': t.get('BBM'), 'kml': num(t.get('Konsumsi (km/L)')),
+             'pola': pola(t.get('Pola')), 'komoditas': kode(t.get('Komoditas')), 'odo0': num(t.get('Odometer awal (km)')), 'parkir': t.get('Parkir malam')}
+        SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '')}}
+    # armada F1: rigid dibagi MDV/HDV menurut kelas truk sampel di F2 (JBB >12 t = HDV); tractor+trailer = HDV
+    for k, v in SV.items():
+        if v['k'] != 'f1' or not v['pool'].startswith('N' + wil):
+            continue
+        d, pid = v['data'], v['pool']
+        rg = [x['data'] for x in SV.values() if x['k'] == 'f2' and x['pool'] == pid and x['data'].get('jenis') == 'R']
+        sm = sum(1 for x in rg if x.get('kelas') == 'M') / len(rg) if rg else 0
+        rigid, tt = d.pop('_rigid', None), d.pop('_tt', None)
+        if rigid is not None:
+            d['mdv_rigid'], d['hdv_rigid'] = round(rigid * sm), rigid - round(rigid * sm)
+        if tt is not None:
+            d['hdv_tt'] = tt
+    trip = {}
+    for r in baris(wb['F3 Singgah']):
+        tid = truk.get(r['Kode truk'])
+        if not tid:
+            continue
+        d = {'b': hm(r.get('Jam berangkat')), 'dari': r.get('Dari'), 'ke': r.get('Ke (tempat/kawasan/kota)'), 't': hm(r.get('Jam tiba')),
+             'odo': num(r.get('Odometer saat tiba (km)')), 'keg': kode(r.get('Kegiatan (kode)')), 'lama': num(r.get('Lama bongkar/muat (menit)')),
+             'bbm': num(r.get('Isi BBM (liter)')), 'muat': r.get('Muatan (K/S/P)')}
+        trip.setdefault((tid, int(r['Hari ke'])), []).append((int(r.get('No') or 0), {k: v for k, v in d.items() if v not in (None, '')}))
+    nh = 0
+    for h in baris(wb['F3 Harian']):
+        tid = truk.get(h['Kode truk'])
+        if not tid:
+            continue
+        hr = int(h['Hari ke (1–7)'])
+        jalan = str(h.get('Truk jalan?') or '').lower().startswith('ya')
+        d = {'tgl': tgl(h.get('Tanggal')), 'status': 'J' if jalan else 'T', 'alasan': None if jalan else {'libur': 'libur', 'servis': 'servis', 'tak ada order': 'order'}.get(str(h.get('Alasan tidak jalan') or '').strip().lower(), 'lain'),
+             'odo_awal': num(h.get('Odometer awal hari (km)')), 'mulai': hm(h.get('Jam mulai kerja')), 'odo_akhir': num(h.get('Odometer akhir hari (km)')),
+             'tiba_parkir': hm(h.get('Jam tiba parkir malam')), 'parkir': h.get('Parkir malam (A/B/C/D)'), 'lokasi_parkir': None if h.get('Parkir malam (A/B/C/D)') == 'A' else h.get('Lokasi parkir malam'),
+             'kualitas': h.get('Kualitas (A/B/C)'), 'trips': [x[1] for x in sorted(trip.get((tid, hr), []), key=lambda x: x[0])]}
+        SV[f'f3:{tid}:{hr}'] = {'k': 'f3', 'pool': tid.split('-')[0], 'id': f'{tid}:{hr}', 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
+        nh += 1
+    D['SV'] = SV
+    s = s[:m.start(2)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
+    open(HTML, 'w', encoding='utf-8').write(s)
+    print(f'{len(peta)} pool, {len(truk)} truk, {nh} hari diary, {sum(len(v) for v in trip.values())} singgah dimuat ({peta}).')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    main(sys.argv[1], *(sys.argv[2:3] or []))
