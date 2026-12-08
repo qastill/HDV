@@ -5,21 +5,30 @@ const auto=require('./auto.js');const {chromium,devices}=require('playwright');c
 for(const [name,opt] of [['laptop',{viewport:{width:1366,height:768}}],['ponsel',{...devices['iPhone 13']}]]){
 const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(URL);await p.waitForTimeout(3500);
-// 1. data yang tidak dipakai lagi tidak ikut dimuat
-let a=await p.evaluate(()=>({k:Object.keys(D),gi:D.GI.some(g=>'hs' in g),bytes:document.documentElement.outerHTML.length}));
-ok(!['PY','GDA','AMR','TD','GK'].some(k=>a.k.includes(k))&&!a.gi&&['GI','DP','GD','LN','GL','TR'].every(k=>a.k.includes(k)),name+`: data penyulang, gardu distribusi per GI, rekaman 15 menit, dan beban harian tidak dimuat (${(a.bytes/1e6).toFixed(2)} MB)`);
-// 2. Hasil Survei: target RFP + 6 tab hasil yang mengikuti data
+// 1. data analisa grid tambahan dimuat lagi, nama dan sistem GI seragam
+let a=await p.evaluate(()=>{const K=D.GI.filter(g=>g.pr==='Kalimantan Barat');return{k:Object.keys(D),gi:D.GI.some(g=>'hs' in g),bytes:document.documentElement.outerHTML.length,pre:D.GI.filter(g=>/^(GI|GIS|GITET|GISTET)\s/i.test(g.n)).length,up:K.filter(g=>g.n===g.n.toUpperCase()&&!/\d/.test(g.n)).length,sy:[...new Set(K.map(g=>g.sy))].join(),beda:D.DP.filter(d=>{const G=D.GI.find(x=>x.id===d.gi_id);return G&&(G.n!==d.gi_n||(G.mva&&G.mva!==d.gi_mva))}).length,pop:giPop(D.GI.find(g=>g.n==='Siantan')).replace(/<[^>]+>/g,' ')}});
+ok(['PY','GDA','AMR','TD','GK','SYS','GI','DP','GD','LN','GL','TR'].every(k=>a.k.includes(k))&&a.gi&&a.bytes<3.2e6,name+`: data penyulang, gardu distribusi per GI, rekaman 15 menit, beban harian, dan kondisi sistem dimuat (${(a.bytes/1e6).toFixed(2)} MB)`);
+ok(!a.pre&&!a.up&&a.sy==='Khatulistiwa'&&!a.beda,name+': nama GI seragam (tanpa awalan GI/GIS/GITET, tanpa huruf besar semua), sistem Kalimantan Barat = Khatulistiwa, nama dan kapasitas GI di data depo sama dengan peta');
+ok(/GI Siantan/.test(a.pop)&&/belum ada/.test(a.pop)&&/Sistem Khatulistiwa/.test(a.pop)&&/22\.00/.test(a.pop)&&!/NaN|undefined/.test(a.pop),name+': kartu GI tanpa data beban: kapasitas + kondisi sistem + saran jam ngecas');
+// 2. Hasil Survei: target RFP + 7 tab hasil yang mengikuti data
 await p.click('#tng [data-g="hasil"]');await p.waitForTimeout(1500);
 a=await p.evaluate(()=>({k:[...document.querySelectorAll('#hs>.kpis .kpi')].map(x=>x.innerText.replace(/\s+/g,' ')),t:[...document.querySelectorAll('#hs .hsp [data-nav]')].map(b=>b.textContent.trim()),demo:!!document.getElementById('hf-demo')}));
 ok(a.k.length===6&&/106 \/ 500 truk disurvei/.test(a.k[0])&&/728 \/ 3\.500 hari diary terisi/.test(a.k[1])&&/1 \/ 3 operator besar/.test(a.k[3]),name+': angka target RFP (contoh 54 truk + rekap Kalimantan 52 truk; pool Kalimantan = operator besar): '+[0,1,3].map(i=>a.k[i]).join(' | '));
-ok(a.t.join('|')==='✅ Kesimpulan|🚛 Pola operasi|🔌 Waktu ngecas|⚡ Kebutuhan listrik|🏭 Depo vs gardu|📈 Statistik'&&!a.demo,name+': 6 tab hasil bernama jelas, tanpa tombol contoh tampilan');
-for(const [pn,re] of [['simpul',/cocok untuk truk listrik/],['kondisi',/BERAPA JAUH TRUK BERJALAN PER HARI|Berapa jauh truk berjalan per hari/i],['charging',/Jam berapa truk tiba di pool/i],['proyeksi',/Bila seluruhnya beralih ke listrik/i],['daya',/Kebutuhan daya tiap pool/i],['statistik',/Statistik deskriptif travel diary/i]]){
+ok(a.t.join('|')==='✅ Kesimpulan|📑 Analisa akhir|🚛 Pola operasi|🔌 Waktu ngecas|⚡ Kebutuhan listrik|🏭 Depo vs gardu|📈 Statistik'&&!a.demo,name+': 7 tab hasil bernama jelas, tanpa tombol contoh tampilan');
+for(const [pn,re] of [['simpul',/cocok untuk truk listrik/],['akhir',/Bisakah truk di pool ini diganti truk listrik/],['kondisi',/BERAPA JAUH TRUK BERJALAN PER HARI|Berapa jauh truk berjalan per hari/i],['charging',/Jam berapa truk tiba di pool/i],['proyeksi',/Bila seluruhnya beralih ke listrik/i],['daya',/Kebutuhan daya tiap pool/i],['statistik',/Statistik deskriptif travel diary/i]]){
  await p.evaluate(pn=>goView('hasil',pn),pn);await p.waitForTimeout(300);const t=await p.evaluate(pn=>document.querySelector(`#hs .pane[data-pane="${pn}"]`).innerText,pn);
  ok(re.test(t)&&!/NaN|undefined|Infinity/.test(t),name+`: tab ${pn} terisi dari data survei`)}
  // rekap lapangan Kalimantan (D.SV) ikut dihitung; identitas rahasia tidak ikut dimuat
  a=await p.evaluate(()=>{const S=D.SV,f1=S['f1:NKLBA'].data,ks=Object.values(S);return{f2:ks.filter(r=>r.k==='f2').length,f3:ks.filter(r=>r.k==='f3').length,trip:ks.filter(r=>r.k==='f3').reduce((a,r)=>a+(r.data.trips||[]).length,0),priv:['perusahaan','nama_pool','alamat','lat','lon','narasumber','hp'].some(k=>k in f1),gi:f1.gi_n,km:f1.gi_km,armada:f1.hdv_rigid+f1.hdv_tt,ob:f1.op_besar}});
  ok(a.f2===52&&a.f3===350&&a.trip===2375&&!a.priv&&a.gi==='Siantan'&&a.km<1&&a.armada===52&&a.ob==='Y',name+`: rekap Kalimantan dimuat: ${a.f2} truk, ${a.f3} hari diary, ${a.trip} singgah, GI terdekat ${a.gi} ${a.km} km; tanpa identitas rahasia`);
  await p.evaluate(()=>goView('hasil','daya'));await p.waitForTimeout(300);ok(/NKLBA[\s\S]*Siantan/.test(await p.evaluate(()=>document.querySelector('#hs .pane[data-pane="daya"]').innerText)),name+': tab Depo vs gardu memuat pool Kalimantan (NKLBA) dan GI Siantan');
+// 2-akhir. Analisa akhir per pool: jawaban, saran, yang belum diketahui, bisa dicetak; angkanya sama di semua tab
+await p.evaluate(()=>goView('hasil','akhir'));await p.waitForTimeout(300);await p.selectOption('#ak-pool','NKLBA');await p.waitForTimeout(400);
+a=await p.evaluate(()=>{const e=document.querySelector('#hs .pane[data-pane="akhir"]'),d=svAnalisa('NKLBA'),x=svAnalisaTeks('NKLBA'),g=svGridPools().find(r=>r.pool==='NKLBA');return{t:e.innerText,cetak:!!e.querySelector('[data-ak-cetak]'),nT:d.nT,nD:d.truk.length,fit:d.fit,kva:[d.kvaJ,d.kvaMx,d.kvaS],E:[d.E,g.kwh,d.Emx,g.mx],S:[d.kvaS,g.kvaS],mix:d.mix.reduce((s,m)=>s+m[1],0),rek:x.rek.length,belum:x.belum.length,v:x.v.judul}});
+ok(/Bisakah truk di pool ini diganti truk listrik/.test(a.t)&&/Yang kami sarankan/.test(a.t)&&/Yang belum kami ketahui/.test(a.t)&&/Cara hitung/.test(a.t)&&a.cetak&&!/NaN|undefined|Infinity/.test(a.t),name+': Analisa akhir NKLBA: jawaban singkat, saran, yang belum diketahui, cara hitung, tombol Cetak / PDF');
+ok(a.nT===52&&a.nD===50&&a.fit.ok+a.fit.mepet+a.fit.warn+a.fit.bad===a.nD&&a.mix===a.nD&&a.kva[0]<=a.kva[1]&&a.kva[1]<a.kva[2]&&a.rek>=4&&a.belum>=3,name+`: ${a.nT} truk (${a.nD} punya diary): ${a.fit.ok} cocok, ${a.fit.mepet} baterai mepet; daya bergantian ${Math.round(a.kva[0])}–${Math.round(a.kva[1])} kVA < bersamaan ${Math.round(a.kva[2])} kVA; ${a.rek} saran, ${a.belum} hal belum diketahui`);
+ok(Math.abs(a.E[0]-a.E[1])<1&&Math.abs(a.E[2]-a.E[3])<1&&Math.abs(a.S[0]-a.S[1])<1,name+': energi per malam dan daya bersamaan sama persis di Analisa akhir dan Uji sambungan depo');
+await p.evaluate(()=>goView('hasil','simpul'));await p.waitForTimeout(300);ok(/Listrik Kalimantan Barat sedang (kurang|pas-pasan|cukup)/.test(await p.evaluate(()=>document.querySelector('#hs .pane[data-pane="simpul"]').innerText)),name+': Kesimpulan memuat kartu kondisi listrik Kalimantan Barat');
 // 2a. angka target bisa diklik: komoditas/operator/pool/kualitas membuka rincian; truk membuka Detail Truk
 for(const [k,re] of [['kom',/Energi & tambang[\s\S]*truk/],['op',/⭐ NKLBA/],['pool',/NKLBA[\s\S]*Lihat truk/],['mutu',/Lengkap, lolos semua cek/]]){await p.click(`[data-kpi="${k}"]`);await p.waitForTimeout(250);const t=await p.evaluate(()=>{const d=document.getElementById('kpi-det');return d.hidden?'':d.innerText});ok(re.test(t),name+`: klik angka ${k} → rincian muncul`)}
 await p.click('[data-kpi="mutu"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>document.getElementById('kpi-det').hidden),name+': klik lagi → rincian tertutup');
@@ -55,6 +64,16 @@ ok(km1===km0+100,name+`: odometer diubah → jarak langsung berubah ${km0} → $
 await p.click('#tng [data-g="peta"]');await p.waitForTimeout(1200);await p.evaluate(()=>pick(D.DP.find(d=>d.gi_ld!=null&&!(window.svPoolOf&&window.svPoolOf(d.id))),false));await p.waitForTimeout(500);
 a=await p.evaluate(()=>({t:$('side').innerText,b:[...document.querySelectorAll('#side .sbt button')].map(x=>x.textContent.trim())}));
 ok(/GI terdekat/.test(a.t)&&/Sisa s\.d\. batas 80%/.test(a.t)&&a.b.join('|')==='📝 Isi survei depo ini',name+': kartu depo: GI terdekat, sisa kapasitas, dan satu tombol "Isi survei depo ini"');
+// 4b. Depo & Gardu → ⚡ Analisa grid (tambahan): uji sambungan depo, saringan wilayah, catatan wilayah tanpa data beban
+await p.click('#peta .dgsw [data-sw="mon"]');await p.waitForTimeout(900);
+a=await p.evaluate(()=>({v:document.querySelector('.view.on').id,g:document.querySelector('#tng .on').dataset.g,pane:document.getElementById('mon').dataset.pane,t:$('uj').innerText,tab:[...document.querySelectorAll('#g-tab button')].map(b=>b.textContent.trim()).length,r:[...document.querySelectorAll('#bs-r button')].map(b=>b.textContent.trim()).join('|')}));
+ok(a.v==='mon'&&a.g==='peta'&&a.pane==='uji'&&a.tab===7&&/Kalimantan Barat/.test(a.r),name+': tombol "Analisa grid" membuka tab Uji sambungan depo; menu atas tetap Depo & Gardu; 7 tab grid; saringan wilayah memuat Kalimantan Barat');
+ok(/depo dinilai/.test(a.t)&&/NKLBA/.test(a.t)&&/Sambungan:/.test(a.t)&&/Jam ngecas:/.test(a.t)&&/Gardu induk tumpuan banyak depo|Gardu induk/.test(a.t)&&!/NaN|undefined|Infinity/.test(a.t),name+': Uji sambungan depo: ringkasan, kartu pool tersurvei dengan saran sambungan dan jam ngecas, tabel depo');
+await p.evaluate(()=>{[...document.querySelectorAll('#bs-r button')].find(b=>b.dataset.r==='Kalimantan Barat').click();goView('mon','beban')});await p.waitForTimeout(600);
+ok(await p.evaluate(()=>!$('g-na').hidden&&/belum punya data beban per trafo/.test($('g-na').innerText)),name+': wilayah tanpa beban per trafo (Kalimantan Barat) diberi catatan, bukan grafik kosong');
+await p.evaluate(()=>{[...document.querySelectorAll('#bs-r button')].find(b=>!b.dataset.r).click();goView('mon','beban')});await p.waitForTimeout(600);
+ok(await p.evaluate(()=>$('g-na').hidden&&document.querySelectorAll('#mon .pane[data-pane="beban"] svg circle').length>50),name+': semua wilayah → grafik beban siang vs malam terisi');
+await p.click('#mon .dgsw [data-sw="peta"]');await p.waitForTimeout(600);ok(await p.evaluate(()=>document.querySelector('.view.on').id==='peta'),name+': tombol "Peta depo & gardu" kembali ke peta');
 // 5. Unduh
 await p.click('#tng [data-g="unduh"]');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>['xlsx','shp','geojson','cetak'].every(k=>document.querySelector(`[data-unduh="${k}"]`)&&document.querySelector(`[data-unduh="${k}"]`).offsetHeight>0)),name+': menu Unduh: Excel, Shapefile, GeoJSON, formulir cetak');

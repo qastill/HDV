@@ -1,0 +1,16 @@
+{
+  "sistem": "Khatulistiwa",
+  "prov": "Kalimantan Barat",
+  "sumber": "Laporan harian UP2B Kalimantan Barat",
+  "tgl": "2026-12-08",
+  "siang": {"jam": "13.00", "bp": 596, "dmp": 620, "cad": 23, "status": "SIAGA"},
+  "malam": {"jam": "18.00", "bp": 666, "dmp": 705, "cad": 40, "status": "SIAGA"},
+  "impor": {"nama": "SESCO", "siang": 96, "malam": 129},
+  "tidak_siap": {"total": 145.5, "fo": 69.3, "derating": 76.2, "persen": 18.2},
+  "dmn": 798,
+  "rencana": [
+    {"tgl": "2026-12-09", "siang": {"bp": 595.5, "dmp": 561.7, "cad": -33.8, "status": "DEFISIT"}, "malam": {"bp": 680.7, "dmp": 561.7, "cad": -119.0, "status": "DEFISIT"}},
+    {"tgl": "2026-12-10", "siang": {"bp": 592.8, "dmp": 561.7, "cad": -31.1, "status": "DEFISIT"}, "malam": {"bp": 673.8, "dmp": 561.7, "cad": -112.1, "status": "DEFISIT"}}
+  ],
+  "catatan": "PLTU Kalbar 1 #2 pemeliharaan terencana sampai ±15 Des; impor SESCO malam turun dari 129 ke 64 MW."
+}
