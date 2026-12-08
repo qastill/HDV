@@ -11,11 +11,15 @@ ok(!['PY','GDA','AMR','TD','GK'].some(k=>a.k.includes(k))&&!a.gi&&['GI','DP','GD
 // 2. Hasil Survei: target RFP + 6 tab hasil yang mengikuti data
 await p.click('#tng [data-g="hasil"]');await p.waitForTimeout(1500);
 a=await p.evaluate(()=>({k:[...document.querySelectorAll('#hs>.kpis .kpi')].map(x=>x.innerText.replace(/\s+/g,' ')),t:[...document.querySelectorAll('#hs .hsp [data-nav]')].map(b=>b.textContent.trim()),demo:!!document.getElementById('hf-demo')}));
-ok(a.k.length===6&&/54 \/ 500 truk disurvei/.test(a.k[0])&&/378 \/ 3\.500 hari diary terisi/.test(a.k[1]),name+': angka target RFP: '+a.k.slice(0,2).join(' | '));
+ok(a.k.length===6&&/106 \/ 500 truk disurvei/.test(a.k[0])&&/728 \/ 3\.500 hari diary terisi/.test(a.k[1]),name+': angka target RFP (contoh 54 truk + rekap Kalimantan 52 truk): '+a.k.slice(0,2).join(' | '));
 ok(a.t.join('|')==='✅ Kesimpulan|🚛 Pola operasi|🔌 Waktu ngecas|⚡ Kebutuhan listrik|🏭 Depo vs gardu|📈 Statistik'&&!a.demo,name+': 6 tab hasil bernama jelas, tanpa tombol contoh tampilan');
 for(const [pn,re] of [['simpul',/cocok untuk truk listrik/],['kondisi',/BERAPA JAUH TRUK BERJALAN PER HARI|Berapa jauh truk berjalan per hari/i],['charging',/Jam berapa truk tiba di pool/i],['proyeksi',/Bila seluruhnya beralih ke listrik/i],['daya',/Kebutuhan daya tiap pool/i],['statistik',/Statistik deskriptif travel diary/i]]){
  await p.evaluate(pn=>goView('hasil',pn),pn);await p.waitForTimeout(300);const t=await p.evaluate(pn=>document.querySelector(`#hs .pane[data-pane="${pn}"]`).innerText,pn);
  ok(re.test(t)&&!/NaN|undefined|Infinity/.test(t),name+`: tab ${pn} terisi dari data survei`)}
+ // rekap lapangan Kalimantan (D.SV) ikut dihitung; identitas rahasia tidak ikut dimuat
+ a=await p.evaluate(()=>{const S=D.SV,f1=S['f1:NKLBA'].data,ks=Object.values(S);return{f2:ks.filter(r=>r.k==='f2').length,f3:ks.filter(r=>r.k==='f3').length,trip:ks.filter(r=>r.k==='f3').reduce((a,r)=>a+(r.data.trips||[]).length,0),priv:['perusahaan','nama_pool','alamat','lat','lon','narasumber','hp'].some(k=>k in f1),gi:f1.gi_n,km:f1.gi_km,armada:f1.hdv_rigid+f1.hdv_tt}});
+ ok(a.f2===52&&a.f3===350&&a.trip===2375&&!a.priv&&a.gi==='Siantan'&&a.km<1&&a.armada===52,name+`: rekap Kalimantan dimuat: ${a.f2} truk, ${a.f3} hari diary, ${a.trip} singgah, GI terdekat ${a.gi} ${a.km} km; tanpa identitas rahasia`);
+ await p.evaluate(()=>goView('hasil','daya'));await p.waitForTimeout(300);ok(/NKLBA[\s\S]*Siantan/.test(await p.evaluate(()=>document.querySelector('#hs .pane[data-pane="daya"]').innerText)),name+': tab Depo vs gardu memuat pool Kalimantan (NKLBA) dan GI Siantan');
 // 3. Isi Survei: diketik → hasil hari ini langsung keluar
 await p.click('#tng [data-g="isi"]');await p.waitForTimeout(800);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#en button')].find(b=>/Diary 7 hari/.test(b.textContent));b&&b.click()});await p.waitForTimeout(800);

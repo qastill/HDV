@@ -7,3 +7,7 @@ tests/.data.json
 tests/*.png
 # Data sumber PLN (Excel) tidak disimpan di repo; simpan di luar repo dan beri jalurnya ke skrip di tools/.
 *.xlsx
+
+# Foto/lampiran kiriman tim tidak disimpan di repo
+*.jpeg
+*.jpg
