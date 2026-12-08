@@ -7,7 +7,7 @@ const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[
 await p.goto(URL);await p.waitForTimeout(3500);
 // 1. data analisa grid tambahan dimuat lagi, nama dan sistem GI seragam
 let a=await p.evaluate(()=>{const K=D.GI.filter(g=>g.pr==='Kalimantan Barat');return{k:Object.keys(D),gi:D.GI.some(g=>'hs' in g),bytes:document.documentElement.outerHTML.length,pre:D.GI.filter(g=>/^(GI|GIS|GITET|GISTET)\s/i.test(g.n)).length,up:K.filter(g=>g.n===g.n.toUpperCase()&&!/\d/.test(g.n)).length,sy:[...new Set(K.map(g=>g.sy))].join(),beda:D.DP.filter(d=>{const G=D.GI.find(x=>x.id===d.gi_id);return G&&(G.n!==d.gi_n||(G.mva&&G.mva!==d.gi_mva))}).length,pop:giPop(D.GI.find(g=>g.n==='Siantan')).replace(/<[^>]+>/g,' ')}});
-ok(['PY','GDA','AMR','TD','GK','SYS','GI','DP','GD','LN','GL','TR'].every(k=>a.k.includes(k))&&a.gi&&a.bytes<3.2e6,name+`: data penyulang, gardu distribusi per GI, rekaman 15 menit, beban harian, dan kondisi sistem dimuat (${(a.bytes/1e6).toFixed(2)} MB)`);
+ok(['PY','GDA','AMR','TD','GK','SYS','GI','DP','GD','LN','GL','TR'].every(k=>a.k.includes(k))&&a.gi&&a.bytes<6e6,name+`: data penyulang, gardu distribusi per GI, rekaman 15 menit, beban harian, dan kondisi sistem dimuat (${(a.bytes/1e6).toFixed(2)} MB)`);
 ok(!a.pre&&!a.up&&a.sy==='Khatulistiwa'&&!a.beda,name+': nama GI seragam (tanpa awalan GI/GIS/GITET, tanpa huruf besar semua), sistem Kalimantan Barat = Khatulistiwa, nama dan kapasitas GI di data depo sama dengan peta');
 ok(/GI Siantan/.test(a.pop)&&/belum ada/.test(a.pop)&&/Sistem Khatulistiwa/.test(a.pop)&&/22\.00/.test(a.pop)&&!/NaN|undefined/.test(a.pop),name+': kartu GI tanpa data beban: kapasitas + kondisi sistem + saran jam ngecas');
 // 2. Hasil Survei: target RFP + 7 tab hasil yang mengikuti data

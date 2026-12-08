@@ -696,8 +696,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .ujg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ujgi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.ujgi span{font-size:12px;color:var(--mut)}.ujgi .pill{grid-row:1/3;grid-column:2}.ujbar{grid-column:1;height:6px;border-radius:4px;background:var(--soft,#eef2f6);overflow:hidden}.ujbar i{display:block;height:100%}
 .gna{margin-bottom:10px}.ujna{font-size:13px;border-left:4px solid #8a97a5}.lnk{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;padding:0}
 #uj .syk{margin-bottom:12px}#uj>.card{margin-bottom:12px}
-@media(max-width:1100px){.ujkp{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.ujkp{grid-template-columns:repeat(2,minmax(0,1fr))}.ujk{grid-template-columns:minmax(0,1fr)}.ujg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.kpis.ujkp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.kpis.ujkp{grid-template-columns:repeat(2,minmax(0,1fr))}.ujk{grid-template-columns:minmax(0,1fr)}.ujg{grid-template-columns:minmax(0,1fr)}}
 /* sakelar Depo & Gardu: peta | analisa grid tambahan */
 .dgsw{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);margin:0 0 10px;flex:none;align-self:flex-start;max-width:100%}
 .dgsw button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer;color:var(--mut,#475569);white-space:nowrap}
@@ -724,7 +724,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .syt{background:var(--soft,#f8fafc);border-radius:10px;padding:10px;display:grid;gap:2px;min-width:0}.syt span{font-size:1.1rem}.syt b{font-size:1.15rem}.syt small{font-size:.78rem}.syt em{font-style:normal;font-size:.72rem;opacity:.7}
 .ptsys{margin:10px 0 0;padding:8px 12px;border-radius:10px;font-size:.85rem;background:#fef3c7}.ptsys.bad{background:#fee2e2}.ptsys.ok{background:#dcfce7}
 @media (max-width:640px){.syr{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.syr .syl{grid-row:auto;grid-column:1}.syr b{grid-column:2;grid-row:1;text-align:right}.syb{grid-row:auto;grid-column:1/3}.syr small{grid-column:1/3}.sytl{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.ujkp{grid-template-columns:repeat(2,minmax(0,1fr))}.ujkp .kpi{padding:9px 10px;gap:8px}}
+@media(max-width:560px){.kpis.ujkp{grid-template-columns:repeat(2,minmax(0,1fr))}.ujkp .kpi{padding:9px 10px;gap:8px}}
+.ujbeda{margin:-4px 0 12px}
 /* rekap per truk (menu atas Detail Truk) */
 #hasil[data-pane=truk] .hsp,#hasil[data-pane=truk] #hs>.kpis,#hasil[data-pane=truk] #kpi-det{display:none!important}#hasil[data-pane=truk] .hsf{justify-content:flex-end}
 .ptw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
@@ -1776,7 +1777,7 @@ function ujiRender(){const el=$('uj');if(!el||!D)return;const R=BSR,inR=pr=>!R||
  const GT={};U.forEach(u=>{if(!u.g.id)return;const x=GT[u.g.id]||(GT[u.g.id]={g:u.g,n:0,t:0,sm:u.sm});x.n++;x.t+=u.me});const GR=Object.values(GT).filter(x=>x.n>=2).sort((a,b)=>(b.sm!=null?b.t/Math.max(b.sm,.1):-1)-(a.sm!=null?a.t/Math.max(a.sm,.1):-1)||b.n-a.n).slice(0,10);
  const sys=(!R||R==='Kalimantan Barat')&&typeof window.svSysCard==='function'?window.svSysCard():'';
  const L=UJA?U:U.slice(0,15);
- el.innerHTML=`<div class="kpis ujkp">${kp.map(k=>`<div class="card kpi v-${k[3]||'x'}"><span aria-hidden="true">${k[0]}</span><div><b>${k[1]}</b><small>${k[2]}</small></div></div>`).join('')}</div>
+ el.innerHTML=`<div class="kpis ujkp">${kp.map(k=>`<div class="card kpi v-${k[3]||'x'}"><span aria-hidden="true">${k[0]}</span><div><b>${k[1]}</b><small>${k[2]}</small></div></div>`).join('')}</div>${(()=>{const M={a:0,b:0,c:0,n:0};U.forEach(u=>{M[(u.d.q&&u.d.q.k)||'n']++});return M.a!==C.a||M.b!==C.b||M.c!==C.c?`<p class="note ujbeda">🌙 Di tab ini depo dinilai pada <b>beban malam</b>, karena truk dicas malam hari. Peta menilai pada beban tertinggi gardu induk (siang atau malam), jadi di peta hasilnya sedikit lebih ketat: ${M.a} cukup, ${M.b} mepet, ${M.c} kurang.</p>`:''})()}
  ${pool}${sys}
  <div class="card pad"><h3>🏭 Depo per depo${R?' · '+esc(R):''} <span class="sub">(${U.length} depo, terberat di atas)</span></h3>
  <div class="tw"><table class="ujt"><thead><tr><th>Depo</th><th>GI terdekat</th><th class="r">Beban malam</th><th class="r">Sisa malam s.d. 80% (MVA)</th><th class="r">Kebutuhan (MVA)</th><th>Penyulang terlonggar di GI</th><th>Gardu distribusi terdekat</th><th>Jalur</th><th>Status</th></tr></thead><tbody>${L.map(row).join('')||'<tr><td colspan="9" class="sub">Tidak ada depo di wilayah ini.</td></tr>'}</tbody></table></div>
