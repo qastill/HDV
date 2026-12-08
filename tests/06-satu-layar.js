@@ -1,11 +1,11 @@
-// satu layar: 4 menu (Hasil Survei, Isi Survei, Depo & Gardu, Unduh), halaman tidak bergulir, satu menu tampil, peta pas ukurannya
+// satu layar: 5 menu (Hasil Survei, Detail Truk, Isi Survei, Depo & Gardu, Unduh), halaman tidak bergulir, satu menu tampil, peta pas ukurannya
 const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/';
-const M=[['isi','hasil','entri'],['hasil','hasil','simpul'],['peta','peta','peta'],['unduh','hasil','unduh']],HS=['simpul','kondisi','charging','proyeksi','daya','statistik','truk'];
+const M=[['isi','hasil','entri'],['hasil','hasil','simpul'],['truk','hasil','truk'],['peta','peta','peta'],['unduh','hasil','unduh']],HS=['simpul','kondisi','charging','proyeksi','daya','statistik'];
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [name,opt] of [['laptop 1366×768',{viewport:{width:1366,height:768}}],['layar 1920×1080',{viewport:{width:1920,height:1080}}],['ponsel',{...devices['iPhone 13']}]]){
 const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(URL);await p.waitForTimeout(4000);
-ok(await p.evaluate(()=>[...document.querySelectorAll('#tng [data-g]')].map(b=>b.querySelector('span').textContent).join('|')==='Hasil Survei|Isi Survei|Depo & Gardu|Unduh'&&document.querySelectorAll('.view.on').length===1),name+': satu baris menu berisi 4 tombol, satu tampilan aktif');
+ok(await p.evaluate(()=>[...document.querySelectorAll('#tng [data-g]')].map(b=>b.querySelector('span').textContent).join('|')==='Hasil Survei|Detail Truk|Isi Survei|Depo & Gardu|Unduh'&&document.querySelectorAll('.view.on').length===1),name+': satu baris menu berisi 5 tombol, satu tampilan aktif');
 let bad=[],inner=[];const cek=async(k,v,pn)=>{const m=await p.evaluate(([k,v,pn])=>{const el=document.getElementById(v),vb=el.querySelector('.vbody'),on=document.querySelectorAll('.view.on'),de=document.documentElement,pane=el.querySelector(`.pane[data-pane="${pn}"]`);
   return{y:de.scrollHeight>innerHeight+1||document.body.scrollHeight>innerHeight+1,x:de.scrollWidth>innerWidth,one:on.length===1&&on[0]===el,pane:PANE[v]===pn&&(!pane||pane.offsetHeight>0)&&document.querySelector(`#tng [data-g="${k}"]`).classList.contains('on'),inner:vb?vb.scrollHeight-vb.clientHeight:0}},[k,v,pn]);
  if(m.y||m.x||!m.one||!m.pane)bad.push(k+'/'+pn+JSON.stringify(m));if(m.inner>4)inner.push(k+'/'+pn+' '+m.inner+'px')};

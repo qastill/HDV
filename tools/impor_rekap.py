@@ -6,7 +6,8 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
   huruf urut (mis. Kalimantan Barat P01 → NKLBA). Kode asal disimpan di isian `kode_asal`.
 - Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) TIDAK ikut dimuat;
   koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat.
-- Isian yang tidak dipakai analisa (sumbu, merek, rute, GPS, dsb.) tidak diambil.
+- Profil truk F2 ikut dimuat (merek & tipe, kapasitas, sumbu, JBB, rute utama, GPS) untuk menu Detail Truk;
+  data sopir, enumerator, dan catatan tidak diambil.
 - Aman dijalankan ulang: entri dari wilayah yang sama diganti.
 
 Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02]
@@ -115,10 +116,16 @@ def main(xlsx, wil='KLB', op_besar=()):
         tid = pid + '-' + str(t['Kode truk']).split('-')[-1].zfill(3)
         truk[t['Kode truk']] = tid
         gvw = num(t.get('GVW (ton)'))
-        th = re.search(r'(19|20)\d{2}', str(t.get('Merek & tahun') or ''))
+        mt = str(t.get('Merek & tahun') or '').strip()
+        th = re.search(r'(19|20)\d{2}', mt)
+        kap = re.search(r'\(([^()]*\d[^()]*)\)\s*$', mt)
+        merek = re.sub(r'\s+', ' ', (mt[:th.start()] if th else re.sub(r'\([^()]*\)\s*$', '', mt))).strip() or None
+        rute = [str(t.get(k) or '').strip() for k in ('Asal (rute utama)', 'Tujuan (rute utama)')]
         d = {'kode_asal': t['Kode truk'], 'kelas': 'H' if gvw and gvw > 12 else 'M' if gvw and gvw > 3.5 else None,
              'status': 'C' if str(t.get('Status') or '').lower().startswith('cad') else 'U', 'jenis': (t.get('Jenis (R/T)') or '')[:1] or None,
-             'bodi': t.get('Bodi'), 'tahun': int(th.group(0)) if th else None, 'bbm': t.get('BBM'), 'kml': num(t.get('Konsumsi (km/L)')),
+             'bodi': t.get('Bodi'), 'merek': merek, 'kap': kap.group(1).strip() if kap else None, 'sumbu': t.get('Sumbu'), 'jbb': gvw,
+             'rute_asal': rute[0] or None, 'rute_tujuan': rute[1] or None, 'gps': YA(t.get('GPS (Y/T)')),
+             'tahun': int(th.group(0)) if th else None, 'bbm': t.get('BBM'), 'kml': num(t.get('Konsumsi (km/L)')),
              'pola': pola(t.get('Pola')), 'komoditas': kode(t.get('Komoditas')), 'odo0': num(t.get('Odometer awal (km)')), 'parkir': t.get('Parkir malam')}
         SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '')}}
     # armada F1: rigid dibagi MDV/HDV menurut kelas truk sampel di F2 (JBB >12 t = HDV); tractor+trailer = HDV
