@@ -11,15 +11,29 @@ ok(!['PY','GDA','AMR','TD','GK'].some(k=>a.k.includes(k))&&!a.gi&&['GI','DP','GD
 // 2. Hasil Survei: target RFP + 6 tab hasil yang mengikuti data
 await p.click('#tng [data-g="hasil"]');await p.waitForTimeout(1500);
 a=await p.evaluate(()=>({k:[...document.querySelectorAll('#hs>.kpis .kpi')].map(x=>x.innerText.replace(/\s+/g,' ')),t:[...document.querySelectorAll('#hs .hsp [data-nav]')].map(b=>b.textContent.trim()),demo:!!document.getElementById('hf-demo')}));
-ok(a.k.length===6&&/106 \/ 500 truk disurvei/.test(a.k[0])&&/728 \/ 3\.500 hari diary terisi/.test(a.k[1]),name+': angka target RFP (contoh 54 truk + rekap Kalimantan 52 truk): '+a.k.slice(0,2).join(' | '));
-ok(a.t.join('|')==='✅ Kesimpulan|🚛 Pola operasi|🔌 Waktu ngecas|⚡ Kebutuhan listrik|🏭 Depo vs gardu|📈 Statistik'&&!a.demo,name+': 6 tab hasil bernama jelas, tanpa tombol contoh tampilan');
+ok(a.k.length===6&&/106 \/ 500 truk disurvei/.test(a.k[0])&&/728 \/ 3\.500 hari diary terisi/.test(a.k[1])&&/1 \/ 3 operator besar/.test(a.k[3]),name+': angka target RFP (contoh 54 truk + rekap Kalimantan 52 truk; pool Kalimantan = operator besar): '+[0,1,3].map(i=>a.k[i]).join(' | '));
+ok(a.t.join('|')==='✅ Kesimpulan|🚛 Pola operasi|🔌 Waktu ngecas|⚡ Kebutuhan listrik|🏭 Depo vs gardu|📈 Statistik|🗂️ Per truk'&&!a.demo,name+': 7 tab hasil bernama jelas, tanpa tombol contoh tampilan');
 for(const [pn,re] of [['simpul',/cocok untuk truk listrik/],['kondisi',/BERAPA JAUH TRUK BERJALAN PER HARI|Berapa jauh truk berjalan per hari/i],['charging',/Jam berapa truk tiba di pool/i],['proyeksi',/Bila seluruhnya beralih ke listrik/i],['daya',/Kebutuhan daya tiap pool/i],['statistik',/Statistik deskriptif travel diary/i]]){
  await p.evaluate(pn=>goView('hasil',pn),pn);await p.waitForTimeout(300);const t=await p.evaluate(pn=>document.querySelector(`#hs .pane[data-pane="${pn}"]`).innerText,pn);
  ok(re.test(t)&&!/NaN|undefined|Infinity/.test(t),name+`: tab ${pn} terisi dari data survei`)}
  // rekap lapangan Kalimantan (D.SV) ikut dihitung; identitas rahasia tidak ikut dimuat
- a=await p.evaluate(()=>{const S=D.SV,f1=S['f1:NKLBA'].data,ks=Object.values(S);return{f2:ks.filter(r=>r.k==='f2').length,f3:ks.filter(r=>r.k==='f3').length,trip:ks.filter(r=>r.k==='f3').reduce((a,r)=>a+(r.data.trips||[]).length,0),priv:['perusahaan','nama_pool','alamat','lat','lon','narasumber','hp'].some(k=>k in f1),gi:f1.gi_n,km:f1.gi_km,armada:f1.hdv_rigid+f1.hdv_tt}});
- ok(a.f2===52&&a.f3===350&&a.trip===2375&&!a.priv&&a.gi==='Siantan'&&a.km<1&&a.armada===52,name+`: rekap Kalimantan dimuat: ${a.f2} truk, ${a.f3} hari diary, ${a.trip} singgah, GI terdekat ${a.gi} ${a.km} km; tanpa identitas rahasia`);
+ a=await p.evaluate(()=>{const S=D.SV,f1=S['f1:NKLBA'].data,ks=Object.values(S);return{f2:ks.filter(r=>r.k==='f2').length,f3:ks.filter(r=>r.k==='f3').length,trip:ks.filter(r=>r.k==='f3').reduce((a,r)=>a+(r.data.trips||[]).length,0),priv:['perusahaan','nama_pool','alamat','lat','lon','narasumber','hp'].some(k=>k in f1),gi:f1.gi_n,km:f1.gi_km,armada:f1.hdv_rigid+f1.hdv_tt,ob:f1.op_besar}});
+ ok(a.f2===52&&a.f3===350&&a.trip===2375&&!a.priv&&a.gi==='Siantan'&&a.km<1&&a.armada===52&&a.ob==='Y',name+`: rekap Kalimantan dimuat: ${a.f2} truk, ${a.f3} hari diary, ${a.trip} singgah, GI terdekat ${a.gi} ${a.km} km; tanpa identitas rahasia`);
  await p.evaluate(()=>goView('hasil','daya'));await p.waitForTimeout(300);ok(/NKLBA[\s\S]*Siantan/.test(await p.evaluate(()=>document.querySelector('#hs .pane[data-pane="daya"]').innerText)),name+': tab Depo vs gardu memuat pool Kalimantan (NKLBA) dan GI Siantan');
+// 2b. Rekap per truk: daftar semua truk → klik → profil F2 + diary 7 hari F3 → klik hari → tiap perjalanan
+await p.evaluate(()=>goView('hasil','truk'));await p.waitForTimeout(500);
+a=await p.evaluate(()=>({n:document.querySelectorAll('#tk-b tr[data-tk]').length,km:[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>+(r.children[3].textContent.replace(/\./g,'').replace(',','.'))||0)}));
+ok(a.n===106&&a.km.every((v,i,A)=>!i||A[i-1]>=v),name+`: tab Per truk mendaftar ${a.n} truk, urut km per hari terbesar`);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('#tk-b tr[data-tk]')].find(r=>r.dataset.tk.startsWith('NKLBA'));r.click()});await p.waitForTimeout(400);
+a=await p.evaluate(()=>{const d=document.getElementById('tk-d');return{t:d.innerText,days:d.querySelectorAll('details').length,seg:d.querySelectorAll('.ptln i').length,on:document.querySelector('#tk-b tr.on').dataset.tk}});
+ok(/^NKLBA/.test(a.on)&&/Profil truk \(F2\)/.test(a.t)&&/Bodi\s+tangki/.test(a.t)&&/Diary 7 hari \(F3\)/.test(a.t)&&a.days===7&&a.seg>20&&/kWh/.test(a.t)&&!/NaN|undefined/.test(a.t),name+`: klik truk ${a.on} → profil F2, 7 hari diary bergaris waktu (${a.seg} ruas)`);
+await p.evaluate(()=>document.querySelector('#tk-d details summary').click());await p.waitForTimeout(300);
+a=await p.evaluate(()=>{const t=document.querySelector('#tk-d details[open] table');return t?{n:t.querySelectorAll('tbody tr').length,t:t.innerText}:null});
+ok(a&&a.n>0&&/→/.test(a.t)&&/Muat|Bongkar|Isi BBM|Kembali ke pool/.test(a.t),name+`: klik hari → ${a&&a.n} perjalanan dengan asal → tujuan, kegiatan, muatan`);
+await p.fill('#tk-q','NKLBA-01');await p.waitForTimeout(300);a=await p.evaluate(()=>[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>r.dataset.tk));
+ok(a.length===10&&a.every(x=>x.startsWith('NKLBA-01')),name+': cari "NKLBA-01" menyaring daftar menjadi '+a.length+' truk');
+await p.fill('#tk-q','');await p.selectOption('#tk-urut','kode');await p.waitForTimeout(300);a=await p.evaluate(()=>[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>r.dataset.tk));
+ok(a.join()===[...a].sort((x,y)=>x.localeCompare(y,'id',{numeric:true})).join(),name+': urut A→Z kode truk');
 // 3. Isi Survei: diketik → hasil hari ini langsung keluar
 await p.click('#tng [data-g="isi"]');await p.waitForTimeout(800);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#en button')].find(b=>/Diary 7 hari/.test(b.textContent));b&&b.click()});await p.waitForTimeout(800);
