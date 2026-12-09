@@ -47,7 +47,7 @@ await p.click('#ly-back');await p.waitForTimeout(400);ok(p.url().endsWith(`#pool
 // 6. Gardu induk dari pool → peta
 await p.goto(PG+'#pool/'+P0);await p.reload();await p.waitForTimeout(1200);await p.click('#ly-main a[href^="#gi/"]');await p.waitForTimeout(500);
 const g=await p.evaluate(()=>{const t=document.getElementById('ly-main').innerText;return{t,j:layar.jejak().join('>')}});
-ok(/Tegangan/.test(g.t)&&/120 MVA · 2 trafo/.test(g.t)&&/Beban puncak malam\s*belum ada data/.test(g.t)&&/Pasokan sistem Khatulistiwa/.test(g.t)&&/Depo terdekat/.test(g.t)&&g.j.endsWith('pool/'+P0),name+': Gardu induk Siantan: tegangan, kapasitas per trafo, beban (belum ada data), pasokan sistem, depo terdekat; jejak dari Pool');
+ok(/Tegangan/.test(g.t)&&/120 MVA · 2 trafo/.test(g.t)&&/Beban puncak malam\s*belum ada data/.test(g.t)&&/Pasokan sistem Khatulistiwa/.test(g.t)&&/Depo yang bertumpu pada gardu ini/.test(g.t)&&/Kuota bila depo memakai truk listrik/.test(g.t)&&g.j.endsWith('pool/'+P0),name+': Gardu induk Siantan: tegangan, kapasitas per trafo, beban (belum ada data), pasokan sistem, kuota dan depo yang bertumpu; jejak dari Pool');
 await p.click('#ly-main a[href^="#peta/"]');await p.waitForTimeout(1500);ok(await p.evaluate(()=>layar.peta().getZoom()>=12&&!document.getElementById('ly-peta').hidden),name+': "Lihat di peta" → peta diperbesar ke gardu itu');
 ok(!/pertamina/i.test(S.t+g.t),name+': tanpa nama perusahaan');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+': tanpa gulir mendatar');ok(!errs.length,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
