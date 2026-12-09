@@ -9,6 +9,8 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
 - Profil truk F2 ikut dimuat (merek & tipe, kapasitas, sumbu, JBB, rute utama, GPS) untuk menu Detail Truk;
   data sopir, enumerator, dan catatan tidak diambil.
 - Aman dijalankan ulang: entri dari wilayah yang sama diganti.
+- Kolom tol di "F3 Singgah" (judul diawali "Lewat tol" → Y/T, dan "Ruas" → ruas/gerbang) ikut dimuat bila ada;
+  rekap tanpa kolom itu tetap bisa diimpor (tol = belum dicatat).
 
 Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02]
         (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat.
@@ -71,6 +73,11 @@ def baris(ws):
 POLA = {'pelabuhan': 'P', 'quasi-shuttle': 'Q', 'regional': 'R', 'regional/jarak jauh': 'R', 'lainnya': 'L', 'p': 'P', 'q': 'Q', 'r': 'R', 'l': 'L'}
 USAHA = {'pemilik barang': 'pemilik', 'angkutan/3pl': '3pl', 'forwarder': 'forwarder', 'lainnya': 'lain'}
 YA = lambda v: 'Y' if str(v or '').strip().lower() in ('ya', 'sudah', 'y') else ('T' if v else None)
+
+
+def kol(r, awal):
+    """Nilai kolom yang judulnya diawali `awal` (huruf besar/kecil diabaikan), mis. 'Lewat tol (Y/T)'."""
+    return next((v for k, v in r.items() if k.lower().startswith(awal) and v not in (None, '')), None)
 
 
 def pola(v):
@@ -147,7 +154,9 @@ def main(xlsx, wil='KLB', op_besar=()):
             continue
         d = {'b': hm(r.get('Jam berangkat')), 'dari': r.get('Dari'), 'ke': r.get('Ke (tempat/kawasan/kota)'), 't': hm(r.get('Jam tiba')),
              'odo': num(r.get('Odometer saat tiba (km)')), 'keg': kode(r.get('Kegiatan (kode)')), 'lama': num(r.get('Lama bongkar/muat (menit)')),
-             'bbm': num(r.get('Isi BBM (liter)')), 'muat': r.get('Muatan (K/S/P)')}
+             'bbm': num(r.get('Isi BBM (liter)')), 'muat': r.get('Muatan (K/S/P)'),
+             # kolom tol (ditambahkan sejak 100 truk berikutnya; rekap lama belum punya → kosong = belum dicatat)
+             'tol': YA(kol(r, 'lewat tol')), 'ruas': kol(r, 'ruas')}
         trip.setdefault((tid, int(r['Hari ke'])), []).append((int(r.get('No') or 0), {k: v for k, v in d.items() if v not in (None, '')}))
     nh = 0
     for h in baris(wb['F3 Harian']):

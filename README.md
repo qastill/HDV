@@ -12,17 +12,15 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 
 | Pertanyaan RFP | Layar |
 |---|---|
-| ① Bagaimana truk beroperasi? | **Truk tersurvei** (statistik per pola operasi: pelabuhan, quasi-shuttle, regional, dibuka dari angka capaian truk di Survei) dan **Detail truk** (per truk, diary 7 hari) |
+| ① Bagaimana truk beroperasi? | **Truk tersurvei** (statistik per pola operasi: pelabuhan, quasi-shuttle, regional, dibuka dari angka capaian truk di Survei; tiap pola berisi pintu ke pool tersurvei yang menjalankannya) dan **Detail truk** (per truk, diary 7 hari sebagai infografik) |
 | ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** (analisa depo ↔ gardu induk), **Gardu tumpuan depo**, **Detail depo** |
 | ③ Berapa kapasitas gardu induk? | **Gardu induk** |
 | ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** |
 
 ```
 Beranda ─┬─ Unduh (Laporan akhir · Database · Presentasi · Peta)
-         └─ Analisa ─┬─ Survei ─┬─ Pool ─┬─ Truk ── Detail truk
-                     │          │        └─ Gardu induk ── Lihat di peta
-                     │          └─ Truk tersurvei (statistik per pola) ─┬─ Truk pola itu ── Detail truk
-                     │                                                  └─ Semua truk ── Detail truk
+         └─ Analisa ─┬─ Survei ── Truk tersurvei (statistik per pola) ── Pool pola itu ─┬─ Truk ── Detail truk
+                     │                                                                 └─ Gardu induk ── Lihat di peta
                      └─ Peta ─┬─ logo pool → Pool
                               ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
                               ├─ titik depo → kartu (GI terdekat, jarak, kuota, kebutuhan daya; garis ke GI) → Detail depo
@@ -32,7 +30,12 @@ Beranda ─┬─ Unduh (Laporan akhir · Database · Presentasi · Peta)
 Aturannya:
 - Satu informasi hanya ada di satu layar. Layar induk hanya memuat pintu (nama + warna status), tidak mengulang angka layar anak.
 - Setiap simbol bisa diklik: ikon pintu, ikon kartu unduhan (langsung mengunduh), angka di Pool dan Detail truk (dibuka untuk melihat cara hitungnya), titik warna saringan truk, kotak gardu, titik depo, logo pool, dan keterangan peta (menyalakan/mematikan lapisan). Yang tidak bisa diklik tidak diberi simbol.
-- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#pola/Q`, `#pola/semua`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`) diarahkan ke layar yang sesuai.
+- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`, `#pola/…`) diarahkan ke layar yang sesuai.
+- Survei hanya memuat capaian. Pool dibuka dari angka **Truk tersurvei** → pola → pool, lalu dari profil pool ke daftar truk dan detail truk.
+- **Catatan perjalanan 7 hari** di Detail truk berupa infografik:
+  - Grafik batang jarak per hari, dengan garis putus batas satu kali isi baterai (450 kWh ÷ 1,2 kWh/km ≈ 375 km). Batang merah berarti hari itu melewati batas. Di bawah tiap batang ada simbol tempat bermalam (pool, tempat lain, atau bulan bila tidak jalan). Batang bisa diketuk untuk membuka hari itu.
+  - Tiap hari punya garis waktu 24 jam: mengemudi, berhenti (diwarnai menurut kegiatan: muat, bongkar, isi BBM, istirahat, antre, kembali ke pool, perbaikan, ganti sopir), dan parkir. Ikon truk bergerak dari berangkat pertama sampai tiba terakhir.
+  - Di bawahnya ada langkah perjalanan bersimbol kegiatan, lencana **Tol** bila lewat tol, dan parkir malam. Mengetuk satu langkah menyorot ruasnya di garis waktu.
 - Ponsel dulu: satu kolom, tombol besar, tanpa gulir mendatar. Ikon bergaris, ilustrasi beranda (truk masuk depo dan dicas dari gardu induk) dan animasi masuk yang halus; animasi dimatikan bila perangkat meminta gerak dikurangi.
 - **Peta analisa** mengembalikan isi peta lama dalam bentuk yang lebih ringkas:
   - Titik depo diberi warna menurut kuota gardu induk terdekat bila tiap depo memakai 50 truk listrik: cukup, mepet, kurang, atau menyusul bila beban GI belum ada.
@@ -44,6 +47,12 @@ Aturannya:
 - Depo yang belum disurvei tetap tampil di peta. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
 
 Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
+
+**Lewat tol.** Tiap perjalanan F3 punya isian **Lewat tol? (Y/T)** dan **Ruas/gerbang tol**:
+- Isian ini ada di formulir web, di lampiran formulir Laporan Akhir, dan di unduhan perjalanan.
+- Di rekap Excel, isiannya berupa dua kolom di ujung lembar "F3 Singgah": `Lewat tol (Y/T)` dan `Ruas/gerbang tol`. Pengimpor membaca kolom ini menurut judulnya.
+- Layar **Truk tersurvei** menampilkan porsi perjalanan dan jarak yang lewat tol per pola, dihitung hanya dari perjalanan yang isian tolnya terisi. Bila belum ada yang terisi, tertulis "belum dicatat".
+- Rekap 52 truk pertama belum memakai kolom ini, jadi perjalanannya terhitung belum dicatat, bukan "tidak lewat tol".
 
 **Satu aturan hitung di semua tab.** Listrik semalam = rata-rata jumlah kebutuhan semua truk per malam selama diary (1,2 kWh/km ÷ 0,9), disesuaikan ke jumlah armada pool. Daya = listrik semalam ÷ lama waktu ngecas di luar jam padat (22.00 sampai truk berangkat, dibatasi 4–10 jam) ÷ 0,95. Ukuran charger tiap truk (22/30/60/120/180 kW) dihitung dari hari terjauhnya. Sambungan PLN pool dianggap sudah dipakai kegiatan pool, jadi tidak dikurangkan dari kebutuhan. Truk yang memakai lebih dari 80% baterai pada hari terjauhnya ditandai 🟡 *baterai mepet*.
 
