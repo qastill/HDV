@@ -15,22 +15,33 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 | ① Bagaimana truk beroperasi? | **Truk tersurvei** (statistik per pola operasi: pelabuhan, quasi-shuttle, regional, dibuka dari angka capaian truk di Survei; tiap pola berisi pintu ke pool tersurvei yang menjalankannya) dan **Detail truk** (per truk, diary 7 hari sebagai infografik) |
 | ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** (analisa depo ↔ gardu induk), **Gardu tumpuan depo**, **Detail depo** |
 | ③ Berapa kapasitas gardu induk? | **Gardu induk** |
-| ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** |
+| ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** (juga profil pool dari formulir F1/F2, kelistrikan pool, temuan kunci, dan saran) |
 
 ```
-Beranda ─┬─ Unduh (Laporan akhir · Database · Presentasi · Peta)
-         └─ Analisa ─┬─ Survei ── Truk tersurvei (statistik per pola) ── Pool pola itu ─┬─ Truk ── Detail truk
-                     │                                                                 └─ Gardu induk ── Lihat di peta
-                     └─ Peta ─┬─ logo pool → Pool
-                              ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
-                              ├─ titik depo → kartu (GI terdekat, jarak, kuota, kebutuhan daya; garis ke GI) → Detail depo
-                              └─ Ringkasan tampilan ── Gardu tumpuan depo ── Gardu induk ── Detail depo
+[Unduh laporan] di kanan atas ── Unduh (Laporan akhir · Database · Presentasi · Peta)
+Beranda ─┬─ Survei diary truk ── Truk tersurvei (statistik per pola) ── Pool pola itu ─┬─ Truk ── Detail truk
+         │                                                                             └─ Gardu induk ── Lihat di peta
+         └─ Peta depo dan gardu induk ─┬─ logo pool → Pool
+                                       ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
+                                       ├─ titik depo → kartu (GI terdekat, jarak, kuota, kebutuhan daya; garis ke GI) → Detail depo
+                                       └─ Ringkasan tampilan ── Gardu tumpuan depo ── Gardu induk ── Detail depo
 ```
 
 Aturannya:
 - Satu informasi hanya ada di satu layar. Layar induk hanya memuat pintu (nama + warna status), tidak mengulang angka layar anak.
 - Setiap simbol bisa diklik: ikon pintu, ikon kartu unduhan (langsung mengunduh), angka di Pool dan Detail truk (dibuka untuk melihat cara hitungnya), titik warna saringan truk, kotak gardu, titik depo, logo pool, dan keterangan peta (menyalakan/mematikan lapisan). Yang tidak bisa diklik tidak diberi simbol.
-- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`, `#pola/…`) diarahkan ke layar yang sesuai.
+- Beranda hanya punya 2 pilihan besar: Survei diary truk dan Peta depo dan gardu induk. Unduhan ada di tombol **Unduh laporan** di kanan atas, di semua layar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`, `#pola/…`, `#analisa`) diarahkan ke layar yang sesuai.
+- Layar **Pool** berisi:
+  - kesimpulan beserta alasannya;
+  - temuan kunci hasil survei: malam di pool, jarak sehari, hari jalan, jam tiba, jarak tanpa muatan, konsumsi solar, truk cocok baterai, serta grafik jam tiba 24 jam dengan pita beban puncak dan jendela mengecas;
+  - saran;
+  - kebutuhan listrik dan pengisi daya per truk;
+  - kelistrikan pool (F1 bagian C), dengan daya tersambung PLN dibanding kebutuhan mengecas;
+  - profil pool: operasi, armada (komposisi rigid/tractor dari F1, serta jenis, bodi, kapasitas, merek, dan tahun dari F2), dan keterangan survei;
+  - daftar hal yang belum diketahui.
+
+  Nama perusahaan, alamat, dan koordinat tetap dirahasiakan.
+- **Detail truk** berisi profil truk (semua isian formulir F2 ditambah ringkasan dari diary). Tiap hari di catatan perjalanan punya **isian lengkap formulir F3**: kepala hari, penutup hari, dan tabel semua kolom perjalanan.
 - Survei hanya memuat capaian. Pool dibuka dari angka **Truk tersurvei** → pola → pool, lalu dari profil pool ke daftar truk dan detail truk.
 - **Catatan perjalanan 7 hari** di Detail truk berupa infografik:
   - Grafik batang jarak per hari, dengan garis putus batas satu kali isi baterai (450 kWh ÷ 1,2 kWh/km ≈ 375 km). Batang merah berarti hari itu melewati batas. Di bawah tiap batang ada simbol tempat bermalam (pool, tempat lain, atau bulan bila tidak jalan). Batang bisa diketuk untuk membuka hari itu.

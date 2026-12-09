@@ -40,14 +40,14 @@ function sig(){const L=lap();return L?[L.cap.truk,L.cap.hari,L.P.length,L.P.map(
 
 /* ---------- rute ---------- */
 const LAMA={hasil:'survei',rek:'survei',detail:'survei',simpul:'survei',mon:'peta',grid:'peta',dash:'peta',rfp:'peta',info:'peta','detail-s':'peta'};
-function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];if(/^pola(\/|$)/.test(h))h='truk';return h||'beranda'}
-const LABEL=r=>{const [a,b,c]=r.split('/');if(a==='beranda')return 'Beranda';if(a==='unduh')return 'Unduh';if(a==='analisa')return 'Analisa';if(a==='survei')return 'Survei';
+function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];if(/^pola(\/|$)/.test(h))h='truk';if(h==='analisa')h='beranda';return h||'beranda'}
+const LABEL=r=>{const [a,b,c]=r.split('/');if(a==='beranda')return 'Beranda';if(a==='unduh')return 'Unduh';if(a==='survei')return 'Survei';
  if(a==='peta')return 'Peta';if(a==='pool')return c?'Truk':'Pool '+b;if(a==='truk')return b||'Truk tersurvei';if(a==='gardu')return 'Gardu tumpuan depo';if(a==='depo')return 'Depo '+b;if(a==='gi'){const g=D.GI.find(x=>x.id===b);return g?'GI '+g.n:'Gardu induk'}return r};
 function jejakAsal(r){const [a,b,c]=r.split('/');
- if(a==='beranda')return [];if(a==='unduh'||a==='analisa')return ['beranda'];if(a==='survei'||a==='peta')return ['beranda','analisa'];
- if(a==='pool')return c?[...jejakAsal('pool/'+b),'pool/'+b]:['beranda','analisa','survei','truk'];
- if(a==='truk'){if(!b)return ['beranda','analisa','survei'];const t=truk().find(x=>x.id===b);return t?[...jejakAsal('pool/'+t.pool+'/truk'),'pool/'+t.pool+'/truk']:['beranda','analisa','survei','truk']}
- if(a==='gi'||a==='gardu'||a==='depo')return ['beranda','analisa','peta'];return ['beranda']}
+ if(a==='beranda')return [];if(a==='unduh'||a==='survei'||a==='peta')return ['beranda'];
+ if(a==='pool')return c?[...jejakAsal('pool/'+b),'pool/'+b]:['beranda','survei','truk'];
+ if(a==='truk'){if(!b)return ['beranda','survei'];const t=truk().find(x=>x.id===b);return t?[...jejakAsal('pool/'+t.pool+'/truk'),'pool/'+t.pool+'/truk']:['beranda','survei','truk']}
+ if(a==='gi'||a==='gardu'||a==='depo')return ['beranda','peta'];return ['beranda']}
 /* induk lain yang sah: pool dari peta, gardu dari pool/daftar gardu/depo, depo dari gardu, peta dari gardu/depo */
 const INDUK=(r,p)=>{const [a,b]=r.split('/'),[pa,pb,pc]=p.split('/');return a==='pool'&&!r.split('/')[2]&&pa==='peta'||a==='gi'&&(pa==='pool'&&!pc||pa==='gardu'||pa==='depo')||a==='depo'&&pa==='gi'||a==='peta'&&b&&(pa==='gi'||pa==='depo')};
 let JEJAK=[],SEKARANG='';
@@ -55,7 +55,7 @@ function hitungJejak(r){if(r===SEKARANG)return JEJAK;const i=JEJAK.indexOf(r);if
 
 /* ---------- kerangka ---------- */
 function kerangka(){if($('ly'))return;const d=document.createElement('div');d.id='ly';d.className='ly';
- d.innerHTML=`<header class="ly-top"><a class="ly-brand" href="#" aria-label="Pantau HDV, ke beranda"><span class="ly-logo">HDV</span><b>Pantau HDV</b></a><nav class="ly-crumb" id="ly-crumb" aria-label="Posisi"></nav><a class="ly-out" href="/keluar" title="Keluar dan kunci lagi halaman ini">Keluar</a></header>
+ d.innerHTML=`<header class="ly-top"><a class="ly-brand" href="#" aria-label="Pantau HDV, ke beranda"><span class="ly-logo">HDV</span><b>Pantau HDV</b></a><nav class="ly-crumb" id="ly-crumb" aria-label="Posisi"></nav><a class="ly-dlb" href="#unduh" title="Unduh laporan akhir, database, presentasi, dan peta">${ic('unduh')}<span>Unduh laporan</span></a><a class="ly-out" href="/keluar" title="Keluar dan kunci lagi halaman ini">Keluar</a></header>
  <div class="ly-bar" id="ly-bar"><a class="ly-back" id="ly-back" href="#">← Kembali</a></div>
  <main class="ly-main" id="ly-main" tabindex="-1"></main><div class="ly-peta" id="ly-peta" hidden><div id="ly-map"></div><div class="ly-ring" id="ly-ring"></div><div class="ly-leg" id="ly-leg"></div></div>`;
  document.body.appendChild(d)}
@@ -72,14 +72,14 @@ const IC={unduh:'<path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v3h16v-3"/>',analisa:'<ci
  kg3:'<path d="M4 21V4h9v17M3 21h11M6.5 8h4M13 9h3l2 2v7a1.5 1.5 0 0 0 3 0V8l-3-3"/>',kg4:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.5h1.5a2 2 0 0 1 0 4H17M8 3v3M12.5 3v3"/>',
  kg5:'<path d="M6 3h12M6 21h12M7.5 3v3a4.5 4.5 0 0 0 9 0V3M7.5 21v-3a4.5 4.5 0 0 1 9 0v3"/>',kg7:'<path d="M21 6.5a5 5 0 0 1-6.6 4.7L6.2 19.4a2 2 0 0 1-2.8-2.8l8.2-8.2A5 5 0 0 1 17.5 3l-3 3 .8 2.7 2.7.8z"/>',
  kg8:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a3.5 3.5 0 0 1 7 0"/>',kg9:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
- tol:'<path d="M3 21h8M5 21V7h4v14M9 10h12v3.5H9zM13 10v3.5M17 10v3.5"/>',kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ tol:'<path d="M3 21h8M5 21V7h4v14M9 10h12v3.5H9zM13 10v3.5M17 10v3.5"/>',tiang:'<path d="M12 2v20M5 6h14M7 10h10M8 22h8M5 6l2 4M19 6l-2 4"/>',kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  P:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M4 13H3a9 9 0 0 0 18 0h-1M8 11h8"/>',Q:'<path d="M4 8h15l-3-3M20 16H5l3 3"/>',R:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'};
 const ic=(k,c)=>`<svg class="ly-ic ic-${k}${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const pintu=(href,judul,ket,st,k)=>`<a class="ly-door${st?' st-'+st:''}" href="#${href}">${k?`<span class="ly-di">${ic(k)}</span>`:''}<span class="ly-dt"><b>${esc(judul)}</b>${ket?`<small>${esc(ket)}</small>`:''}</span><span class="ly-go" aria-hidden="true">›</span></a>`;
 /* angka: ketuk untuk melihat cara hitungnya */
 const angka=(k,v,l,ket,cara)=>`<details class="ly-num"><summary>${ic(k)}<b>${v}</b><span>${esc(l)}</span>${ket?`<small>${esc(ket)}</small>`:''}</summary><p>${esc(cara)}</p></details>`;
 const memuat=()=>`<p class="ly-note">Data survei sedang dimuat…</p>`;
-const ILUS=`<a class="ly-ill" href="#analisa" aria-label="Buka analisa: truk, depo, dan gardu induk"><svg viewBox="0 0 360 120" aria-hidden="true">
+const ILUS=`<a class="ly-ill" href="#peta" aria-label="Buka peta depo dan gardu induk"><svg viewBox="0 0 360 120" aria-hidden="true">
  <path class="il-road" d="M0 104h360"/><path class="il-dash" d="M0 112h360"/>
  <g class="il-gi"><path d="M300 104V44l18-14 18 14v60" /><path d="M300 60h36M304 76h28M308 92h20"/><path class="il-bolt" d="M322 6l-10 16h8l-5 13 13-18h-8z"/></g>
  <path class="il-kabel" d="M300 52C260 52 250 70 214 70"/>
@@ -90,7 +90,7 @@ const ILUS=`<a class="ly-ill" href="#analisa" aria-label="Buka analisa: truk, de
 /* ---------- layar ---------- */
 function beranda(){const L=lap(),tg=L&&L.tgl;
  return `<section class="ly-hero"><h1>Survei operasi truk dan kesiapan gardu induk</h1><p>Bagaimana truk barang beroperasi, di mana depo dan gardu induknya, dan berapa daya yang diperlukan bila seluruh truk menjadi listrik.</p>${ILUS}</section>
- <div class="ly-two">${pintu('unduh','Unduh','Laporan akhir, database, presentasi, dan peta',null,'unduh')}${pintu('analisa','Analisa','Hasil survei truk dan peta depo–gardu',null,'analisa')}</div>${tg?`<p class="ly-note">Data per ${esc(tglP(tg))} ${esc(String(tg).slice(0,4))}.</p>`:''}`}
+ <div class="ly-two">${pintu('survei','Survei diary truk','Bagaimana truk beroperasi, kapan mengecas, dan berapa dayanya',null,'survei')}${pintu('peta','Peta depo dan gardu induk','Di mana depo, seberapa dekat dan seberapa kuat gardu induknya',null,'peta')}</div>${tg?`<p class="ly-note">Data per ${esc(tglP(tg))} ${esc(String(tg).slice(0,4))}.</p>`:''}`}
 function unduh(){const k=(ikon,j,isi,bt)=>`<section class="ly-card ly-dl1"><button type="button" class="ly-cic" data-unduh="${bt[0][0]}" aria-label="Unduh ${j.toLowerCase()} (${bt[0][1]})">${ic(ikon)}</button><div><h2>${j}</h2><p>${isi}</p><div class="ly-btns">${bt.map(([u,l,p])=>`<button type="button" class="ly-btn${p?' pri':''}" data-unduh="${u}">${ic('unduh')}${l}</button>`).join('')}</div></div></section>`;
  return `<h1 class="ly-h">Unduh</h1>
  ${k('laporan','Laporan akhir','Seluruh hasil survei, pemetaan depo–gardu, rekomendasi, rincian per truk, dan lampiran formulir F1–F3.',[['laporan','Word (.docx)',1],['laporanpdf','PDF']])}
@@ -98,21 +98,55 @@ function unduh(){const k=(ikon,j,isi,bt)=>`<section class="ly-card ly-dl1"><butt
  ${k('presentasi','Presentasi','Ringkasan untuk rapat: empat pertanyaan survei, capaian, pola operasi, kebutuhan daya, dan rekomendasi.',[['presentasi','PowerPoint (.pptx)',1]])}
  ${k('pin','Peta','Lapisan depo, gardu induk, gardu distribusi, dan jaringan transmisi untuk GIS.',[['shp','Shapefile + GeoJSON (.zip)',1]])}
  <p class="ly-note">Semua berkas dibuat dari data terbaru saat tombol ditekan.</p>`}
-function analisa(){return `<h1 class="ly-h">Analisa</h1><div class="ly-two">${pintu('survei','Survei','Bagaimana truk beroperasi, kapan mengecas, dan berapa dayanya',null,'survei')}${pintu('peta','Peta','Di mana depo, seberapa dekat dan seberapa kuat gardu induknya',null,'peta')}</div>`}
 function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target;
  const bar=(l,v,t,href)=>{const p=Math.min(100,t?100*v/t:0),isi=`<span class="ly-bl">${href?ic('truk'):''}${esc(l)}</span><span class="ly-bv"><b>${nf(v)}</b> dari ${nf(t)}</span><span class="ly-bt"><span style="width:${p.toFixed(1)}%"></span></span>`;return href?`<a class="ly-bar1 lnk" href="#${href}">${isi}<span class="ly-go" aria-hidden="true">›</span></a>`:`<div class="ly-bar1">${isi}</div>`};
  return `<h1 class="ly-h">Survei</h1>
  <section class="ly-card"><h2>Capaian terhadap sasaran</h2>${bar('Truk tersurvei',C.truk,T.truk,'truk')}${bar('Lembar catatan perjalanan',C.hari,T.hari)}${bar('Kelompok komoditas',C.kom.filter(k=>k[1]>0).length,T.kom)}${bar('Operator besar',C.op,T.op)}</section>`}
+/* profil pool: kesimpulan, profil dari formulir F1 dan data truk F2, kelistrikan, temuan kunci hasil survei, saran, dan yang belum diketahui */
+const USAHA={pemilik:'Pemilik barang','3pl':'Angkutan/3PL',forwarder:'Forwarder',lain:'Lainnya'},SHIFT={'1':'1 sopir per truk','2':'2 shift','K':'Sopir + kenek bergantian'};
+const REKI={'🌙':'malam','🔌':'colokan','🏭':'tiang','🔋':'baterai','⚡':'gi','🚦':'bendera'};
+const ya=v=>v===true||v==='Y'?'Ya':v===false||v==='T'?'Tidak':'belum diisi',isiA=v=>v==null||v===''?'<span class="ly-kosong">belum diisi</span>':v;
 function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool===id);if(!a)return `<h1 class="ly-h">Pool ${esc(id)}</h1><p class="ly-note">Pool ini belum memiliki catatan perjalanan.</p>`;
- let v=null;try{v=window.svAnalisaTeks(id).v}catch(e){}const st=v?(v.k==='ok'?'h':v.k==='bad'?'m':'k'):'a',g=giDari(a.gi,a.prov),f=a.fit,ter=f.mepet+f.warn+f.bad,p=porsi(a),as=L.as||{kwh:1.2};
+ let T=null;try{T=window.svAnalisaTeks(id)}catch(e){}const v=T&&T.v,st=v?(v.k==='ok'?'h':v.k==='bad'?'m':'k'):'a',g=giDari(a.gi,a.prov),f=a.fit,ter=f.mepet+f.warn+f.bad,p=porsi(a),as=L.as||{kwh:1.2},baris=(l,x)=>`<dt>${l}</dt><dd>${x}</dd>`;
+ const tgl=a.tgl?`${tglP(a.tgl[0]).replace(/^\S+ /,'')} – ${tglP(a.tgl[1]).replace(/^\S+ /,'')}`:'';
+ /* armada: komposisi dari F1, rinci dari F2 */
+ const AR=[['hdvR','HDV rigid','ar1'],['hdvT','HDV tractor + trailer','ar2'],['mdvR','MDV rigid','ar3']].filter(x=>a[x[0]]>0),nAr=AR.reduce((s,x)=>s+a[x[0]],0);
+ const armada=nAr?`<div class="ly-stack" role="img" aria-label="${esc(AR.map(x=>a[x[0]]+' '+x[1]).join(', '))}">${AR.map(x=>`<span class="${x[2]}" style="flex:${a[x[0]]}"><b>${nf(a[x[0]])}</b></span>`).join('')}</div><div class="ly-kl">${AR.map(x=>`<span><span class="ly-sw ${x[2]}"></span>${x[1]} · ${nf(a[x[0]])}</span>`).join('')}</div>`:'';
+ const cnt=x=>x.map(y=>`${esc(y[0])} (${nf(y[1])})`).join(' · ');
+ /* kelistrikan: sambungan sekarang dibanding kebutuhan mengecas */
+ const kv=x=>nf(Math.round(x/10)*10),mxE=Math.max(a.pln||0,a.kvaMx||0,a.bebanKw||0)||1,bar=(l,x,c,u,r)=>x==null?'':`<div class="ly-cmp"><span>${l}</span><span class="ly-cmpb"><span class="${c}" style="width:${(100*x/mxE).toFixed(1)}%"></span></span><b>${r?kv(x):nf(x)} ${u}</b></div>`;
+ const rasio=a.pln&&a.kvaMx?a.kvaMx/a.pln:null;
+ /* temuan kunci */
+ const tem=[a.pA!=null?angka('pool',nf(100*a.pA)+'%','Malam di pool',a.dw?'parkir ± '+nf(a.dw,1)+' jam':'','Porsi malam yang dihabiskan truk di pool dari semua malam yang tempat parkirnya tercatat. Makin tinggi, makin bisa mengandalkan pengisian di pool.'):'',
+  a.kmMed!=null?angka('jalan',nf(a.kmMed)+' km','Jarak sehari (nilai tengah)','9 dari 10 hari ≤ '+nf(a.kmP90)+' km','Separuh hari kerja truk pool ini di bawah angka ini. Angka 9 dari 10 hari menentukan ukuran baterai yang aman.'):'',
+  a.jalan!=null?angka('kalender',nf(100*a.jalan)+'%','Hari truk jalan',a.trip!=null?nf(a.trip)+' perjalanan sehari':'','Porsi hari jalan dari semua lembar diary yang statusnya terisi.'):'',
+  a.arrM!=null?angka('malam',jam(a.arrM),'Jam tiba umum',a.arrPk!=null?nf(100*a.arrPk)+'% tiba 17.00–22.00':'','Nilai tengah jam tiba di pool. Truk yang tiba pada jam beban puncak sebaiknya tidak langsung dicas.'):'',
+  a.kosong!=null?angka('kg1',nf(100*a.kosong)+'%','Jarak tanpa muatan','','Porsi jarak tempuh dengan muatan kosong dari perjalanan yang muatannya tercatat.'):'',
+  a.kml?angka('kg3',nf(a.kml,1)+' km/L','Konsumsi solar sekarang','','Jumlah jarak dibagi jumlah liter BBM yang dicatat di diary. Biasanya 2,5–3,5 km/L untuk truk besar.'):'',
+  angka('baterai',`${nf(f.ok)} dari ${nf(a.truk.length)}`,'Truk cocok baterai '+nf(a.bat)+' kWh',ter?nf(ter)+' terbatas':'','Truk yang hari terjauhnya memakai paling banyak 80% baterai dan selalu bermalam di pool.')].filter(Boolean);
+ const hh=a.hh||[],hm=Math.max(...hh,1),d0=Math.floor(a.depM/60);
+ const tiba=hh.some(x=>x)?`<p class="ly-pk">Kapan truk tiba di pool</p><div class="ly-hh" role="img" aria-label="Jumlah truk tiba di pool per jam">${hh.map((x,i)=>`<span class="${i>=17&&i<22?'bph':i>=22||i<d0?'jcs':''}" style="--h:${(100*x/hm).toFixed(0)}%;--i:${i}" title="${String(i).padStart(2,'0')}.00: ${x} kedatangan"></span>`).join('')}</div><div class="ly-hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="ly-kl"><span><span class="ly-sw tb"></span>Truk tiba</span><span><span class="ly-sw bph"></span>Beban puncak 17.00–22.00</span><span><span class="ly-sw jcs"></span>Jendela mengecas 22.00–${jam10(a.depM)}</span></div>`:'';
+ const R=T?T.rek:[],B=T?T.belum:[];
  return `<h1 class="ly-h">Pool ${esc(id)}</h1><p class="ly-sub">${esc(a.lab)}${a.pola?' · '+esc(a.pola):''}${a.kom&&a.kom.length?' · '+esc(a.kom.join(', ')):''}</p>
- ${v?`<div class="ly-verdict st-${st}">${esc(v.judul)}</div>`:''}
+ ${v?`<div class="ly-verdict st-${st}"><b>${esc(v.judul)}</b>${v.isi?`<p>${esc(v.isi)}</p>`:''}</div>`:''}
+ <section class="ly-card"><h2>Temuan kunci hasil survei</h2><p class="ly-sub">Dari ${nf(a.lembar)} lembar diary ${nf(a.nD)} truk${tgl?', '+tgl:''}. Ketuk angka untuk melihat artinya.</p><div class="ly-nums">${tem.join('')}</div>${tiba}</section>
+ ${R.length?`<section class="ly-card"><h2>Yang kami sarankan</h2><div class="ly-sars">${R.map((r,i)=>`<details class="ly-sar" style="--i:${i}"${i?'':' open'}><summary><span class="ly-sari">${ic(REKI[r[0]]||'bendera')}</span><b>${esc(r[1])}</b></summary><p>${esc(r[2])}</p></details>`).join('')}</div></section>`:''}
  <section class="ly-card"><h2>Bila semua truk menjadi listrik</h2><p class="ly-sub">Ketuk angka untuk melihat cara hitungnya.</p><div class="ly-nums">
  ${angka('malam','22.00–'+jam10(a.depM),'Jam mengecas efektif','di luar beban puncak 17.00–22.00','Mulai pukul 22.00, setelah jam beban puncak listrik, sampai jam berangkat pagi yang umum bagi truk pool ini.')}
  ${angka('baterai',nf(a.E/1000,1)+' MWh','Energi per malam','untuk '+nf(a.nT)+' truk',`Jarak harian tiap truk dikali ${nf(as.kwh,1)} kWh/km (acuan truk listrik), lalu dijumlah untuk seluruh truk pool pada malam rata-rata.`)}
- ${angka('colokan',nf(kva(a))+' kVA','Daya bergilir','serentak '+nf(Math.round(a.kvaS/10)*10)+' kVA','Energi malam tersibuk dibagi lama jendela mengecas dan efisiensi 95%, bila truk dicas bergantian. Angka serentak berlaku bila semua pengisi daya menyala bersamaan.')}
- ${p==null?'':angka('ukur',nf(p,1)+'%','Porsi kapasitas GI terdekat','','Daya bergilir dibandingkan dengan kapasitas gardu induk terdekat. Makin kecil, makin ringan tambahan beban bagi gardu.')}</div></section>
- <div class="ly-doors">${pintu('pool/'+id+'/truk','Truk',`${nf(f.ok)} cocok · ${nf(ter)} terbatas`,ter?'k':'h','truk')}${g?pintu('gi/'+g.id,'Gardu induk '+g.n,jarak(a.giKm)+' dari pool',giSt(g),'gi'):''}</div>`}
+ ${angka('colokan',kv(kva(a))+' kVA','Daya bergilir','serentak '+kv(a.kvaS)+' kVA','Energi malam tersibuk dibagi lama jendela mengecas dan efisiensi 95%, bila truk dicas bergantian. Angka serentak berlaku bila semua pengisi daya menyala bersamaan.')}
+ ${p==null?'':angka('ukur',nf(p,1)+'%','Porsi kapasitas GI terdekat','','Daya bergilir dibandingkan dengan kapasitas gardu induk terdekat. Makin kecil, makin ringan tambahan beban bagi gardu.')}</div>
+ ${a.mix&&a.mix.length?`<p class="ly-pk">Pengisi daya yang cukup per truk</p><div class="ly-chg">${a.mix.map(([c,n])=>`<span style="flex:${n}"><b>${nf(n)}</b><small>${nf(c)} kW</small></span>`).join('')}</div>`:''}</section>
+ <section class="ly-card"><h2>Kelistrikan pool</h2><p class="ly-sub">Dari formulir pool (F1, bagian C), dibanding kebutuhan mengecas.</p>
+ ${a.pln||a.kvaMx?`<div class="ly-cmps">${bar('Daya tersambung PLN sekarang',a.pln,'pln','kVA')}${bar('Beban puncak eksisting',a.bebanKw,'eks','kW')}${bar('Kebutuhan mengecas, malam tersibuk',a.kvaMx,'cas','kVA',1)}</div>`:''}
+ ${rasio!=null?`<p class="ly-ins st-${rasio>1?'k':'h'}">${rasio>1?`Kebutuhan mengecas ${nf(rasio,1)} kali daya tersambung sekarang. Pool perlu tambah daya dari PLN, atau mengatur jadwal mengecas supaya tidak semua truk dicas bersamaan.`:`Kebutuhan mengecas masih di bawah daya tersambung sekarang, bila sisa daya pada malam hari cukup.`}</p>`:''}
+ <dl class="ly-dl">${a.pln?'':baris('Daya tersambung PLN',isiA())}${a.bebanKw!=null?'':baris('Beban puncak eksisting',isiA())}${baris('Jarak ke tiang/gardu PLN terdekat',a.jarakTiang!=null?nf(a.jarakTiang)+' m':isiA())}${baris('Ruang untuk charger',a.ruang?'Ada':'Belum ada')}${baris('Rencana truk listrik',a.rencana?'Sudah ada':'Belum')}</dl></section>
+ <section class="ly-card"><h2>Profil pool</h2><p class="ly-sub">Dari formulir pool (F1) dan data truk (F2). Nama perusahaan, alamat, dan koordinat dirahasiakan.</p>
+ <h3 class="ly-h3">Operasi</h3><dl class="ly-dl">${baris('Lokasi',esc([a.kab,a.prov].filter(Boolean).join(', '))||isiA())}${baris('Jenis usaha',esc(USAHA[a.usaha]||a.usaha)||isiA())}${baris('Pola dominan',esc(a.pola)||isiA())}${baris('Operator logistik besar',a.ob?'Ya':'Tidak')}${baris('Komoditas',esc((a.kom||[]).join(', '))||isiA())}${baris('Jam operasi pool',esc(a.jamOp)||isiA())}${baris('Shift sopir',esc(SHIFT[a.shift]||a.shift)||isiA())}</dl>
+ <h3 class="ly-h3">Armada</h3>${armada}<dl class="ly-dl">${baris('Jumlah truk',nf(a.armadaF1||a.nT)+' truk')}${baris('Parkir malam di pool',a.parkir!=null?nf(a.parkir)+' truk':isiA())}${baris('Jenis',cnt(a.jenis||[])||isiA())}${baris('Bodi',cnt(a.bodi||[])||isiA())}${baris('Kapasitas',cnt((a.kap||[]).slice(0,4))||isiA())}${baris('Merek terbanyak',cnt(a.merek||[])||isiA())}${baris('Tahun buat',a.thMin?`${a.thMin}–${a.thMax} · umumnya ${nf(a.umur)} tahun`:isiA())}</dl>
+ <h3 class="ly-h3">Survei</h3><dl class="ly-dl">${baris('Truk dengan diary',`${nf(a.nD)} dari ${nf(a.nT)} truk`)}${baris('Lembar diary',`${nf(a.lembar)} lembar${a.lembar?` · ${nf(100*a.qA/a.lembar)}% kualitas A`:''}`)}${baris('Periode diary',tgl||isiA())}${baris('Tanggal wawancara',a.tglW?esc(tglP(a.tglW)||a.tglW):isiA())}${baris('Persetujuan perusahaan',a.setuju?ya(a.setuju):isiA())}</dl></section>
+ <div class="ly-doors">${pintu('pool/'+id+'/truk','Truk',`${nf(f.ok)} cocok · ${nf(ter)} terbatas`,ter?'k':'h','truk')}${g?pintu('gi/'+g.id,'Gardu induk '+g.n,jarak(a.giKm)+' dari pool',giSt(g),'gi'):''}</div>
+ ${B.length?`<details class="ly-card ly-belum"><summary><h2>Yang belum diketahui</h2><span class="ly-go" aria-hidden="true">›</span></summary><ul>${B.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></details>`:''}`}
 function trukPola(){const L=lap();if(!L)return memuat();const PO=ada('svPola')?window.svPola():[],TT=truk();
  const poolPola=k=>{const n={};TT.forEach(t=>{if((t.polas||[]).includes(k))n[t.pool]=(n[t.pool]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'id',{numeric:true}))};
  const pools=p=>{const Q=poolPola(p.k);return Q.length?`<p class="ly-pk">Pool tersurvei dengan pola ini</p><div class="ly-doors">${Q.map(([id,n])=>{const a=L.P.find(x=>x.pool===id);return pintu('pool/'+id,'Pool '+id,`${nf(n)} truk pola ini${a&&a.lab?' · '+a.lab:''}`,poolSt(id),'pool')}).join('')}</div>`:''};
@@ -139,21 +173,35 @@ function detailTruk(id){const t=truk().find(x=>x.id===id);if(!t)return `<h1 clas
  ${s?`<div class="ly-verdict st-${s[0]}"><b>${s[1]}.</b> ${esc(s[2])}</div>`:''}
  <section class="ly-card"><p class="ly-sub">Ketuk angka untuk melihat cara hitungnya.</p><div class="ly-nums">${angka('jalan',nf(t.kmMed)+' km','Jarak median per hari','','Separuh hari jalan truk ini menempuh jarak di bawah angka ini.')}${angka('bendera',nf(t.kmMax)+' km','Hari terjauh','','Jarak hari terpanjang dalam tujuh hari catatan perjalanan.')}
  ${angka('baterai',ak?nf(ak.kwh)+' kWh':'–','Energi hari terjauh','','Jarak hari terjauh dikali konsumsi acuan truk listrik (kWh per km).')}${angka('colokan',ak?nf(ak.cls)+' kW':'–','Pengisi daya cukup','','Kelas pengisi daya terkecil yang mengisi kembali energi hari terjauh selama jendela mengecas malam.')}</div></section>
- ${diary(t)}`}
+ ${profilTruk(t)}${diary(t)}`}
+/* isian formulir apa adanya, memakai label dan pilihan dari skema formulir (F2, F3) */
+const SKM=()=>{try{return ada('svSkema')?window.svSkema():null}catch(e){return null}};
+const nilaiF=(fd,v)=>{if(v==null||v===''||(Array.isArray(v)&&!v.length))return '';if(fd.o){const lab=w=>{const o=fd.o.find(o=>String(o[0])===String(w));return o?String(o[1]).replace(/^\S+ · /,''):String(w)};return Array.isArray(v)?v.map(lab).join(', '):lab(v)}
+ if(fd.t==='num')return isNaN(+v)||fd.k==='tahun'?String(v):nf(+v,(+v)%1?1:0);if(fd.t==='date')return tglP(v)||String(v);return String(v)};
+const F2X=[['kap','Kapasitas muatan'],['jbb','JBB (ton)','num'],['sumbu','Sumbu'],['rute_asal','Asal rute utama'],['rute_tujuan','Tujuan rute utama'],['gps','GPS terpasang','sel',[['Y','Ya'],['T','Tidak'],[true,'Ya'],[false,'Tidak']]]];
+function profilTruk(t){const S=SKM();if(!S)return '';const x=t.x||{},J=t.dy.filter(d=>d.status==='J'),km=J.reduce((a,d)=>a+(d.km||0),0),lit=t.dy.reduce((a,d)=>a+(d.lit||0),0);
+ const R=S.F2.map(fd=>[fd.l,nilaiF(fd,x[fd.k])]).concat(F2X.map(([k,l,tp,o])=>[l,nilaiF({k,l,t:tp||'text',o},x[k])]).filter(r=>r[1]));
+ return `<section class="ly-card"><h2>Profil truk</h2><p class="ly-sub">Isian formulir truk (F2), lalu ringkasan dari catatan perjalanan.</p>
+ <dl class="ly-dl">${R.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${v?esc(v):isiA()}</dd>`).join('')}</dl>
+ <h3 class="ly-h3">Dari catatan perjalanan</h3><dl class="ly-dl"><dt>Hari jalan</dt><dd>${nf(J.length)} dari ${nf(t.dy.length)} hari</dd><dt>Jarak 7 hari</dt><dd>${nf(km)} km</dd><dt>BBM tercatat</dt><dd>${lit?nf(lit)+' liter · '+nf(km/lit,1)+' km/L':isiA()}</dd><dt>Bermalam di pool</dt><dd>${nf(t.dy.filter(d=>d.parkir==='A').length)} dari ${nf(t.dy.filter(d=>d.parkir).length)} malam tercatat</dd></dl></section>`}
+function formHari(d){const S=SKM();if(!S||!d.x)return '';const x=d.x,baris=fd=>{const v=nilaiF(fd,x[fd.k]);return v?`<dt>${esc(fd.l)}</dt><dd>${esc(v)}</dd>`:''};
+ const H=[...S.F3H,...S.F3F,...(d.hari===7?S.F3C:[])].map(baris).join(''),TR=(x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
+ const tb=TR.length?`<div class="ly-tw"><table class="ly-f3t"><thead><tr><th>No</th>${S.F3T.map(fd=>`<th>${esc(fd.l)}</th>`).join('')}</tr></thead><tbody>${TR.map((r,i)=>`<tr><td>${i+1}</td>${S.F3T.map(fd=>`<td>${esc(nilaiF(fd,r[fd.k]))||'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ return `<details class="ly-f3"><summary>${ic('survei')}<b>Isian lengkap formulir F3, hari ${d.hari}</b><span class="ly-go" aria-hidden="true">›</span></summary>${H?`<dl class="ly-dl">${H}</dl>`:''}${tb}</details>`}
 /* catatan perjalanan 7 hari sebagai infografik: grafik jarak per hari (garis batas baterai), lalu tiap hari berupa garis waktu 24 jam dan langkah perjalanan bersimbol */
-const KGI=['kg9','kg1','kg2','kg3','kg4','kg5','pool','kg7','kg8','kg9'],KGN=['','Muat','Bongkar','Isi BBM','Istirahat/makan','Antre/menunggu','Kembali ke pool','Perbaikan','Ganti sopir/shift','Lainnya'];
+const MUAT={K:'kosong',S:'sebagian',P:'penuh'},KGI=['kg9','kg1','kg2','kg3','kg4','kg5','pool','kg7','kg8','kg9'],KGN=['','Muat','Bongkar','Isi BBM','Istirahat/makan','Antre/menunggu','Kembali ke pool','Perbaikan','Ganti sopir/shift','Lainnya'];
 const domHari=d=>{const e=[d.tiba,d.mulai,...d.trips.flatMap(r=>[r.m0,r.m1!=null?r.m1+(r.lama||0):null])].filter(v=>v!=null);return Math.max(1440,Math.ceil(Math.max(0,...e)/360)*360)};
 function garisHari(d,id){const E=domHari(d),c=v=>Math.max(0,Math.min(E,v)),p=v=>(100*c(v)/E).toFixed(2)+'%',w=(a,b)=>(100*Math.max(0,c(b)-c(a))/E).toFixed(2)+'%',S=[];
- if(d.mulai!=null&&d.mulai>0)S.push(`<span class="sg pk" style="left:0;width:${p(d.mulai)}"></span>`);
+ if(d.mulai!=null&&d.mulai>0)S.push(`<span class="sg prk" style="left:0;width:${p(d.mulai)}"></span>`);
  d.trips.forEach((r,i)=>{if(r.m0!=null&&r.m1!=null&&r.m1>r.m0)S.push(`<span class="sg jl" data-s="${id}-${i}" style="left:${p(r.m0)};width:${w(r.m0,r.m1)}"></span>`);
   if(r.m1!=null&&r.lama>0)S.push(`<span class="sg k${r.k>=1&&r.k<=9?r.k:9}" data-s="${id}-${i}" style="left:${p(r.m1)};width:${w(r.m1,r.m1+r.lama)}"></span>`)});
- if(d.tiba!=null)S.push(`<span class="sg pk${d.parkir==='A'?' pl':''}" data-s="${id}-p" style="left:${p(d.tiba)};width:${w(d.tiba,E)}"></span>`);
+ if(d.tiba!=null)S.push(`<span class="sg prk${d.parkir==='A'?' prl':''}" data-s="${id}-p" style="left:${p(d.tiba)};width:${w(d.tiba,E)}"></span>`);
  const a=d.trips.find(r=>r.m0!=null),z=[...d.trips].reverse().find(r=>r.m1!=null),tk=[];
  for(let m=0;m<=E;m+=360){const h=m/60;tk.push(`<span style="left:${p(m)}">${h>24?'+'+String(h-24).padStart(2,'0'):String(h).padStart(2,'0')}</span>`)}
  return `<span class="ly-tl"${a&&z?` style="--a:${p(a.m0)};--b:${p(z.m1)}"`:''}><span class="ly-tlb">${S.join('')}</span>${a&&z?`<span class="ly-tlt">${ic('truk')}</span>`:''}<span class="ly-tlx">${tk.join('')}</span></span>`}
-function langkahHari(d,id){const L=d.trips.map((r,i)=>{const K=r.k>=1&&r.k<=9?r.k:9,ket=[r.keg||'Kegiatan belum dicatat',r.lama>0?nf(r.lama)+' menit':'',r.km!=null&&r.km>0?nf(r.km)+' km':'',r.tol==='Y'&&r.ruas?'tol '+r.ruas:''].filter(Boolean).join(' · ');
+function langkahHari(d,id){const L=d.trips.map((r,i)=>{const K=r.k>=1&&r.k<=9?r.k:9,ket=[r.keg||'Kegiatan belum dicatat',r.lama>0?nf(r.lama)+' menit':'',r.km!=null&&r.km>0?nf(r.km)+' km':'',r.muat?'muatan '+(MUAT[r.muat]||r.muat):'',+r.bbm>0?'isi BBM '+nf(+r.bbm)+' L':'',r.tol==='Y'&&r.ruas?'tol '+r.ruas:''].filter(Boolean).join(' · ');
   return `<li style="--i:${i}"><button type="button" class="ly-stp" data-sorot="${id}-${i}"><span class="ly-sti k${K}">${ic(KGI[K])}</span><span class="ly-stx"><b><span class="ly-tj">${esc(r.b||'–')}–${esc(r.t||'–')}</span> ${esc(r.dari||'?')} <span class="ly-ar" aria-hidden="true">→</span> ${esc(r.ke||'?')}</b><small>${esc(ket)}</small></span>${r.tol==='Y'?`<span class="ly-tol">${ic('tol')}Tol</span>`:r.tol==='T'?'<span class="ly-tol no">tanpa tol</span>':''}</button></li>`});
- if(d.parkir)L.push(`<li style="--i:${d.trips.length}"><button type="button" class="ly-stp" data-sorot="${id}-p"><span class="ly-sti ${d.parkir==='A'?'pl':'pk'}">${ic(d.parkir==='A'?'pool':'pin')}</span><span class="ly-stx"><b>${d.tiba!=null?`<span class="ly-tj">${jam(d.tiba)}</span> `:''}Parkir malam</b><small>${esc(PARKIR[d.parkir]||d.parkir)}</small></span></button></li>`);
+ if(d.parkir)L.push(`<li style="--i:${d.trips.length}"><button type="button" class="ly-stp" data-sorot="${id}-p"><span class="ly-sti ${d.parkir==='A'?'prl':'prk'}">${ic(d.parkir==='A'?'pool':'pin')}</span><span class="ly-stx"><b>${d.tiba!=null?`<span class="ly-tj">${jam(d.tiba)}</span> `:''}Parkir malam</b><small>${esc(PARKIR[d.parkir]||d.parkir)}</small></span></button></li>`);
  return L.length?`<ol class="ly-step">${L.join('')}</ol>`:''}
 function diary(t){const L=lap(),as=(L&&L.as)||{kwh:1.2,bat:450},rng=as.bat/as.kwh,J=t.dy.filter(d=>d.status==='J'),mx=Math.max(rng,...t.dy.map(d=>d.km||0))*1.1,
   tot=J.reduce((s,d)=>s+(d.km||0),0),nT=t.dy.reduce((s,d)=>s+d.trips.length,0),ks=[...new Set(t.dy.flatMap(d=>d.trips.filter(r=>r.lama>0).map(r=>r.k>=1&&r.k<=9?r.k:9)))].sort();
@@ -161,9 +209,9 @@ function diary(t){const L=lap(),as=(L&&L.as)||{kwh:1.2,bat:450},rng=as.bat/as.kw
  const tg=d=>{const x=tglP(d.tgl);return x?[x.split(' ')[0],x.split(' ').slice(1).join(' ')]:['H'+d.hari,'']};
  const wk=`<div class="ly-wk" style="--r:${(100*rng/mx).toFixed(1)}%" role="group" aria-label="Jarak per hari">${t.dy.map((d,i)=>{const j=d.status==='J',[ik,kt]=malam(d),[h1,h2]=tg(d);
   return `<button type="button" class="ly-wkd${j?'':' libur'}${j&&d.km>rng?' lewat':''}" data-hari="${d.hari}" style="--h:${j?(100*(d.km||0)/mx).toFixed(1):0}%;--i:${i}" aria-label="Hari ${d.hari}${h2?', '+esc(h1+' '+h2):''}: ${j?nf(d.km)+' km':'tidak jalan'}, ${esc(kt)}" title="${esc(kt)}"><em>${j?nf(d.km):'–'}</em><span class="ly-wkb"><span></span></span>${ic(ik)}<b>${esc(h1)}</b><small>${esc(h2)}</small></button>`}).join('')}</div>`;
- const leg=`<div class="ly-kl"><span><span class="ly-sw jl"></span>Mengemudi</span>${ks.map(k=>`<span><span class="ly-sw k${k}"></span>${esc(KGN[k])}</span>`).join('')}<span><span class="ly-sw pk pl"></span>Parkir di pool</span><span><span class="ly-sw pk"></span>Parkir di tempat lain</span></div>`;
+ const leg=`<div class="ly-kl"><span><span class="ly-sw jl"></span>Mengemudi</span>${ks.map(k=>`<span><span class="ly-sw k${k}"></span>${esc(KGN[k])}</span>`).join('')}<span><span class="ly-sw prk prl"></span>Parkir di pool</span><span><span class="ly-sw prk"></span>Parkir di tempat lain</span></div>`;
  const hari=t.dy.map((d,i)=>{const j=d.status==='J',id='h'+d.hari,[h1,h2]=tg(d);
-  return `<details class="ly-day${j?'':' libur'}" id="ly-hari-${d.hari}" style="--i:${i}"><summary><span class="ly-dn"><small>Hari</small><b>${d.hari}</b></span><span class="ly-dd"><b>${esc((h1+' '+h2).trim())}</b><small>${j?`${nf(d.trips.length)} perjalanan${d.mulai!=null?' · '+jam(d.mulai)+'–'+(d.tiba!=null?jam(d.tiba):'…'):''}`:'tidak jalan'}</small></span><em>${j?nf(d.km)+' km':ic('malam')}</em>${j&&d.trips.length?garisHari(d,id):''}</summary>${langkahHari(d,id)}</details>`}).join('');
+  return `<details class="ly-day${j?'':' libur'}" id="ly-hari-${d.hari}" style="--i:${i}"><summary><span class="ly-dn"><small>Hari</small><b>${d.hari}</b></span><span class="ly-dd"><b>${esc((h1+' '+h2).trim())}</b><small>${j?`${nf(d.trips.length)} perjalanan${d.mulai!=null?' · '+jam(d.mulai)+'–'+(d.tiba!=null?jam(d.tiba):'…'):''}`:'tidak jalan'}</small></span><em>${j?nf(d.km)+' km':ic('malam')}</em>${j&&d.trips.length?garisHari(d,id):''}</summary>${langkahHari(d,id)}${formHari(d)}</details>`}).join('');
  return `<section class="ly-card ly-diary"><h2>Catatan perjalanan 7 hari</h2><p class="ly-sub">${nf(J.length)} hari jalan · ${nf(tot)} km · ${nf(nT)} perjalanan. Ketuk batang untuk membuka harinya.</p>
  ${wk}<p class="ly-wkn"><span class="ly-sw gb"></span>Garis putus: batas satu kali isi baterai ${nf(as.bat)} kWh ≈ ${nf(rng)} km</p>
  ${leg}<div class="ly-days">${hari}</div></section>`}
@@ -258,7 +306,7 @@ function peta(fokus){petaBuat();legenda();if(!MAP)return;setTimeout(()=>{MAP.inv
 function tampil(){if(ENTRI())return;kerangka();document.body.classList.add('ly-on');const r=rute(),[a,b,c]=r.split('/');
  JEJAK=hitungJejak(r);SEKARANG=r;
  const isPeta=a==='peta';let html='';
- try{html=a==='beranda'?beranda():a==='unduh'?unduh():a==='analisa'?analisa():a==='survei'?survei():a==='peta'?'':a==='pool'?(c==='truk'?daftarTruk(b):pool(b)):a==='truk'?(b?detailTruk(b):trukPola()):a==='gi'?gardu(b):a==='gardu'?daftarGardu():a==='depo'?detailDepo(b):beranda()}catch(e){console.error(e);html=`<p class="ly-note">Layar ini gagal dibuat: ${esc(e.message)}</p>`}
+ try{html=a==='beranda'?beranda():a==='unduh'?unduh():a==='survei'?survei():a==='peta'?'':a==='pool'?(c==='truk'?daftarTruk(b):pool(b)):a==='truk'?(b?detailTruk(b):trukPola()):a==='gi'?gardu(b):a==='gardu'?daftarGardu():a==='depo'?detailDepo(b):beranda()}catch(e){console.error(e);html=`<p class="ly-note">Layar ini gagal dibuat: ${esc(e.message)}</p>`}
  $('ly-main').innerHTML=html;$('ly-main').hidden=isPeta;$('ly-peta').hidden=!isPeta;$('ly').classList.toggle('mode-peta',isPeta);
  $('ly-crumb').innerHTML=JEJAK.map(j=>`<a href="#${j==='beranda'?'':j}">${esc(LABEL(j))}</a><span aria-hidden="true">›</span>`).join('')+`<b aria-current="page">${esc(LABEL(r))}</b>`;
  const up=JEJAK[JEJAK.length-1];$('ly-bar').hidden=!JEJAK.length;$('ly-back').href='#'+(up&&up!=='beranda'?up:'');
