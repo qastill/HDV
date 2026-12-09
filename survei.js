@@ -317,6 +317,15 @@ window.svLaporan=function(){const A=days(),F1=list('f1'),F2=list('f2'),PD=akPool
    cukup:km.length?km.filter(v=>v*AS.kwh<=AS.bat).length/km.length:null,cukup80:km.length?km.filter(v=>v*AS.kwh<=.8*AS.bat).length/km.length:null,
    E:sm('E'),Emx:sm('Emx'),kvaJ:sm('kvaJ'),kvaMx:sm('kvaMx'),kvaS:sm('kvaS'),kwPk:sm('kwPk'),fit,mix:Object.keys(mix).map(Number).sort((a,b)=>a-b).map(c=>[c,mix[c]]),nTruk:sum(P.map(a=>a.truk.length)),b300:sum(P.map(a=>a.b300)),nPendek:sum(P.map(a=>a.nPendek))},
   as:{kwh:AS.kwh,bat:AS.bat,eff:.9,pf:.95},sys:S||null}};
+/* ---- layar alur: data per truk dan per pola operasi ---- */
+window.svTrukSemua=function(){const A=days(),f0={...flt};flt.kelas='';flt.pola='';let T;try{T=tkData(A)}finally{Object.assign(flt,f0)}const ak={};akPools(A).forEach(p=>{const a=akData(A,p);if(a)a.truk.forEach(t=>ak[t.id]=t)});
+ return T.map(t=>({id:t.id,pool:t.pool,x:t.x,nJ:t.nJ,kmMed:t.km,kmMax:t.kmMax,ak:ak[t.id]||null,dy:t.dy.map(d=>{const R=(d.x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
+  return{hari:d.hari,tgl:d.x.tgl,status:d.x.status,km:d.c.km,parkir:d.x.parkir,trips:R.map((r,i)=>({b:r.b||'',t:r.t||'',dari:r.dari||'',ke:r.ke||'',keg:KEG[(+r.keg||0)-1]||'',km:d.c.T[i]?d.c.T[i].d:null}))}})}))};
+window.svPola=function(){const A=days(),sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,v)=>x+(v-m)*(v-m),0)/(a.length-1))},av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ return ['P','Q','R'].map(k=>{const D=A.filter(d=>(d.pola||'')===k),J=D.filter(d=>d.x.status==='J'&&d.c.km>0),km=J.map(d=>d.c.km),su=D.filter(d=>d.x.status),
+  kerja=J.filter(d=>d.c.st!=null&&d.c.tp!=null&&d.c.tp>d.c.st).map(d=>(d.c.tp-d.c.st)/60),jalan=J.map(d=>d.c.T.reduce((s,t)=>s+(t.dur>0?t.dur:0),0)/60).filter(v=>v>0),dw=D.filter(d=>d.dwell!=null&&d.x.parkir==='A').map(d=>d.dwell/60),pk=D.filter(d=>d.x.parkir);
+  return{k,nama:POLA4[k],truk:new Set(D.map(d=>d.truk)).size,hari:D.length,km:km.length?{med:med(km),avg:av(km),sd:sd(km),p90:q(km,.9),max:Math.max(...km)}:null,trip:J.length?med(J.map(d=>d.c.n)):null,
+   kerja:kerja.length?med(kerja):null,jalan:jalan.length?med(jalan):null,hariJalan:su.length?7*su.filter(d=>d.x.status==='J').length/su.length:null,parkir:dw.length?med(dw):null,diPool:pk.length?pk.filter(d=>d.x.parkir==='A').length/pk.length:null}})};
 window.svAnalisa=p=>akData(days(),p||akPools(days())[0]);window.svAnalisaTeks=p=>{const a=window.svAnalisa(p);return a?{v:akVerdict(a),rek:akRek(a),belum:akBelum(a)}:null};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ak-pool'){akSel=e.target.value;akDraw()}});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-ak-cetak]');if(c){document.body.classList.add('cetak-ak');document.querySelectorAll('#ak details').forEach(d=>d.open=true);setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('cetak-ak'),500)},50);return}
@@ -595,7 +604,7 @@ function formF3(el){if(!cur||cur.truk==='+')return formF2(el);const tid=cur.truk
   if(nx&&cur.hari<7){cur.hari++;panel()}else if(nx){const T=truksOf(L.pool),i=T.findIndex(t=>t.id===tid),y=T.slice(i+1).concat(T.slice(0,i)).find(t=>kurang(t.id));cur=y?{truk:y.id,hari:hariKosong(y.id)}:{truk:'+',hari:1};tab=y?'f3':'f2';body()}else panel();
   flash(`Lembar ${id} tersimpan${c.w.length?' · '+c.w.length+' peringatan':''}.${nx&&cur.truk==='+'?' Semua diary terisi; tambah truk berikutnya.':''}`);if(nx)$('en-tkp').scrollIntoView({behavior:'smooth',block:'start'})}}
 let tFlash=null;function flash(t){warned='';const m=$('en-msg');if(m){m.textContent=t;clearTimeout(tFlash);tFlash=setTimeout(stat,6000)}}
-function refresh(){stat();try{alur();trukList()}catch(e){console.error(e)}try{hasil()}catch(e){console.error(e)}try{if(typeof mon==='function')mon()}catch(e){console.error(e)}try{if(typeof svSlot==='function')svSlot()}catch(e){console.error(e)}}
+function refresh(){stat();try{alur();trukList()}catch(e){console.error(e)}try{hasil()}catch(e){console.error(e)}try{if(typeof mon==='function')mon()}catch(e){console.error(e)}try{if(typeof svSlot==='function')svSlot()}catch(e){console.error(e)}try{document.dispatchEvent(new Event('sv:data'))}catch(e){console.error(e)}}
 
 /* ---- Mulai survei dari kartu depo: depo disambungkan ke satu slot pool, F1 terisi dari data depo ---- */
 const POLA_D={'Pelabuhan':'P','Quasi-shuttle':'Q','Regional multi-purpose':'R'},POLA_P={'Pelabuhan':'P','Quasi-shuttle':'Q','Regional':'R'};

@@ -1,24 +1,40 @@
-// satu layar: 3 menu (Hasil Survei, Depo & Gardu, Unduh); Detail Truk dibuka dari angka "truk disurvei"; formulir Isi Survei hanya lewat tautan #isi, halaman tidak bergulir, satu menu tampil, peta pas ukurannya
-const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/';
-const M=[['hasil','hasil','simpul'],['peta','peta','peta'],['unduh','hasil','unduh']],HS=['simpul','akhir','kondisi','charging','proyeksi','daya','statistik','truk'];
+// aturan alur: tiap layar punya tautan sendiri, jejak + satu tombol Kembali ke induknya, paling banyak 2 pilihan besar di Beranda/Analisa,
+// tiap simbol bisa diklik, angka tidak diulang di layar lain, tanpa gulir mendatar; tautan lama mendarat di layar yang benar; formulir hanya lewat #isi
+const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/',PG=URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html';
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [name,opt] of [['laptop 1366×768',{viewport:{width:1366,height:768}}],['layar 1920×1080',{viewport:{width:1920,height:1080}}],['ponsel',{...devices['iPhone 13']}]]){
 const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(URL);await p.waitForTimeout(4000);
-ok(await p.evaluate(()=>[...document.querySelectorAll('#tng [data-g]')].filter(b=>b.offsetWidth>0).map(b=>b.querySelector('span').textContent).join('|')==='Hasil Survei|Depo & Gardu|Unduh'&&document.querySelectorAll('.view.on').length===1),name+': satu baris menu berisi 3 tombol, satu tampilan aktif');
-ok(await p.evaluate(()=>![...document.querySelectorAll('#tng [data-g="isi"],[data-mulai],[data-lanjut],.sbt button,[data-nav="hasil:entri"],#c-live')].some(e=>e.offsetWidth>0)),name+': tanpa tautan #isi tidak ada tombol formulir Isi Survei yang tampil');
-let bad=[],inner=[];const cek=async(k,v,pn)=>{const m=await p.evaluate(([k,v,pn])=>{const el=document.getElementById(v),vb=el.querySelector('.vbody'),on=document.querySelectorAll('.view.on'),de=document.documentElement,pane=el.querySelector(`.pane[data-pane="${pn}"]`);
-  return{y:de.scrollHeight>innerHeight+1||document.body.scrollHeight>innerHeight+1,x:de.scrollWidth>innerWidth,one:on.length===1&&on[0]===el,pane:PANE[v]===pn&&(!pane||pane.offsetHeight>0)&&document.querySelector(`#tng [data-g="${k}"]`).classList.contains('on'),inner:vb?vb.scrollHeight-vb.clientHeight:0}},[k,v,pn]);
- if(m.y||m.x||!m.one||!m.pane)bad.push(k+'/'+pn+JSON.stringify(m));if(m.inner>4)inner.push(k+'/'+pn+' '+m.inner+'px')};
-for(const [k,v,pn] of M){await p.click(`#tng [data-g="${k}"]`);await p.waitForTimeout(400);await cek(k,v,pn)}
-await p.click('#tng [data-g="hasil"]');for(const pn of HS){await p.evaluate(pn=>goView('hasil',pn),pn);await p.waitForTimeout(250);await cek('hasil','hasil',pn)}
-ok(bad.length===0,name+': tiap menu dan tab hasil: halaman tidak bergulir, hanya satu menu tampil '+bad.join(' '));
-console.log('   panel yang masih perlu gulir di dalam:',inner.length?inner.join(', '):'tidak ada');
-ok(await p.evaluate(()=>!document.getElementById('sv-tab').offsetHeight&&!document.querySelector('#mon').offsetHeight&&!document.querySelector('#rek').offsetHeight),name+': menu lama (Grid, Rekomendasi, Tracker/Jadwal/Tugas/Lapor) tidak tampil');
-await p.click('#tng [data-g="peta"]');await p.waitForTimeout(800);const mp=await p.evaluate(()=>{const r=document.getElementById('map').getBoundingClientRect(),c=document.querySelector('#map canvas').getBoundingClientRect();return{h:r.height,w:r.width,cw:c.width,sz:map.getSize()}});
-ok(mp.h>300&&Math.abs(mp.sz.x-mp.w)<2&&Math.abs(mp.sz.y-mp.h)<2&&mp.cw>mp.w*.9,name+`: peta memenuhi ruang (${Math.round(mp.w)}×${Math.round(mp.h)}) dan ukurannya sinkron`);
-await p.click('#tng [data-g="hasil"]');await p.reload();await p.waitForTimeout(4000);ok(await p.evaluate(()=>document.querySelector('#tng .on').dataset.g==='hasil'&&PANE.hasil==='simpul'),name+': muat ulang tetap di menu terakhir (Hasil Survei)');
-for(const [h,k] of [['#mon','peta'],['#rek','hasil'],['#rfp','peta'],['#entri','isi']]){await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html'+h);await p.reload();await p.waitForTimeout(2500);const g=await p.evaluate(()=>document.querySelector('#tng .on').dataset.g);ok(g===k,name+`: tautan lama ${h} mendarat di menu ${k}`)}
-ok(await p.evaluate(()=>{const h=document.getElementById('topbar').getBoundingClientRect();return h.top===0&&h.width>=innerWidth-1&&h.height<(innerWidth<700?190:140)}),name+': bilah atas selebar layar');
+await p.goto(URL);await p.waitForTimeout(3500);
+const I=await p.evaluate(()=>{const L=svLaporan(),a=L.P[0],t=svTrukSemua().find(t=>t.ak&&t.pool===a.pool),g=D.GI.find(g=>g.n===a.gi&&g.pr===a.prov);return{pool:a.pool,truk:t.id,gi:g.id}});
+const R=[['beranda',[]],['unduh',['beranda']],['analisa',['beranda']],['survei',['beranda','analisa']],['peta',['beranda','analisa']],['pool/'+I.pool,['beranda','analisa','survei']],['pool/'+I.pool+'/truk',['beranda','analisa','survei','pool/'+I.pool]],
+ ['truk/'+I.truk,['beranda','analisa','survei','pool/'+I.pool,'pool/'+I.pool+'/truk']],['truk',['beranda','analisa','survei']],['gi/'+I.gi,['beranda','analisa','peta']]];
+const bad=[],T={};
+for(const [r,j] of R){await p.goto(PG+(r==='beranda'?'':'#'+r));await p.reload();await p.waitForTimeout(r==='peta'?2000:1200);
+ const m=await p.evaluate(()=>({jejak:layar.jejak(),back:document.getElementById('ly-bar').hidden?null:document.getElementById('ly-back').getAttribute('href'),crumb:document.getElementById('ly-crumb').innerText,
+  x:document.documentElement.scrollWidth>innerWidth||document.getElementById('ly').scrollWidth>innerWidth,txt:document.getElementById('ly-main').hidden?'':document.getElementById('ly-main').innerText,
+  pintu:[...document.querySelectorAll('#ly-main .ly-door')].length,
+  /* simbol (ikon, panah, titik warna) harus berada di dalam tautan/tombol/ringkasan yang bisa diklik */
+  mati:[...document.querySelectorAll('#ly i,#ly .ly-go,#ly svg.ly-ic,#ly .ly-ill,#ly-map .leaflet-marker-icon')].filter(e=>e.offsetWidth>0&&!e.closest('a[href],button,summary,.leaflet-interactive')).length}));
+ T[r]=m.txt;const back=j.length?'#'+(j[j.length-1]==='beranda'?'':j[j.length-1]):null;
+ if(JSON.stringify(m.jejak)!==JSON.stringify(j)||m.back!==back||m.x||m.mati)bad.push(r+' '+JSON.stringify({jejak:m.jejak,back:m.back,x:m.x,mati:m.mati}));
+ if((r==='beranda'||r==='analisa')&&m.pintu!==2)bad.push(r+': '+m.pintu+' pilihan')}
+ok(bad.length===0,name+': 10 layar dibuka langsung dari tautannya: jejak dan tombol Kembali menuju induk yang benar, tanpa gulir mendatar, tiap simbol bisa diklik, Beranda/Analisa 2 pilihan '+bad.join(' | '));
+/* tanpa angka ganda: angka layar anak tidak tampil di layar induk */
+const N=await p.evaluate(pool=>{const nf=(v,d=0)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}),a=svLaporan().P.find(x=>x.pool===pool),t=svTrukSemua().find(t=>t.ak&&t.pool===pool);return{E:nf(a.E/1000,1)+' MWh',kva:nf(Math.round(a.kvaMx/10)*10)+' kVA',kwh:nf(t.ak.kwh)+' kWh'}},I.pool);
+const dobel=[];for(const [k,v] of Object.entries(N))for(const [r,t] of Object.entries(T)){const pemilik=k==='kwh'?'truk/'+I.truk:'pool/'+I.pool;if(r!==pemilik&&t.includes(v))dobel.push(v+' juga di '+r);if(r===pemilik&&!t.includes(v))dobel.push(v+' tidak ada di '+r)}
+ok(dobel.length===0,name+`: angka hanya di satu layar (${N.E} dan ${N.kva} di Pool, ${N.kwh} di Detail truk) `+dobel.join(' | '));
+/* jejak mengikuti jalur yang dilalui: Peta → Pool, Pool → Gardu induk, Semua truk → Detail truk */
+await p.goto(PG+'#peta');await p.reload();await p.waitForTimeout(2000);await p.click('#ly-map .ly-pl >> nth=0');await p.waitForTimeout(400);const j1=await p.evaluate(()=>layar.jejak().join('>'));
+await p.click(`#ly-main a[href="#gi/${I.gi}"]`);await p.waitForTimeout(400);const j2=await p.evaluate(()=>layar.jejak().join('>'));
+await p.click('#ly-back');await p.waitForTimeout(400);const r3=await p.evaluate(()=>layar.rute());
+await p.goto(PG+'#truk');await p.reload();await p.waitForTimeout(1200);await p.click(`#ly-main a[href="#truk/${I.truk}"]`);await p.waitForTimeout(400);const j4=await p.evaluate(()=>layar.jejak().join('>'));
+ok(j1==='beranda>analisa>peta'&&j2==='beranda>analisa>peta>pool/'+I.pool&&r3==='pool/'+I.pool&&j4==='beranda>analisa>survei>truk',name+`: jejak mengikuti jalur (${j1} · ${j2}); Kembali kembali ke Pool; Semua truk → detail: ${j4}`);
+/* tautan lama */
+for(const [h,r] of [['#mon','peta'],['#rek','survei'],['#hasil','survei'],['#rfp','peta'],['#grid','peta']]){await p.goto(PG+h);await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate(()=>layar.rute())===r&&await p.evaluate(()=>!document.getElementById('ly').hidden),name+`: tautan lama ${h} mendarat di ${r}`)}
+await p.goto(PG+'#entri');await p.reload();await p.waitForTimeout(2500);
+ok(await p.evaluate(()=>document.body.classList.contains('entri')&&(!document.getElementById('ly')||getComputedStyle(document.getElementById('ly')).display==='none')&&document.querySelector('#tng .on').dataset.g==='isi'&&document.querySelector('#en').offsetHeight>0),name+': tautan #entri membuka formulir lapangan (tampilan lama), layar alur tersembunyi');
+await p.goto(PG);await p.reload();await p.waitForTimeout(2000);
+ok(await p.evaluate(()=>![...document.querySelectorAll('[data-mulai],[data-lanjut],#en,#tng')].some(e=>e.offsetWidth>0)),name+': tanpa tautan #isi tidak ada formulir atau menu lama yang tampil');
+ok(await p.evaluate(()=>{const h=document.querySelector('.ly-top').getBoundingClientRect();return h.top===0&&h.width>=innerWidth-1&&h.height<90}),name+': bilah atas selebar layar');
 ok(errs.length===0,name+': tanpa galat JS '+errs.join('|'));await ctx.close()}
 await b.close();process.exit(fail?1:0)})();

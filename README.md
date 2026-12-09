@@ -6,18 +6,35 @@ Dasbor pemantauan untuk pekerjaan survei truk berat (MDV/HDV) dan pemetaan depo�
 
 Disederhanakan agar fokus ke tujuan RFP: **mengumpulkan travel diary 500 truk, memetakan depo dan gardu induk terdekat (jarak dan kapasitas MVA), lalu menghitung pola operasi, waktu ngecas paling efektif, dan kebutuhan listrik bila 100% truk listrik.** Data cukup diketik di Isi Survei, atau rekap Excel lapangan diimpor dengan `tools/impor_rekap.py`; hasilnya langsung dihitung ulang. Data yang sudah masuk: rekap **Kalimantan Barat** (1 pool BBM di Pontianak, 52 truk tangki, 350 hari diary, 2.375 singgah).
 
-| Menu | Isi |
+### Alur layar (tampilan utama, `layar.js`)
+
+Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertanyaan dijawab di **satu layar saja**:
+
+| Pertanyaan RFP | Layar |
 |---|---|
-| 📊 Hasil Survei (halaman pertama) | Langsung berupa dashboard analisa; selama belum ada diary, dashboard memakai contoh data berlabel jelas dan berganti otomatis ke data asli begitu diary pertama masuk.  Angka target RFP bisa diklik (👆 truk dan hari diary membuka Detail Truk; komoditas, operator besar, depo/pool, dan kualitas lembar membuka rincian singkat; dari rincian depo/pool, tombol *Lihat truk* membuka Detail Truk tersaring pool itu) (truk x/500, hari diary x/3.500, komoditas utama x/8, operator besar x/3, jumlah depo, lembar lengkap) dan 7 tab yang dihitung otomatis dari isian: ✅ Kesimpulan dan rekomendasi · 📑 **Analisa akhir** per pool (satu halaman berbahasa sehari-hari: *Bisakah truk di pool ini diganti truk listrik?* → jawaban singkat, saran, jarak, waktu ngecas, kebutuhan listrik, kesiapan jaringan, truk paling berat, dan yang belum diketahui; bisa dicetak/PDF) · 🚛 Pola operasi · 🔌 Waktu ngecas · ⚡ Kebutuhan listrik (bisa ubah asumsi) · 🏭 Depo vs gardu · 📈 Statistik deskriptif (mean, median, simpangan baku, min/maks, persentil) per kelas truk dan pola operasi |
-| 🗺️ Depo & Gardu | Peta 114 depo, gardu induk, transmisi, dan gardu distribusi. Kartu depo menampilkan GI terdekat, jarak, kapasitas MVA, beban siang/malam, sisa kapasitas sampai 80%, dan kebutuhan 50 truk listrik. Tombol **⚡ Analisa grid (tambahan)** di atas peta membuka analisa jaringan: 🎯 Uji sambungan depo (kebutuhan 100% truk listrik dibanding sisa kapasitas GI, jalur sambungan TR/TM/TT, kartu pool tersurvei dengan saran sambungan dan jam ngecas, kondisi sistem listrik provinsi), ringkasan, beban siang vs malam, peta panas trafo, profil 15 menit, sebaran beban, dan statistik. Menu atas tetap lima. |
-| ⬇️ Unduh | **📄 Laporan Akhir** (Word .docx dan versi cetak/PDF) yang dibuat dari data terbaru saat tombol ditekan; Excel (13 lembar: diary, perjalanan, truk, pool, statistik, depo, gardu induk, trafo GI, gardu distribusi, kamus data), Shapefile (.shp) dan GeoJSON peta depo–gardu, CSV, dan formulir cetak F1–F3. |
+| ① Bagaimana truk beroperasi? | **Survei** (capaian sasaran + statistik per pola operasi: pelabuhan, quasi-shuttle, regional) dan **Detail truk** (per truk, diary 7 hari) |
+| ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** |
+| ③ Berapa kapasitas gardu induk? | **Gardu induk** |
+| ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** |
 
-Menu atas hanya tiga: **Hasil Survei**, **Depo & Gardu**, **Unduh**.
+```
+Beranda ─┬─ Unduh (Laporan akhir · Database · Presentasi · Peta)
+         └─ Analisa ─┬─ Survei ─┬─ Pool ─┬─ Truk ── Detail truk
+                     │          │        └─ Gardu induk ── Lihat di peta
+                     │          └─ Semua truk ── Detail truk
+                     └─ Peta ─┬─ logo pool → Pool
+                              ├─ kotak gardu induk → Gardu induk
+                              └─ titik abu depo → kartu kecil (GI terdekat + jarak)
+```
 
-- **Detail Truk** tidak lagi di menu atas; dibuka dengan mengeklik angka **🚛 truk disurvei** atau **hari diary** di Hasil Survei (ada tombol ← Kembali). Daftar semua truk hasil entri (cari kode/merek/bodi, saring pool, urutkan km/hari, parkir, diary, kode). Klik satu truk: judul merek · tahun · jenis · sumbu · bodi/kapasitas, 4 angka utama (km/hari, hari jalan, parkir di pool, kWh/hari) dengan tanda cocok truk listrik, profil F2 berikon (merek & tipe, tahun & umur, bodi, JBB, sumbu, BBM & konsumsi, komoditas, pola, rute utama, parkir malam, GPS, odometer, status), dan diary 7 hari sebagai garis waktu 24 jam; klik satu hari untuk tiap perjalanan (jam, asal → tujuan, km, kegiatan, muatan, lama singgah).
-- **Isi Survei (formulir)** tidak lagi ditampilkan. Data survei masuk lewat unggah rekap Excel ke GitHub lalu `tools/impor_rekap.py` (lihat tabel alat di bawah). Formulir masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri); di luar mode itu semua tombol isi survei disembunyikan. Formulir bergambar dan beranimasi, tiga langkah 🏭 data depo → 🚛 data truk → 📅 diary 7 hari, dengan batang kemajuan, ikon di tiap isian, dan kotak yang berubah hijau saat terisi. Hanya isian yang dipakai analisa RFP yang dipertahankan: lokasi depo, operasi dan armada, kelistrikan depo, persetujuan; kelas/jenis/bodi/tahun/BBM truk; perjalanan harian (jam, tempat, odometer, kegiatan, muatan, bongkar/antre, BBM). Saat diary diketik, kotak **Hasil hari ini** langsung menghitung jarak, perjalanan, jam kerja, kWh, **waktu ngecas di pool**, dan daya charger.
+Aturannya:
+- Satu informasi hanya ada di satu layar. Layar induk hanya memuat pintu (nama + warna status), tidak mengulang angka layar anak.
+- Setiap simbol bisa diklik: ikon pintu, ikon kartu unduhan (langsung mengunduh), angka di Pool dan Detail truk (dibuka untuk melihat cara hitungnya), titik warna saringan truk, kotak gardu, titik depo, logo pool, dan keterangan peta (menyalakan/mematikan lapisan). Yang tidak bisa diklik tidak diberi simbol.
+- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`) diarahkan ke layar yang sesuai.
+- Ponsel dulu: satu kolom, tombol besar, tanpa gulir mendatar. Ikon bergaris, ilustrasi beranda (truk masuk depo dan dicas dari gardu induk) dan animasi masuk yang halus; animasi dimatikan bila perangkat meminta gerak dikurangi.
+- Depo yang belum disurvei tetap tampil di peta sebagai titik abu kecil. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
 
-Menu lama (Grid, Rekomendasi, Tracker/Jadwal/Tugas/Lapor harian, Detail depo) sudah tidak ditampilkan. Isian formulir yang tidak dipakai analisa (narasumber/HP, data GPS/gate, tarif, genset, PLTS, pemilihan sampel, merek, sumbu, JBB, rute, sopir/sumber/catatan perjalanan, konfirmasi, foto odometer, insentif) sudah dibuang. Data penyulang, gardu distribusi per GI, rekaman meter 15 menit, dan beban harian GI dimuat lagi (`tools/pulihkan_grid.py`) sebagai **analisa tambahan** di Depo & Gardu, bukan menu utama.
+Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
 
 **Satu aturan hitung di semua tab.** Listrik semalam = rata-rata jumlah kebutuhan semua truk per malam selama diary (1,2 kWh/km ÷ 0,9), disesuaikan ke jumlah armada pool. Daya = listrik semalam ÷ lama waktu ngecas di luar jam padat (22.00 sampai truk berangkat, dibatasi 4–10 jam) ÷ 0,95. Ukuran charger tiap truk (22/30/60/120/180 kW) dihitung dari hari terjauhnya. Sambungan PLN pool dianggap sudah dipakai kegiatan pool, jadi tidak dikurangkan dari kebutuhan. Truk yang memakai lebih dari 80% baterai pada hari terjauhnya ditandai 🟡 *baterai mepet*.
 
@@ -28,7 +45,7 @@ Menu lama (Grid, Rekomendasi, Tracker/Jadwal/Tugas/Lapor harian, Detail depo) su
 | Berkas | Fungsi |
 |---|---|
 | `pantau_hdv_depo_gardu.html` | Halaman utama: tampilan, peta, dan data depo–gardu yang tertanam. |
-| `survei.js` | Entri formulir F1–F3 dan perhitungan Hasil survei. |
+| `survei.js` | Entri formulir F1–F3 (mode entri) dan seluruh perhitungan hasil survei yang dipakai layar dan unduhan. |
 | `api/survey.js` | Penyimpanan entri survei di Vercel Blob. |
 | `middleware.js` | Kunci situs dengan kode akses. |
 | `tools/gabung_beban_gi.py` | Menggabungkan data beban GI (xlsx PLN) ke data yang tertanam di halaman. |
@@ -44,7 +61,8 @@ Menu lama (Grid, Rekomendasi, Tracker/Jadwal/Tugas/Lapor harian, Detail depo) su
 | `tools/kondisi_sistem.py` | Memuat kondisi sistem listrik provinsi dari laporan harian PLN (`tools/sistem_kalbar.json`: listrik yang dipakai, yang tersedia, sisa, status, rencana) ke data tertanam (D.SYS). Perbarui JSON lalu jalankan lagi tiap ada laporan baru; kartu di web menandai laporan yang lebih tua dari 3 hari. |
 | `tools/ekspor_analisa.js` + `tools/laporan_pool.py` | Membuat dokumen Word *Analisa akhir pool* dari angka yang sama dengan tab 📑 Analisa akhir: `node tools/ekspor_analisa.js NKLBA analisa.json` lalu `python3 -I tools/laporan_pool.py analisa.json "Analisa akhir NKLBA.docx"` (butuh python-docx dan matplotlib). Dokumennya tidak disimpan di repo. |
 | `tools/pilih_depo_berdata.py` | Mengisi beban gardu distribusi yang kosong dari berkas Excel. Bisa juga membatasi tampilan ke depo yang datanya ada; `--semua` menampilkan lagi seluruh depo dan gardu induk (keadaan sekarang). |
-| `unduh.js` | Unduhan keluaran: Laporan Akhir (Word .docx + versi cetak), peta depo & gardu (.shp dalam .zip, GeoJSON), satu berkas Excel banyak lembar, dan formulir kertas F1–F3. Tanpa pustaka luar. |
+| `layar.js` | Tampilan utama: alur Beranda → Unduh / Analisa → Survei / Peta → Pool → Truk / Gardu induk, peta sederhana, ikon dan animasi. |
+| `unduh.js` | Unduhan keluaran: Laporan Akhir (Word .docx + PDF, lampiran formulir F1–F3), Presentasi (.pptx), Excel banyak lembar, peta (.shp + GeoJSON dalam satu .zip). Tanpa pustaka luar. |
 | `tests/` | Uji otomatis. Tidak ikut ter-deploy. |
 
 ## Mulai survei dari daftar depo (hanya mode entri, tautan `#isi`)
@@ -104,13 +122,13 @@ bash tests/kunci-situs.sh
 
 Berkas Excel sumber (`DATA GI DAN TRAFO.xlsx`, `beban GI.xlsx`, `Gardu_Beban_Lokasi_JABAR.xlsx`, `combined.xlsx`) **tidak lagi disimpan di repo** dan diabaikan lewat `.gitignore`. Simpan di luar repo dan beri jalurnya saat menjalankan skrip di `tools/`. Berkas itu masih ada di riwayat commit lama, dan data hasil olahannya tetap tertanam di halaman (di belakang kunci kode situs). Selama repo ini publik, data tersebut tetap bisa dibaca orang lain; jadikan repo **private** untuk menutupnya.
 
-## Unduhan (menu ⬇️ Unduh)
+## Unduhan (layar Unduh)
 
-| Unduhan | Isi |
-|---|---|
-| Excel (.xlsx) | 13 lembar: diary harian, perjalanan, truk, pool, statistik survei (semua / kelas truk / pola operasi / pool), depo, statistik depo, gardu induk, trafo GI, gardu distribusi terdekat, sebaran gardu distribusi, kamus data. |
-| Shapefile (.zip) | 5 lapisan WGS84: `depo`, `gardu_induk`, `gardu_distribusi_terdekat`, `gardu_distribusi_sebaran`, `transmisi`, masing-masing .shp/.shx/.dbf/.prj/.cpg, plus `BACA_SAYA.txt` berisi arti tiap atribut. |
-| GeoJSON (.zip) | Lima lapisan yang sama. |
-| Laporan Akhir (.docx / cetak PDF) | Laporan formal bergaya akademik yang disusun otomatis dari data saat tombol ditekan: ringkasan eksekutif, pendahuluan, metodologi (instrumen, asumsi, rumus), kemajuan pekerjaan terhadap sasaran 500 truk / 3.500 lembar / 8 komoditas / 3 operator, hasil dan pembahasan (jarak tempuh, parkir dan jendela pengisian, energi dan daya, kesiapan jaringan), kesimpulan dan rekomendasi, keterbatasan, lampiran per truk, dan daftar istilah. Tabel dan gambar bernomor, A4, Times New Roman 12. Nama perusahaan tidak dicantumkan (pool dirujuk dengan kode). Sumber angka: `window.svLaporan()` di `survei.js`; penyusun dokumen: `laporanIsi()` di `unduh.js`. |
-| Formulir cetak | F1 profil pool, F2 daftar truk, F3 diary harian (mendatar) untuk dicetak atau disimpan sebagai PDF. |
-| CSV | Diary harian, perjalanan, truk, pool, kamus data, statistik. |
+| Kartu | Berkas | Isi |
+|---|---|---|
+| 📄 Laporan akhir | Word (.docx) dan PDF (halaman cetak → Simpan sebagai PDF) | Laporan formal yang disusun otomatis dari data saat tombol ditekan: ringkasan eksekutif, pendahuluan, metodologi, kemajuan terhadap sasaran (500 truk / 3.500 lembar / 8 komoditas / 3 operator), hasil dan pembahasan, kesimpulan dan rekomendasi, keterbatasan; lampiran rincian per truk, daftar istilah, dan **formulir survei F1–F3** (semua isian dan pilihan jawabannya). |
+| 🗂️ Database | Excel (.xlsx) | 13 lembar: diary harian, perjalanan, truk, pool, statistik survei, depo, statistik depo, gardu induk, trafo GI, gardu distribusi terdekat, sebaran gardu distribusi, kamus data. |
+| 🖥️ Presentasi | PowerPoint (.pptx, 16:9) | Dibangkitkan dari data yang sama dengan laporan: sampul, empat pertanyaan dan jawabannya, capaian, operasi per pola, grafik jarak dan jam tiba, kebutuhan daya bila 100% listrik, pasokan sistem, rekomendasi, tindak lanjut. |
+| 📍 Peta | Shapefile + GeoJSON (.zip) | 5 lapisan WGS84 (`depo`, `gardu_induk`, `gardu_distribusi_terdekat`, `gardu_distribusi_sebaran`, `transmisi`) dalam .shp/.shx/.dbf/.prj/.cpg, salinan GeoJSON di folder `geojson/`, dan `BACA_SAYA.txt`. |
+
+Semua berkas dibuat di peramban tanpa pustaka luar.
