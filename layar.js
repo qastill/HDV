@@ -72,7 +72,11 @@ const IC={unduh:'<path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v3h16v-3"/>',analisa:'<ci
  kg3:'<path d="M4 21V4h9v17M3 21h11M6.5 8h4M13 9h3l2 2v7a1.5 1.5 0 0 0 3 0V8l-3-3"/>',kg4:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.5h1.5a2 2 0 0 1 0 4H17M8 3v3M12.5 3v3"/>',
  kg5:'<path d="M6 3h12M6 21h12M7.5 3v3a4.5 4.5 0 0 0 9 0V3M7.5 21v-3a4.5 4.5 0 0 1 9 0v3"/>',kg7:'<path d="M21 6.5a5 5 0 0 1-6.6 4.7L6.2 19.4a2 2 0 0 1-2.8-2.8l8.2-8.2A5 5 0 0 1 17.5 3l-3 3 .8 2.7 2.7.8z"/>',
  kg8:'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a3.5 3.5 0 0 1 7 0"/>',kg9:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
- tol:'<path d="M3 21h8M5 21V7h4v14M9 10h12v3.5H9zM13 10v3.5M17 10v3.5"/>',tiang:'<path d="M12 2v20M5 6h14M7 10h10M8 22h8M5 6l2 4M19 6l-2 4"/>',kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ tol:'<path d="M3 21h8M5 21V7h4v14M9 10h12v3.5H9zM13 10v3.5M17 10v3.5"/>',kom:'<path d="M12 3 3 7.5l9 4.5 9-4.5zM3 7.5v9L12 21l9-4.5v-9M12 12v9"/>',
+ km1:'<path d="M4 11h16a8 8 0 0 1-16 0zM8 11c0-3 1.5-5 4-6M12 11c0-2.5 1-4 3-5M3 21h18"/>',km2:'<path d="M5 20c0-8 5-14 15-15-1 10-7 15-15 15zM5 20l9-9"/>',
+ km3:'<rect x="2" y="7" width="20" height="12" rx="1"/><path d="M6 7v12M10 7v12M14 7v12M18 7v12M2 4h20"/>',km4:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/>',
+ km5:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',km6:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ km7:'<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>',km8:'<path d="M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2.5 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5C11.5 8 11 5 12 2z"/>',tiang:'<path d="M12 2v20M5 6h14M7 10h10M8 22h8M5 6l2 4M19 6l-2 4"/>',kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  P:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M4 13H3a9 9 0 0 0 18 0h-1M8 11h8"/>',Q:'<path d="M4 8h15l-3-3M20 16H5l3 3"/>',R:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'};
 const ic=(k,c)=>`<svg class="ly-ic ic-${k}${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const pintu=(href,judul,ket,st,k)=>`<a class="ly-door${st?' st-'+st:''}" href="#${href}">${k?`<span class="ly-di">${ic(k)}</span>`:''}<span class="ly-dt"><b>${esc(judul)}</b>${ket?`<small>${esc(ket)}</small>`:''}</span><span class="ly-go" aria-hidden="true">›</span></a>`;
@@ -98,10 +102,18 @@ function unduh(){const k=(ikon,j,isi,bt)=>`<section class="ly-card ly-dl1"><butt
  ${k('presentasi','Presentasi','Ringkasan untuk rapat: empat pertanyaan survei, capaian, pola operasi, kebutuhan daya, dan rekomendasi.',[['presentasi','PowerPoint (.pptx)',1]])}
  ${k('pin','Peta','Lapisan depo, gardu induk, gardu distribusi, dan jaringan transmisi untuk GIS.',[['shp','Shapefile + GeoJSON (.zip)',1]])}
  <p class="ly-note">Semua berkas dibuat dari data terbaru saat tombol ditekan.</p>`}
-function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target;
- const bar=(l,v,t,href)=>{const p=Math.min(100,t?100*v/t:0),isi=`<span class="ly-bl">${href?ic('truk'):''}${esc(l)}</span><span class="ly-bv"><b>${nf(v)}</b> dari ${nf(t)}</span><span class="ly-bt"><span style="width:${p.toFixed(1)}%"></span></span>`;return href?`<a class="ly-bar1 lnk" href="#${href}">${isi}<span class="ly-go" aria-hidden="true">›</span></a>`:`<div class="ly-bar1">${isi}</div>`};
- return `<h1 class="ly-h">Survei</h1>
- <section class="ly-card"><h2>Capaian terhadap sasaran</h2>${bar('Truk tersurvei',C.truk,T.truk,'truk')}${bar('Lembar catatan perjalanan',C.hari,T.hari)}${bar('Kelompok komoditas',C.kom.filter(k=>k[1]>0).length,T.kom)}${bar('Operator besar',C.op,T.op)}</section>`}
+/* Survei: capaian terhadap sasaran, tiap baris bersimbol dan berwarna; komoditas bisa dibuka (sudah dan belum) */
+const KMI=['km1','km2','km3','km4','km5','km6','km7','km8'];
+function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target,TT=truk();
+ const jalur=(v,t)=>{const p=Math.min(100,t?100*v/t:0);return `<span class="ly-cpt"><span style="width:${Math.max(p,1.5).toFixed(1)}%"></span></span><em>${nf(p)}%</em>`};
+ const K=C.kom.map(([n,c],i)=>{const P=[...new Set(TT.filter(t=>String((t.x||{}).komoditas)===String(i+1)).map(t=>t.pool))];return{n,c,i,P}}),nk=K.filter(k=>k.c>0).length;
+ const kom=K.map(k=>`<details class="ly-kmt${k.c?' ok':''}" style="--i:${k.i}"><summary><span class="ly-kmi">${ic(KMI[k.i])}</span><b>${esc(k.n)}</b><span class="ly-kms">${k.c?nf(k.c)+' truk':'belum'}</span></summary><p>${k.c?`Sudah tersurvei: ${nf(k.c)} truk${k.P.length?' dari pool '+esc(k.P.join(', ')):''}.`:'Belum ada truk yang mengangkut komoditas ini. Perlu pool yang melayani komoditas ini.'}</p></details>`).join('');
+ return `<h1 class="ly-h">Survei</h1><p class="ly-sub">Capaian terhadap sasaran survei.</p>
+ <section class="ly-card ly-cap">
+ <a class="ly-capr c1" href="#truk"><span class="ly-capi">${ic('truk')}</span><span class="ly-capx"><b>Truk tersurvei</b><span class="ly-capv"><strong>${nf(C.truk)}</strong> dari ${nf(T.truk)} truk</span>${jalur(C.truk,T.truk)}</span><span class="ly-go" aria-hidden="true">›</span></a>
+ <details class="ly-capr c2 ly-capd"><summary><span class="ly-capi">${ic('kom')}</span><span class="ly-capx"><b>Kelompok komoditas</b><span class="ly-capv"><strong>${nf(nk)}</strong> dari ${nf(T.kom)} kelompok</span>${jalur(nk,T.kom)}</span><span class="ly-go" aria-hidden="true">›</span></summary>
+ <div class="ly-kmd"><p class="ly-sub"><span class="ly-dotk ok"></span>${nf(nk)} sudah · <span class="ly-dotk"></span>${nf(T.kom-nk)} belum. Ketuk komoditas untuk rinciannya.</p><div class="ly-kmg">${kom}</div></div></details>
+ </section>`}
 /* profil pool: kesimpulan, profil dari formulir F1 dan data truk F2, kelistrikan, temuan kunci hasil survei, saran, dan yang belum diketahui */
 const USAHA={pemilik:'Pemilik barang','3pl':'Angkutan/3PL',forwarder:'Forwarder',lain:'Lainnya'},SHIFT={'1':'1 sopir per truk','2':'2 shift','K':'Sopir + kenek bergantian'};
 const REKI={'🌙':'malam','🔌':'colokan','🏭':'tiang','🔋':'baterai','⚡':'gi','🚦':'bendera'};

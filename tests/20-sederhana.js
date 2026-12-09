@@ -13,7 +13,12 @@ ok(['SYS','GI','DP','GD','LN','TR'].every(k=>a.k.includes(k))&&a.bytes<6e6&&!a.p
 await p.goto(PG+'#survei');await p.reload();await p.waitForTimeout(2000);
 const S=await p.evaluate(()=>{const L=svLaporan(),PO=svPola(),t=document.getElementById('ly-main').innerText;return{t,truk:L.cap.truk,hari:L.cap.hari,P:L.P.map(x=>x.pool),PO,pintu:[...document.querySelectorAll('#ly-main .ly-door')].map(e=>e.getAttribute('href'))}});
 const idn=v=>new Intl.NumberFormat('id-ID').format(v);
-ok(S.t.includes(idn(S.truk)+' dari 500')&&S.t.includes(idn(S.hari)+' dari 3.500')&&/Kelompok komoditas\s*\d+ dari 8/.test(S.t)&&/Operator besar\s*\d+ dari 3/.test(S.t),name+`: Survei: capaian ${S.truk}/500 truk, ${S.hari}/3.500 lembar, komoditas, operator besar`);
+ok(S.t.includes(idn(S.truk)+' dari 500')&&/Kelompok komoditas\s*\d+ dari 8/.test(S.t)&&!/3\.500|[Ll]embar catatan|Operator/.test(S.t),name+`: Survei: capaian ${S.truk}/500 truk dan komoditas; lembar catatan dan operator besar dihapus`);
+await p.$eval('#ly-main .ly-capd > summary',e=>e.click());/* klik langsung: pembungkus auto.js sudah membuka <details> induknya, klik lewat p.click akan menutupnya lagi */await p.waitForTimeout(400);
+const KM=await p.evaluate(()=>{const L=svLaporan(),d=document.querySelector('#ly-main .ly-capd'),ti=[...d.querySelectorAll('.ly-kmt')];return{buka:d.open,n:ti.length,ok:ti.filter(e=>e.classList.contains('ok')).length,ada:L.cap.kom.filter(k=>k[1]>0).length,ikon:ti.every(e=>e.querySelector('.ly-kmi svg')),bel:ti.filter(e=>!e.classList.contains('ok')).every(e=>/belum/.test(e.innerText)),sum:d.querySelector('.ly-kmd').innerText}});
+ok(KM.buka&&KM.n===8&&KM.ok===KM.ada&&KM.ikon&&KM.bel&&new RegExp(KM.ada+' sudah.*'+(8-KM.ada)+' belum').test(KM.sum),name+`: komoditas diklik → 8 kotak bersimbol, ${KM.ok} sudah / ${KM.n-KM.ok} belum`);
+await p.$eval('#ly-main .ly-kmt.ok > summary',e=>e.click());await p.waitForTimeout(300);
+ok(await p.evaluate(()=>/Sudah tersurvei: [\d.]+ truk/.test(document.querySelector('#ly-main .ly-kmt.ok').innerText)),name+': komoditas yang sudah → jumlah truk dan pool');
 ok(!/menurut pola/.test(S.t),name+': statistik per pola tidak lagi di Survei (pindah ke Truk tersurvei)');
 ok(S.P.length>=4&&S.pintu.length===0&&!/Pool tersurvei/.test(S.t),name+': Survei tidak lagi mendaftar pool; pool dibuka dari Truk tersurvei ('+S.P.join(', ')+')');
 // 3. "Truk tersurvei" → statistik per pola dulu → pool tersurvei pola itu → profil pool → truk pool → (detail truk di langkah 5)

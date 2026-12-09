@@ -42,7 +42,7 @@ Aturannya:
 
   Nama perusahaan, alamat, dan koordinat tetap dirahasiakan.
 - **Detail truk** berisi profil truk (semua isian formulir F2 ditambah ringkasan dari diary). Tiap hari di catatan perjalanan punya **isian lengkap formulir F3**: kepala hari, penutup hari, dan tabel semua kolom perjalanan.
-- Survei hanya memuat capaian. Pool dibuka dari angka **Truk tersurvei** → pola → pool, lalu dari profil pool ke daftar truk dan detail truk.
+- Survei hanya memuat dua capaian bersimbol: **Truk tersurvei** (dari 500) dan **Kelompok komoditas** (dari 8; diketuk → 8 kotak komoditas berikon, mana yang sudah dan mana yang belum, beserta jumlah truk dan pool). Lembar catatan perjalanan dan operator besar tidak ditampilkan di layar (nama operator rahasia). Pool dibuka dari angka **Truk tersurvei** → pola → pool, lalu dari profil pool ke daftar truk dan detail truk.
 - **Catatan perjalanan 7 hari** di Detail truk berupa infografik:
   - Grafik batang jarak per hari, dengan garis putus batas satu kali isi baterai (450 kWh ÷ 1,2 kWh/km ≈ 375 km). Batang merah berarti hari itu melewati batas. Di bawah tiap batang ada simbol tempat bermalam (pool, tempat lain, atau bulan bila tidak jalan). Batang bisa diketuk untuk membuka hari itu.
   - Tiap hari punya garis waktu 24 jam: mengemudi, berhenti (diwarnai menurut kegiatan: muat, bongkar, isi BBM, istirahat, antre, kembali ke pool, perbaikan, ganti sopir), dan parkir. Ikon truk bergerak dari berangkat pertama sampai tiba terakhir.
@@ -90,7 +90,7 @@ Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir 
 | `tools/kondisi_sistem.py` | Memuat kondisi sistem listrik provinsi dari laporan harian PLN (`tools/sistem_kalbar.json`: listrik yang dipakai, yang tersedia, sisa, status, rencana) ke data tertanam (D.SYS). Perbarui JSON lalu jalankan lagi tiap ada laporan baru; kartu di web menandai laporan yang lebih tua dari 3 hari. |
 | `tools/ekspor_analisa.js` + `tools/laporan_pool.py` | Membuat dokumen Word *Analisa akhir pool* dari angka yang sama dengan tab 📑 Analisa akhir: `node tools/ekspor_analisa.js NKLBA analisa.json` lalu `python3 -I tools/laporan_pool.py analisa.json "Analisa akhir NKLBA.docx"` (butuh python-docx dan matplotlib). Dokumennya tidak disimpan di repo. |
 | `tools/pilih_depo_berdata.py` | Mengisi beban gardu distribusi yang kosong dari berkas Excel. Bisa juga membatasi tampilan ke depo yang datanya ada; `--semua` menampilkan lagi seluruh depo dan gardu induk (keadaan sekarang). |
-| `layar.js` | Tampilan utama: alur Beranda → Unduh / Analisa → Survei / Peta → Pool → Truk / Gardu induk, peta sederhana, ikon dan animasi. |
+| `layar.js` | Tampilan utama: alur Beranda → Survei / Peta (tombol Unduh di kanan atas) → Pool → Truk / Gardu induk, peta sederhana, ikon dan animasi. |
 | `unduh.js` | Unduhan keluaran: Laporan Akhir (Word .docx + PDF, lampiran formulir F1–F3), Presentasi (.pptx), Excel banyak lembar, peta (.shp + GeoJSON dalam satu .zip). Tanpa pustaka luar. |
 | `tests/` | Uji otomatis. Tidak ikut ter-deploy. |
 
