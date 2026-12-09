@@ -319,7 +319,7 @@ window.svLaporan=function(){const A=days(),F1=list('f1'),F2=list('f2'),PD=akPool
   as:{kwh:AS.kwh,bat:AS.bat,eff:.9,pf:.95},sys:S||null}};
 /* ---- layar alur: data per truk dan per pola operasi ---- */
 window.svTrukSemua=function(){const A=days(),f0={...flt};flt.kelas='';flt.pola='';let T;try{T=tkData(A)}finally{Object.assign(flt,f0)}const ak={};akPools(A).forEach(p=>{const a=akData(A,p);if(a)a.truk.forEach(t=>ak[t.id]=t)});
- return T.map(t=>({id:t.id,pool:t.pool,x:t.x,nJ:t.nJ,kmMed:t.km,kmMax:t.kmMax,ak:ak[t.id]||null,dy:t.dy.map(d=>{const R=(d.x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
+ return T.map(t=>({id:t.id,pool:t.pool,polas:[...new Set(t.dy.map(d=>d.pola).filter(Boolean))],x:t.x,nJ:t.nJ,kmMed:t.km,kmMax:t.kmMax,ak:ak[t.id]||null,dy:t.dy.map(d=>{const R=(d.x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
   return{hari:d.hari,tgl:d.x.tgl,status:d.x.status,km:d.c.km,parkir:d.x.parkir,trips:R.map((r,i)=>({b:r.b||'',t:r.t||'',dari:r.dari||'',ke:r.ke||'',keg:KEG[(+r.keg||0)-1]||'',km:d.c.T[i]?d.c.T[i].d:null}))}})}))};
 window.svPola=function(){const A=days(),sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,v)=>x+(v-m)*(v-m),0)/(a.length-1))},av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  return ['P','Q','R'].map(k=>{const D=A.filter(d=>(d.pola||'')===k),J=D.filter(d=>d.x.status==='J'&&d.c.km>0),km=J.map(d=>d.c.km),su=D.filter(d=>d.x.status),

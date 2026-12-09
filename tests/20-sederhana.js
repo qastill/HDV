@@ -1,5 +1,5 @@
 // web sederhana sesuai tujuan RFP, dengan data contoh (SEED=1: 54 truk × 7 hari di 3 pool contoh + rekap lapangan NKLBA):
-// Survei (capaian + statistik per pola) → Pool (jam & daya ngecas) → Truk (urut hari terjauh, saringan warna) → Detail truk (diary 7 hari);
+// Survei (capaian) → Truk tersurvei (statistik per pola) → Truk pola → Detail truk; Survei → Pool (jam & daya ngecas) → Truk (urut hari terjauh, saringan warna) → Detail truk (diary 7 hari);
 // Pool → Gardu induk (kapasitas, beban, sistem) → Lihat di peta. Angka layar sama persis dengan Laporan Akhir.
 const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/',PG=URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html';
 (async()=>{const b=await chromium.launch();let n=0,f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?n++:f++};
@@ -14,12 +14,17 @@ await p.goto(PG+'#survei');await p.reload();await p.waitForTimeout(2000);
 const S=await p.evaluate(()=>{const L=svLaporan(),PO=svPola(),t=document.getElementById('ly-main').innerText;return{t,truk:L.cap.truk,hari:L.cap.hari,P:L.P.map(x=>x.pool),PO,pintu:[...document.querySelectorAll('#ly-main .ly-door')].map(e=>e.getAttribute('href'))}});
 const idn=v=>new Intl.NumberFormat('id-ID').format(v);
 ok(S.t.includes(idn(S.truk)+' dari 500')&&S.t.includes(idn(S.hari)+' dari 3.500')&&/Kelompok komoditas\s*\d+ dari 8/.test(S.t)&&/Operator besar\s*\d+ dari 3/.test(S.t),name+`: Survei: capaian ${S.truk}/500 truk, ${S.hari}/3.500 lembar, komoditas, operator besar`);
-ok(S.PO.length===3&&S.PO.every(x=>x.hari>0&&x.km&&S.t.includes(x.nama)&&S.t.includes('median '+idn(Math.round(x.km.med))+' km'))&&['Pelabuhan','Quasi-shuttle','Regional/jarak jauh'].every(k=>S.t.includes(k)),name+': statistik per pola operasi (pelabuhan, quasi-shuttle, regional): '+S.PO.map(x=>x.nama+' median '+(x.km&&x.km.med)+' km').join(' · '));
+ok(!/menurut pola/.test(S.t),name+': statistik per pola tidak lagi di Survei (pindah ke Truk tersurvei)');
 ok(S.P.length>=4&&JSON.stringify(S.pintu)===JSON.stringify(S.P.map(x=>'#pool/'+x)),name+': pintu pool tersurvei: '+S.P.join(', '));
-// 3. Semua truk dari angka "truk tersurvei"
+// 3. "Truk tersurvei" → statistik per pola dulu → daftar truk pola itu → (detail truk di langkah 5)
 await p.click('#ly-main a[href="#truk"]');await p.waitForTimeout(500);
-const D1=await p.evaluate(()=>{const R=[...document.querySelectorAll('#ly-main .ly-row')],km=R.map(r=>{const v=r.querySelector('em').textContent;return v==='–'?-1:+v.replace(/\D/g,'')});return{n:R.length,N:svTrukSemua().length,urut:km.every((v,i)=>!i||km[i-1]>=v)}});
-ok(p.url().endsWith('#truk')&&D1.n===D1.N&&D1.n>=100&&D1.urut,name+`: klik "Truk tersurvei" → daftar semua ${D1.n} truk, urut dari hari terjauh`);
+const T0=await p.evaluate(()=>({t:document.getElementById('ly-main').innerText,pintu:[...document.querySelectorAll('#ly-main .ly-door')].map(e=>e.getAttribute('href')),row:document.querySelectorAll('#ly-main .ly-row').length}));
+ok(p.url().endsWith('#truk')&&/menurut pola/.test(T0.t)&&!T0.row&&S.PO.length===3&&S.PO.every(x=>x.hari>0&&x.km&&T0.t.includes(x.nama)&&T0.t.includes('median '+idn(Math.round(x.km.med))+' km')&&T0.pintu.includes('#pola/'+x.k))&&T0.pintu.includes('#pola/semua'),name+': klik "Truk tersurvei" → statistik per pola dulu (pelabuhan, quasi-shuttle, regional) dengan pintu ke truk tiap pola: '+S.PO.map(x=>x.nama+' median '+(x.km&&x.km.med)+' km').join(' · '));
+const pk=S.PO.find(x=>x.truk>0).k;await p.click(`#ly-main a[href="#pola/${pk}"]`);await p.waitForTimeout(500);
+const D1=await p.evaluate(pk=>{const R=[...document.querySelectorAll('#ly-main .ly-row')],km=R.map(r=>{const v=r.querySelector('em').textContent;return v==='–'?-1:+v.replace(/\D/g,'')});return{n:R.length,N:svTrukSemua().filter(t=>t.polas.includes(pk)).length,P:svPola().find(x=>x.k===pk).truk,urut:km.every((v,i)=>!i||km[i-1]>=v),j:layar.jejak().join('>')}},pk);
+ok(p.url().endsWith('#pola/'+pk)&&D1.n===D1.N&&D1.n===D1.P&&D1.n>0&&D1.urut&&D1.j==='beranda>analisa>survei>truk',name+`: pola ${pk} → daftar ${D1.n} truk pola itu (sama dengan statistik pola), urut dari hari terjauh`);
+await p.goto(PG+'#pola/semua');await p.reload();await p.waitForTimeout(1200);
+const D2=await p.evaluate(()=>({n:document.querySelectorAll('#ly-main .ly-row').length,N:svTrukSemua().length}));ok(D2.n===D2.N&&D2.n>=100,name+`: "Semua truk" → ${D2.n} truk`);
 // 4. Pool: jam & daya ngecas sama dengan Laporan Akhir
 for(const pool of S.P){await p.goto(PG+'#pool/'+pool);await p.reload();await p.waitForTimeout(1200);
  const q=await p.evaluate(pool=>{const nf=(v,d=0)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}),a=svLaporan().P.find(x=>x.pool===pool),t=document.getElementById('ly-main').innerText,f=a.fit,

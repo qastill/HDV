@@ -12,8 +12,8 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 
 | Pertanyaan RFP | Layar |
 |---|---|
-| ① Bagaimana truk beroperasi? | **Survei** (capaian sasaran + statistik per pola operasi: pelabuhan, quasi-shuttle, regional) dan **Detail truk** (per truk, diary 7 hari) |
-| ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** |
+| ① Bagaimana truk beroperasi? | **Truk tersurvei** (statistik per pola operasi: pelabuhan, quasi-shuttle, regional, dibuka dari angka capaian truk di Survei) dan **Detail truk** (per truk, diary 7 hari) |
+| ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** (analisa depo ↔ gardu induk), **Gardu tumpuan depo**, **Detail depo** |
 | ③ Berapa kapasitas gardu induk? | **Gardu induk** |
 | ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** |
 
@@ -21,18 +21,27 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 Beranda ─┬─ Unduh (Laporan akhir · Database · Presentasi · Peta)
          └─ Analisa ─┬─ Survei ─┬─ Pool ─┬─ Truk ── Detail truk
                      │          │        └─ Gardu induk ── Lihat di peta
-                     │          └─ Semua truk ── Detail truk
+                     │          └─ Truk tersurvei (statistik per pola) ─┬─ Truk pola itu ── Detail truk
+                     │                                                  └─ Semua truk ── Detail truk
                      └─ Peta ─┬─ logo pool → Pool
-                              ├─ kotak gardu induk → Gardu induk
-                              └─ titik abu depo → kartu kecil (GI terdekat + jarak)
+                              ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
+                              ├─ titik depo → kartu (GI terdekat, jarak, kuota, kebutuhan daya; garis ke GI) → Detail depo
+                              └─ Ringkasan tampilan ── Gardu tumpuan depo ── Gardu induk ── Detail depo
 ```
 
 Aturannya:
 - Satu informasi hanya ada di satu layar. Layar induk hanya memuat pintu (nama + warna status), tidak mengulang angka layar anak.
 - Setiap simbol bisa diklik: ikon pintu, ikon kartu unduhan (langsung mengunduh), angka di Pool dan Detail truk (dibuka untuk melihat cara hitungnya), titik warna saringan truk, kotak gardu, titik depo, logo pool, dan keterangan peta (menyalakan/mematikan lapisan). Yang tidak bisa diklik tidak diberi simbol.
-- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`) diarahkan ke layar yang sesuai.
+- Beranda dan Analisa masing-masing hanya punya 2 pilihan besar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#pola/Q`, `#pola/semua`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`) diarahkan ke layar yang sesuai.
 - Ponsel dulu: satu kolom, tombol besar, tanpa gulir mendatar. Ikon bergaris, ilustrasi beranda (truk masuk depo dan dicas dari gardu induk) dan animasi masuk yang halus; animasi dimatikan bila perangkat meminta gerak dikurangi.
-- Depo yang belum disurvei tetap tampil di peta sebagai titik abu kecil. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
+- **Peta analisa** mengembalikan isi peta lama dalam bentuk yang lebih ringkas:
+  - Titik depo diberi warna menurut kuota gardu induk terdekat bila tiap depo memakai 50 truk listrik: cukup, mepet, kurang, atau menyusul bila beban GI belum ada.
+  - Kotak gardu induk terisi setinggi beban puncaknya, dan ukurannya mengikuti kapasitas MVA.
+  - Jalur transmisi diwarnai per kV, dan gardu distribusi 20 kV bisa dinyalakan.
+  - Kotak **Di tampilan ini** berubah saat peta digeser. Isinya: jumlah depo, median jarak ke GI, hitungan kuota, GI tumpuan terbanyak, tombol lompat wilayah, dan pintu **Gardu tumpuan depo**.
+  - Layar **Gardu tumpuan depo** berisi 65 GI yang menjadi gardu terdekat depo, diurutkan dari depo terbanyak dan bisa disaring per kuota. Layar **Gardu induk** mendaftar depo yang bertumpu padanya. **Detail depo** berisi kesimpulan, kebutuhan daya dan energi bila 50 truk listrik, sisa kuota GI, GI alternatif, gardu distribusi, dan penyulang terdekat.
+  - Nama depo dan nama perusahaan tidak ditampilkan; depo disebut dengan kodenya (`DEPO-001`).
+- Depo yang belum disurvei tetap tampil di peta. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
 
 Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
 
