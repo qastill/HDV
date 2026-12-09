@@ -9,14 +9,14 @@ node middleware.mjs >/dev/null 2>&1 && echo "middleware.mjs                lolos
 uji 16-tanpa-cache-cdn.js X=1               # API survei tidak boleh disimpan CDN
 mulai X=1                                   # server bersih: keadaan tanpa entri
 for t in 17-unduh 10-kata 09-kuota 01-dasar 02-peta 06-satu-layar; do uji $t.js X=1; done
-uji 13-mulai-survei.js X=1 TANPA_IMPOR=1                  # Mulai survei dari kartu depo (mengisi data)
+uji 13-mulai-survei.js X=1 TANPA_IMPOR=1 ENTRI=1                 # Mulai survei dari kartu depo (mengisi data)
 mulai X=1
-uji 14-entri-mudah.js X=1 TANPA_IMPOR=1                   # alur entri: pool → truk → diary, pool bebas (mengisi data)
+uji 14-entri-mudah.js X=1 TANPA_IMPOR=1 ENTRI=1                  # alur entri: pool → truk → diary, pool bebas (mengisi data)
 mulai X=1
-uji 04-entri.js X=1 TANPA_IMPOR=1                         # alur entri F1–F3 (mengisi data)
+uji 04-entri.js X=1 TANPA_IMPOR=1 ENTRI=1                        # alur entri F1–F3 (mengisi data)
 mulai X=1; node isi-contoh.js >/dev/null 2>&1 # data contoh 54 truk × 7 hari
-uji 20-sederhana.js SEED=1                # isi survei → hasil langsung keluar; 4 menu; data tak relevan dibuang
-uji 05-tanpa-penyimpanan.js X=1 TANPA_IMPOR=1             # menyalakan ulang server sendiri (mode tanpa penyimpanan)
+uji 20-sederhana.js SEED=1                # hasil langsung keluar; 3 menu; Detail Truk dari angka; Laporan Akhir; data tak relevan dibuang
+uji 05-tanpa-penyimpanan.js X=1 TANPA_IMPOR=1 ENTRI=1            # menyalakan ulang server sendiri (mode tanpa penyimpanan)
 pkill -f 'node server.js' 2>/dev/null; rm -f .data.json
 [ $gagal -eq 0 ] && echo "SEMUA LOLOS" || echo "ADA YANG GAGAL"
 exit $gagal

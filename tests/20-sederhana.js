@@ -33,14 +33,15 @@ await p.evaluate(()=>goView('hasil','simpul'));await p.waitForTimeout(300);ok(/L
 for(const [k,re] of [['kom',/Energi & tambang[\s\S]*truk/],['op',/⭐ NKLBA/],['pool',/NKLBA[\s\S]*Lihat truk/],['mutu',/Lengkap, lolos semua cek/]]){await p.click(`[data-kpi="${k}"]`);await p.waitForTimeout(250);const t=await p.evaluate(()=>{const d=document.getElementById('kpi-det');return d.hidden?'':d.innerText});ok(re.test(t),name+`: klik angka ${k} → rincian muncul`)}
 await p.click('[data-kpi="mutu"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>document.getElementById('kpi-det').hidden),name+': klik lagi → rincian tertutup');
 await p.click('[data-kpi="pool"]');await p.waitForTimeout(200);await p.evaluate(()=>[...document.querySelectorAll('#kpi-det [data-kpool]')].find(b=>b.dataset.kpool==='NKLBA').click());await p.waitForTimeout(500);
-a=await p.evaluate(()=>({g:document.querySelector('#tng .on').dataset.g,ids:[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>r.dataset.tk),sel:document.getElementById('tk-pool').value}));
-ok(a.g==='truk'&&a.sel==='NKLBA'&&a.ids.length===52&&a.ids.every(x=>x.startsWith('NKLBA')),name+': pool NKLBA → Lihat truk membuka Detail Truk tersaring 52 truk NKLBA');
+a=await p.evaluate(()=>({g:document.querySelector('#tng .on').dataset.g+'/'+PANE.hasil,ids:[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>r.dataset.tk),sel:document.getElementById('tk-pool').value}));
+ok(a.g==='hasil/truk'&&a.sel==='NKLBA'&&a.ids.length===52&&a.ids.every(x=>x.startsWith('NKLBA')),name+': pool NKLBA → Lihat truk membuka Detail Truk tersaring 52 truk NKLBA');
 await p.click('#tng [data-g="hasil"]');await p.waitForTimeout(300);await p.click('[data-kpi="truk"]');await p.waitForTimeout(500);
-ok(await p.evaluate(()=>document.querySelector('#tng .on').dataset.g==='truk'&&!document.getElementById('tk-pool').value),name+': klik "truk disurvei" → menu Detail Truk, semua pool');
+ok(await p.evaluate(()=>document.querySelector('#tng .on').dataset.g==='hasil'&&PANE.hasil==='truk'&&!document.getElementById('tk-pool').value),name+': klik "truk disurvei" → Detail Truk, semua pool (menu atas tetap Hasil Survei)');
+await p.click('.tkbk');await p.waitForTimeout(300);ok(await p.evaluate(()=>PANE.hasil==='simpul'&&!document.querySelector('#tng [data-g="truk"]')),name+': tombol Kembali di Detail Truk → Kesimpulan; menu atas tidak lagi punya Detail Truk');
 // 2b. Detail Truk: daftar semua truk → klik → profil F2 (merek dll) + diary 7 hari F3 → klik hari → tiap perjalanan
-await p.click('#tng [data-g="truk"]');await p.waitForTimeout(500);
+await p.click('[data-kpi="truk"]');await p.waitForTimeout(500);
 a=await p.evaluate(()=>({n:document.querySelectorAll('#tk-b tr[data-tk]').length,km:[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>+(r.children[3].textContent.replace(/\./g,'').replace(',','.'))||0)}));
-ok(a.n===106&&a.km.every((v,i,A)=>!i||A[i-1]>=v),name+`: menu Detail Truk mendaftar ${a.n} truk, urut km per hari terbesar`);
+ok(a.n===106&&a.km.every((v,i,A)=>!i||A[i-1]>=v),name+`: Detail Truk mendaftar ${a.n} truk, urut km per hari terbesar`);
 await p.evaluate(()=>{const r=[...document.querySelectorAll('#tk-b tr[data-tk]')].find(r=>r.dataset.tk.startsWith('NKLBA'));r.click()});await p.waitForTimeout(400);
 a=await p.evaluate(()=>{const d=document.getElementById('tk-d');return{t:d.innerText,days:d.querySelectorAll('details.ptday').length,seg:d.querySelectorAll('.ptln i').length,on:document.querySelector('#tk-b tr.on').dataset.tk}});
 ok(/^NKLBA/.test(a.on)&&/Profil truk \(F2\)/.test(a.t)&&/Merek & tipe\s+(Hino|Isuzu|Mitsubishi|UD|Mercedes)/.test(a.t)&&/Bodi\s+tangki · \d+ KL/.test(a.t)&&/Rute utama/.test(a.t)&&/Diary 7 hari \(F3\)/.test(a.t)&&a.days===7&&a.seg>20&&/kWh/.test(a.t)&&!/NaN|undefined/.test(a.t),name+`: klik truk ${a.on} → profil F2 (merek, bodi, rute), 7 hari diary bergaris waktu (${a.seg} ruas)`);
@@ -51,8 +52,8 @@ await p.fill('#tk-q','NKLBA-01');await p.waitForTimeout(300);a=await p.evaluate(
 ok(a.length===10&&a.every(x=>x.startsWith('NKLBA-01')),name+': cari "NKLBA-01" menyaring daftar menjadi '+a.length+' truk');
 await p.fill('#tk-q','');await p.selectOption('#tk-urut','kode');await p.waitForTimeout(300);a=await p.evaluate(()=>[...document.querySelectorAll('#tk-b tr[data-tk]')].map(r=>r.dataset.tk));
 ok(a.join()===[...a].sort((x,y)=>x.localeCompare(y,'id',{numeric:true})).join(),name+': urut A→Z kode truk');
-// 3. Isi Survei: diketik → hasil hari ini langsung keluar
-await p.click('#tng [data-g="isi"]');await p.waitForTimeout(800);
+// 3. Isi Survei (mode entri, tautan #isi): diketik → hasil hari ini langsung keluar
+await p.evaluate(()=>{document.body.classList.add('entri');goView('hasil','entri')});await p.waitForTimeout(800);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#en button')].find(b=>/Diary 7 hari/.test(b.textContent));b&&b.click()});await p.waitForTimeout(800);
 a=await p.evaluate(()=>({t:$('f3-chk').innerText,n:document.querySelectorAll('#f3-chk .hht>div').length}));
 ok(/Hasil hari ini/.test(a.t)&&a.n>=6&&/km/.test(a.t)&&/kWh/.test(a.t)&&/waktu ngecas/.test(a.t)&&/kW/.test(a.t),name+`: kotak "Hasil hari ini" (${a.n} angka: jarak, perjalanan, jam kerja, kWh, waktu ngecas, daya charger)`);
@@ -60,10 +61,10 @@ const km0=await p.evaluate(()=>+$('f3-chk').querySelector('.hht b').textContent.
 await p.evaluate(()=>{const e=$('e-odo_awal');e.value=String(+e.value-100);e.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForTimeout(300);
 const km1=await p.evaluate(()=>+$('f3-chk').querySelector('.hht b').textContent.replace(/\D/g,''));
 ok(km1===km0+100,name+`: odometer diubah → jarak langsung berubah ${km0} → ${km1} km tanpa menekan Simpan`);
-// 4. Depo & Gardu: kartu depo fokus ke gardu induk terdekat + tombol isi survei
-await p.click('#tng [data-g="peta"]');await p.waitForTimeout(1200);await p.evaluate(()=>pick(D.DP.find(d=>d.gi_ld!=null&&!(window.svPoolOf&&window.svPoolOf(d.id))),false));await p.waitForTimeout(500);
-a=await p.evaluate(()=>({t:$('side').innerText,b:[...document.querySelectorAll('#side .sbt button')].map(x=>x.textContent.trim())}));
-ok(/GI terdekat/.test(a.t)&&/Sisa s\.d\. batas 80%/.test(a.t)&&a.b.join('|')==='📝 Isi survei depo ini',name+': kartu depo: GI terdekat, sisa kapasitas, dan satu tombol "Isi survei depo ini"');
+// 4. Depo & Gardu: kartu depo fokus ke gardu induk terdekat; tombol isi survei tidak tampil di luar mode entri
+await p.evaluate(()=>document.body.classList.remove('entri'));await p.click('#tng [data-g="peta"]');await p.waitForTimeout(1200);await p.evaluate(()=>pick(D.DP.find(d=>d.gi_ld!=null&&!(window.svPoolOf&&window.svPoolOf(d.id))),false));await p.waitForTimeout(500);
+a=await p.evaluate(()=>({t:$('side').innerText,b:[...document.querySelectorAll('#side .sbt button')].filter(x=>x.offsetWidth>0).map(x=>x.textContent.trim())}));
+ok(/GI terdekat/.test(a.t)&&/Sisa s\.d\. batas 80%/.test(a.t)&&a.b.length===0,name+': kartu depo: GI terdekat dan sisa kapasitas; tombol isi survei tidak tampil');
 // 4b. Depo & Gardu → ⚡ Analisa grid (tambahan): uji sambungan depo, saringan wilayah, catatan wilayah tanpa data beban
 await p.click('#peta .dgsw [data-sw="mon"]');await p.waitForTimeout(900);
 a=await p.evaluate(()=>({v:document.querySelector('.view.on').id,g:document.querySelector('#tng .on').dataset.g,pane:document.getElementById('mon').dataset.pane,t:$('uj').innerText,tab:[...document.querySelectorAll('#g-tab button')].map(b=>b.textContent.trim()).length,r:[...document.querySelectorAll('#bs-r button')].map(b=>b.textContent.trim()).join('|')}));
@@ -77,5 +78,7 @@ await p.click('#mon .dgsw [data-sw="peta"]');await p.waitForTimeout(600);ok(awai
 // 5. Unduh
 await p.click('#tng [data-g="unduh"]');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>['xlsx','shp','geojson','cetak'].every(k=>document.querySelector(`[data-unduh="${k}"]`)&&document.querySelector(`[data-unduh="${k}"]`).offsetHeight>0)),name+': menu Unduh: Excel, Shapefile, GeoJSON, formulir cetak');
+a=await p.evaluate(()=>{const h=window.unduh.laporanHTML(),t=h.replace(/<img[^>]*>/g,'').replace(/<style[\s\S]*?<\/style>/,'').replace(/<[^>]+>/g,' '),L=window.svLaporan();return{bad:(t.match(/NaN|undefined|Infinity|\bnull\b/)||[])[0]||'',pool:L.P.length,tb:(h.match(/<figure class="tb"/g)||[]).length,gb:(h.match(/<figure class="gb"/g)||[]).length,ada:L.P.every(x=>t.includes(x.pool)),btn:['laporan','laporanpdf'].every(k=>{const b=document.querySelector('[data-unduh="'+k+'"]');return b&&b.offsetHeight>0})}});
+ok(!a.bad&&a.pool>=2&&a.ada&&a.tb>=12&&a.gb>=2&&a.btn,name+`: menu Unduh: Laporan Akhir dari data terkini (${a.pool} pool, ${a.tb} tabel, ${a.gb} gambar) tanpa angka rusak ${a.bad}`);
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+': tanpa gulir mendatar');ok(!errs.length,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
 console.log(`\n${n} lolos, ${f} gagal`);await b.close();process.exit(f?1:0)})();
