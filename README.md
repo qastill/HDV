@@ -45,6 +45,12 @@ Aturannya:
 
 Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
 
+**Lewat tol.** Tiap perjalanan F3 punya isian **Lewat tol? (Y/T)** dan **Ruas/gerbang tol**:
+- Isian ini ada di formulir web, di lampiran formulir Laporan Akhir, dan di unduhan perjalanan.
+- Di rekap Excel, isiannya berupa dua kolom di ujung lembar "F3 Singgah": `Lewat tol (Y/T)` dan `Ruas/gerbang tol`. Pengimpor membaca kolom ini menurut judulnya.
+- Layar **Truk tersurvei** menampilkan porsi perjalanan dan jarak yang lewat tol per pola, dihitung hanya dari perjalanan yang isian tolnya terisi. Bila belum ada yang terisi, tertulis "belum dicatat".
+- Rekap 52 truk pertama belum memakai kolom ini, jadi perjalanannya terhitung belum dicatat, bukan "tidak lewat tol".
+
 **Satu aturan hitung di semua tab.** Listrik semalam = rata-rata jumlah kebutuhan semua truk per malam selama diary (1,2 kWh/km ÷ 0,9), disesuaikan ke jumlah armada pool. Daya = listrik semalam ÷ lama waktu ngecas di luar jam padat (22.00 sampai truk berangkat, dibatasi 4–10 jam) ÷ 0,95. Ukuran charger tiap truk (22/30/60/120/180 kW) dihitung dari hari terjauhnya. Sambungan PLN pool dianggap sudah dipakai kegiatan pool, jadi tidak dikurangkan dari kebutuhan. Truk yang memakai lebih dari 80% baterai pada hari terjauhnya ditandai 🟡 *baterai mepet*.
 
 **Nama gardu induk seragam** di Jawa dan Kalimantan (`tools/seragam_gi.py`): tanpa awalan GI/GIS/GITET di data, GIS/GITET jadi akhiran, sistem Kalimantan Barat = Khatulistiwa, dan nama serta kapasitas GI di data depo selalu sama dengan peta. GI yang belum punya beban per trafo menampilkan kapasitas dan kondisi sistem listrik provinsinya.
