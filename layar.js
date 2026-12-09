@@ -180,9 +180,9 @@ const nilaiF=(fd,v)=>{if(v==null||v===''||(Array.isArray(v)&&!v.length))return '
  if(fd.t==='num')return isNaN(+v)||fd.k==='tahun'?String(v):nf(+v,(+v)%1?1:0);if(fd.t==='date')return tglP(v)||String(v);return String(v)};
 const F2X=[['kap','Kapasitas muatan'],['jbb','JBB (ton)','num'],['sumbu','Sumbu'],['rute_asal','Asal rute utama'],['rute_tujuan','Tujuan rute utama'],['gps','GPS terpasang','sel',[['Y','Ya'],['T','Tidak'],[true,'Ya'],[false,'Tidak']]]];
 function profilTruk(t){const S=SKM();if(!S)return '';const x=t.x||{},J=t.dy.filter(d=>d.status==='J'),km=J.reduce((a,d)=>a+(d.km||0),0),lit=t.dy.reduce((a,d)=>a+(d.lit||0),0);
- const R=S.F2.map(fd=>[fd.l,nilaiF(fd,x[fd.k])]).concat(F2X.map(([k,l,tp,o])=>[l,nilaiF({k,l,t:tp||'text',o},x[k])]).filter(r=>r[1]));
+ const lbl=l=>String(l).replace(/\s*\(mis\.[^)]*\)/,''),R=S.F2.map(fd=>[lbl(fd.l),nilaiF(fd,x[fd.k]),fd.k]).concat(F2X.map(([k,l,tp,o])=>[l,nilaiF({k,l,t:tp||'text',o},x[k])]).filter(r=>r[1]));
  return `<section class="ly-card"><h2>Profil truk</h2><p class="ly-sub">Isian formulir truk (F2), lalu ringkasan dari catatan perjalanan.</p>
- <dl class="ly-dl">${R.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${v?esc(v):isiA()}</dd>`).join('')}</dl>
+ <dl class="ly-dl">${R.map(([l,v,k])=>`<dt>${esc(l)}</dt><dd>${v?(k==='tahun'?`<span data-thn>${esc(v)}</span>`:esc(v)):isiA()}</dd>`).join('')}</dl>
  <h3 class="ly-h3">Dari catatan perjalanan</h3><dl class="ly-dl"><dt>Hari jalan</dt><dd>${nf(J.length)} dari ${nf(t.dy.length)} hari</dd><dt>Jarak 7 hari</dt><dd>${nf(km)} km</dd><dt>BBM tercatat</dt><dd>${lit?nf(lit)+' liter · '+nf(km/lit,1)+' km/L':isiA()}</dd><dt>Bermalam di pool</dt><dd>${nf(t.dy.filter(d=>d.parkir==='A').length)} dari ${nf(t.dy.filter(d=>d.parkir).length)} malam tercatat</dd></dl></section>`}
 function formHari(d){const S=SKM();if(!S||!d.x)return '';const x=d.x,baris=fd=>{const v=nilaiF(fd,x[fd.k]);return v?`<dt>${esc(fd.l)}</dt><dd>${esc(v)}</dd>`:''};
  const H=[...S.F3H,...S.F3F,...(d.hari===7?S.F3C:[])].map(baris).join(''),TR=(x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
