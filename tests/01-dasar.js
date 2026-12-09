@@ -1,4 +1,4 @@
-// dasar: halaman dibuka di Beranda (2 pilihan: Unduh | Analisa) → Analisa (Survei | Peta) → Peta berisi gardu induk, depo, dan logo pool yang semuanya bisa diklik; tanpa galat
+// dasar: halaman dibuka di Beranda (2 pilihan: Survei diary truk | Peta depo; Unduh laporan di kanan atas) → Peta berisi gardu induk, depo, dan logo pool yang semuanya bisa diklik; tanpa galat
 const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/';
 (async()=>{const b=await chromium.launch();let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 for(const [name,opt] of [['desktop',{viewport:{width:1400,height:1000}}],['mobile',{...devices['iPhone 13']}]]){
@@ -7,10 +7,10 @@ p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='erro
 await p.goto(URL);await p.waitForTimeout(3000);
 ok(p.url().includes('pantau_hdv_depo_gardu.html'),name+': root / mengarah ke dasbor');
 const doors=()=>p.evaluate(()=>[...document.querySelectorAll('#ly-main .ly-door')].filter(e=>e.offsetWidth>0).map(e=>e.querySelector('b').textContent));
-ok((await doors()).join('|')==='Unduh|Analisa'&&await p.evaluate(()=>getComputedStyle(document.getElementById('app')).display==='none'&&!document.getElementById('tng').offsetWidth),name+': Beranda hanya berisi 2 pilihan (Unduh, Analisa); tampilan lama tersembunyi');
-await p.click('#ly-main .ly-door >> text=Analisa');await p.waitForTimeout(500);
-ok(p.url().endsWith('#analisa')&&(await doors()).join('|')==='Survei|Peta',name+': Analisa berisi 2 pilihan (Survei, Peta)');
-await p.click('#ly-main .ly-door >> text=Peta');await p.waitForTimeout(2500);
+ok((await doors()).join('|')==='Survei diary truk|Peta depo dan gardu induk'&&await p.evaluate(()=>getComputedStyle(document.getElementById('app')).display==='none'&&!document.getElementById('tng').offsetWidth),name+': Beranda langsung berisi 2 pilihan (Survei diary truk, Peta depo dan gardu induk); tampilan lama tersembunyi');
+ok(await p.evaluate(()=>{const a=document.querySelector('#ly .ly-top a.ly-dlb');return !!a&&a.getAttribute('href')==='#unduh'&&a.offsetWidth>0&&a.getBoundingClientRect().left>innerWidth/2}),name+': tombol Unduh laporan di kanan atas');
+await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html#analisa');await p.waitForTimeout(800);ok(await p.evaluate(()=>layar.rute()==='beranda'),name+': tautan lama #analisa dibuka sebagai Beranda');
+await p.click('#ly-main .ly-door >> text=Peta depo');await p.waitForTimeout(2500);
 const s=await p.evaluate(()=>{const r=document.getElementById('ly-map').getBoundingClientRect(),L=svLaporan();return{w:r.width,h:r.height,sz:layar.peta().getSize(),gi:document.querySelectorAll('#ly-map .ly-gi').length,giD:D.GI.filter(g=>g.lat!=null&&g.lon!=null).length,dp:document.querySelectorAll('#ly-map .ly-dp').length,dpD:D.DP.filter(d=>!svPoolOf(d.id)).length,pl:document.querySelectorAll('#ly-map .ly-pl').length,P:L.P.length,hs:document.documentElement.scrollWidth>innerWidth}});
 ok(s.w>300&&s.h>300&&Math.abs(s.sz.x-s.w)<2&&Math.abs(s.sz.y-s.h)<2,name+`: peta memenuhi layar (${Math.round(s.w)}×${Math.round(s.h)})`);
 ok(s.gi===s.giD&&s.gi>900&&s.dp===s.dpD&&s.dp>=100&&s.pl===s.P&&s.P>=1,name+`: ${s.gi} gardu induk, ${s.dp} depo belum disurvei (titik abu), ${s.pl} logo pool`);ok(!s.hs,name+': tanpa gulir mendatar');
@@ -39,7 +39,7 @@ const gl=await p.evaluate(()=>{const N=new Set(D.DP.map(d=>d.gi_id).filter(Boole
 ok(p.url().endsWith('#gardu')&&gl.n===gl.N&&gl.n>10,name+`: "Gardu tumpuan depo" → ${gl.n} gardu induk, urut dari depo terbanyak`);
 await p.click('#ly-main .ly-row >> nth=0');await p.waitForTimeout(500);
 const gd=await p.evaluate(()=>{const id=layar.rute().split('/')[1];return{n:document.querySelectorAll('#ly-main a.ly-row[href^="#depo/"]').length,N:D.DP.filter(d=>d.gi_id===id).length,j:layar.jejak().join('>')}});
-ok(gd.n===gd.N&&gd.n>1&&gd.j==='beranda>analisa>peta>gardu',name+`: Gardu induk → daftar ${gd.n} depo yang bertumpu (jejak ${gd.j})`);
+ok(gd.n===gd.N&&gd.n>1&&gd.j==='beranda>peta>gardu',name+`: Gardu induk → daftar ${gd.n} depo yang bertumpu (jejak ${gd.j})`);
 await p.click('#ly-main a.ly-row[href^="#depo/"] >> nth=0');await p.waitForTimeout(500);
 const dd=await p.evaluate(()=>{const id=layar.rute().split('/')[1],d=D.DP.find(x=>x.id===id),c=calc(SCN.n,kmOf(d),SCN.h),nf=(v,k=0)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:k,maximumFractionDigits:k}),t=document.getElementById('ly-main').innerText;
  return{id,ok:t.includes(nf(c.mva,1)+' MVA')&&t.includes(nf(c.e/1000,1)+' MWh')&&t.includes(d.gi_n)&&!!document.querySelector('#ly-main .ly-verdict')&&!t.includes(d.nama)&&!(d.perusahaan&&t.includes(d.perusahaan)),j:layar.jejak().join('>')}});

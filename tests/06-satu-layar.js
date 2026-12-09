@@ -6,8 +6,8 @@ for(const [name,opt] of [['laptop 1366×768',{viewport:{width:1366,height:768}}]
 const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(URL);await p.waitForTimeout(3500);
 const I=await p.evaluate(()=>{const L=svLaporan(),a=L.P[0],t=svTrukSemua().find(t=>t.ak&&t.pool===a.pool),g=D.GI.find(g=>g.n===a.gi&&g.pr===a.prov);return{pool:a.pool,truk:t.id,gi:g.id,dp:D.DP.find(d=>!svPoolOf(d.id)).id}});
-const R=[['beranda',[]],['unduh',['beranda']],['analisa',['beranda']],['survei',['beranda','analisa']],['peta',['beranda','analisa']],['pool/'+I.pool,['beranda','analisa','survei','truk']],['pool/'+I.pool+'/truk',['beranda','analisa','survei','truk','pool/'+I.pool]],
- ['truk/'+I.truk,['beranda','analisa','survei','truk','pool/'+I.pool,'pool/'+I.pool+'/truk']],['truk',['beranda','analisa','survei']],['pola/semua',['beranda','analisa','survei']],['gardu',['beranda','analisa','peta']],['depo/'+I.dp,['beranda','analisa','peta']],['gi/'+I.gi,['beranda','analisa','peta']]];
+const R=[['beranda',[]],['unduh',['beranda']],['analisa',[]],['survei',['beranda']],['peta',['beranda']],['pool/'+I.pool,['beranda','survei','truk']],['pool/'+I.pool+'/truk',['beranda','survei','truk','pool/'+I.pool]],
+ ['truk/'+I.truk,['beranda','survei','truk','pool/'+I.pool,'pool/'+I.pool+'/truk']],['truk',['beranda','survei']],['pola/semua',['beranda','survei']],['gardu',['beranda','peta']],['depo/'+I.dp,['beranda','peta']],['gi/'+I.gi,['beranda','peta']]];
 const bad=[],T={};
 for(const [r,j] of R){await p.goto(PG+(r==='beranda'?'':'#'+r));await p.reload();await p.waitForTimeout(r==='peta'?2000:1200);
  const m=await p.evaluate(()=>({jejak:layar.jejak(),back:document.getElementById('ly-bar').hidden?null:document.getElementById('ly-back').getAttribute('href'),crumb:document.getElementById('ly-crumb').innerText,
@@ -29,7 +29,7 @@ await p.click(`#ly-main a[href="#gi/${I.gi}"]`);await p.waitForTimeout(400);cons
 await p.click('#ly-back');await p.waitForTimeout(400);const r3=await p.evaluate(()=>layar.rute());
 await p.goto(PG+'#truk');await p.reload();await p.waitForTimeout(1200);await p.click(`#ly-main a[href="#pool/${I.pool}"] >> nth=0`);await p.waitForTimeout(400);await p.click(`#ly-main a[href="#pool/${I.pool}/truk"]`);await p.waitForTimeout(400);
 await p.click(`#ly-main a[href="#truk/${I.truk}"]`);await p.waitForTimeout(400);const j4=await p.evaluate(()=>layar.jejak().join('>'));
-ok(j1==='beranda>analisa>peta'&&j2==='beranda>analisa>peta>pool/'+I.pool&&r3==='pool/'+I.pool&&j4===`beranda>analisa>survei>truk>pool/${I.pool}>pool/${I.pool}/truk`,name+`: jejak mengikuti jalur (${j1} · ${j2}); Kembali kembali ke Pool; Truk tersurvei → pool pola → truk → detail: ${j4}`);
+ok(j1==='beranda>peta'&&j2==='beranda>peta>pool/'+I.pool&&r3==='pool/'+I.pool&&j4===`beranda>survei>truk>pool/${I.pool}>pool/${I.pool}/truk`,name+`: jejak mengikuti jalur (${j1} · ${j2}); Kembali kembali ke Pool; Truk tersurvei → pool pola → truk → detail: ${j4}`);
 /* tautan lama */
 for(const [h,r] of [['#mon','peta'],['#rek','survei'],['#hasil','survei'],['#rfp','peta'],['#grid','peta']]){await p.goto(PG+h);await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate(()=>layar.rute())===r&&await p.evaluate(()=>!document.getElementById('ly').hidden),name+`: tautan lama ${h} mendarat di ${r}`)}
 await p.goto(PG+'#entri');await p.reload();await p.waitForTimeout(2500);
