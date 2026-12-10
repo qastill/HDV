@@ -138,7 +138,7 @@ DEPO-136,K,1,2,C,rumah tepi jalan; terminal BBM dan truk merah di seberang
 DEPO-137,K,0,2,D,"bangunan kecil tepi jalan, permukiman, lapangan rumput timur"
 DEPO-138,K,0,3,D,"perumahan teratur, rumah kecil"
 DEPO-139,T,1,2,A,"pepohonan; tangki bulat ±40 m selatan, pabrik sekitar"
-DEPO-140,K,0,1,D,"gedung kantor, lapangan aspal kosong, dekat dermaga"
+DEPO-140,K,1,2,C,kantor dan perumahan kompleks terminal dekat dermaga; tangki terlihat di tepi petak (ditinjau ulang)
 DEPO-141,K,1,2,C,kantor atap biru dalam kompleks terminal; tangki ±110 m timur
 DEPO-142,K,0,3,D,"pusat kota padat, pertokoan"
 DEPO-143,T,1,3,A,bangunan persis di samping deretan tangki besar
@@ -174,7 +174,7 @@ DEPO-172,L,1,3,A,lahan truk tangki merah berderet; tangki di timur laut
 DEPO-173,K,0,3,D,permukiman padat tepi jalan
 DEPO-174,K,0,2,D,dusun kecil di antara kebun
 DEPO-175,T,1,3,A,"gerbang terminal, tangki putih raksasa, truk merah berderet"
-DEPO-176,K,0,1,D,bangunan atap putih; halaman tanah berisi beberapa kendaraan putih
+DEPO-176,L,0,1,A,bangunan dengan halaman tanah berisi beberapa truk putih (ditinjau ulang)
 DEPO-177,L,1,3,A,pintu masuk lahan luas penuh truk/trailer berderet
 DEPO-178,G,0,2,B,"bangunan panjang atap oranye, halaman tanah, gudang besar barat"
 DEPO-179,G,1,3,B,sudut gudang sangat besar; kontainer/truk di tenggara
@@ -190,7 +190,7 @@ DEPO-188,L,1,3,A,"lahan beton berisi deretan truk merah, bangunan depo"
 DEPO-189,L,1,3,A,lahan tanah berisi banyak truk di tepi jalan/rel
 DEPO-190,T,1,2,A,"jalan tepi terminal tangki; tangki ±70 m barat, permukiman timur"
 DEPO-191,J,0,3,E,tambak/air dan pematang hijau
-DEPO-192,K,0,1,D,"kompleks kecil, halaman berisi beberapa kendaraan, tepi sawah"
+DEPO-192,G,0,1,B,kompleks kecil berhalaman dengan beberapa kendaraan di tepi sawah (ditinjau ulang)
 DEPO-193,K,0,2,D,"rumah tepi jalan, lahan kecil, sawah berteras"
 DEPO-194,K,0,3,D,deretan ruko/rumah di tepi sawah
 DEPO-195,L,0,2,A,"lahan tanah berisi beberapa truk putih, gudang di barat"
@@ -212,7 +212,7 @@ DEPO-210,L,0,2,A,lahan tanah tepi jalan dengan beberapa truk parkir
 DEPO-211,K,0,3,D,permukiman padat
 DEPO-212,K,0,3,D,"permukiman desa, rumah rapat"
 DEPO-213,L,0,3,A,halaman pabrik penuh truk di antara gudang besar
-DEPO-214,K,0,2,D,"gedung beratap oranye rapat, parkiran mobil tepi jalan"
+DEPO-214,K,1,2,C,titik di permukiman; kompleks tangki sekitar 250 m di timur laut (citra lebar)
 DEPO-215,L,0,3,A,halaman aspal dengan deretan truk dan gudang
 DEPO-216,K,1,2,C,"tepi permukiman padat, terminal tangki 80 m di timur"
 DEPO-217,G,1,2,B,"gudang panjang, halaman dengan beberapa truk"
@@ -256,13 +256,13 @@ DEPO-254,K,1,2,C,"ruko padat di persimpangan, blok kontainer hijau di barat laut
 DEPO-255,L,0,3,A,lahan penuh truk/kontainer biru dekat pelabuhan
 DEPO-256,K,0,3,D,permukiman padat
 DEPO-257,G,0,3,B,"gudang besar memanjang, halaman dalam, beberapa truk"
-DEPO-258,K,0,3,D,bangunan kecil rapat dekat persimpangan kota
+DEPO-258,K,1,2,C,titik di kota; kompleks tangki dekat pelabuhan sekitar 250 m di utara (citra lebar)
 DEPO-259,T,1,2,A,"gerbang terminal, tangki 60-90 m di selatan"
 DEPO-260,L,1,3,A,lahan penuh truk merah di samping bangunan atap biru
 DEPO-261,K,1,3,C,"permukiman padat, depo tangki 100 m di barat laut"
 DEPO-262,T,1,2,A,"halaman depan depo BBM, dua truk merah, tangki 110 m tenggara"
 DEPO-263,T,1,2,A,"tepi jalan depan terminal, tangki 70 m di utara"
-DEPO-264,K,0,1,D,"tepi kompleks kantor beratap oranye, halaman tanah luas tanpa truk"
+DEPO-264,K,1,1,C,kompleks kantor terminal berhalaman luas; beberapa truk di utara (ditinjau ulang)
 DEPO-265,J,1,1,C,"lahan tanah terbuka, 1-2 truk, depo tangki 90 m barat laut"
 DEPO-266,L,1,2,A,"dermaga peti kemas kecil, blok kontainer hijau berderet, truk"
 DEPO-267,K,1,2,C,"bangunan kecil di kompleks, terminal tangki 90 m di tenggara"
@@ -288,10 +288,10 @@ DEPO-286,T,1,1,A,"berkabut tipis; lahan terbuka dalam kompleks, tangki 70 m timu
 DEPO-287,L,1,2,A,"kompleks tepi laut, deret truk merah, tangki di seberang jalan"
 DEPO-288,K,1,2,C,"tepi ruko dan lahan kosong hijau, satu tangki di barat daya"
 DEPO-289,K,1,2,C,"bangunan putih di kompleks depo, tangki 90 m barat laut"
-DEPO-290,K,0,2,D,"bangunan atap putih tepi jalan, halaman kecil, lahan hijau"
+DEPO-290,K,1,2,C,titik di tepi jalan; kompleks tangki sekitar 250 m di barat laut (citra lebar)
 DEPO-291,T,1,3,A,"bangunan atap biru di kompleks depo, tangki 45 m"
 DEPO-292,T,0,3,A,"titik di tengah kelompok tangki, dermaga tongkang di utara"
-DEPO-293,J,0,3,E,"titik di laut, ujung dermaga"
+DEPO-293,J,1,2,C,titik di laut dekat dermaga; tangki sekitar 350 m di timur laut (citra lebar)
 DEPO-294,K,0,3,D,"rumah tepi pantai, gudang besar di tenggara"
 DEPO-295,T,1,3,A,"gerbang terminal, tangki besar 50 m, parkiran kendaraan"
 DEPO-296,T,1,2,A,"bangunan dan halaman tanah di kompleks depo, tangki 75 m"

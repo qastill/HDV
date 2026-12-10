@@ -3,6 +3,7 @@
 
     python3 tools/cek_citra.py lembar DIR      # unduh citra, susun lembar buta (hanya ID) di DIR, 4 petak per lembar
     python3 tools/cek_citra.py gabung          # gabungkan tools/cek_citra_depo.csv ke data tertanam (field cs, csc)
+    python3 tools/cek_citra.py hapus "Overture Maps"   # hapus dari D.DP depo bersumber itu yang hasilnya D atau E
 
 Mengapa: nama dan kategori di peta publik tidak membuktikan ada lahan truk. Alamat "PT EMKL ..." sering hanya
 kantor di ruko atau rumah, dan titik "Terminal BBM ..." kadang jatuh di kantor cabang kota lain.
@@ -18,6 +19,10 @@ Hasil (kolom `hasil`, disimpan sebagai `cs`):
     D = K          tidak ada lahan truk (kantor, ruko, rumah)
     E = J          titik tidak mengenai apa pun
     X              belum bisa dinilai
+Yang ragu (yakin 1) ditinjau ulang satu per satu. Titik bernama terminal BBM yang hasilnya D/E dilihat lagi pada
+petak 1,2 km (zoom 16): bila kompleks tangki terlihat dalam +-400 m, hasilnya C (fasilitas nyata, titik meleset).
+`hapus` mencatat yang dihapus di tools/cek_citra_dihapus.csv (nama, koordinat, alasan) supaya bisa dimasukkan
+lagi bila koordinat yang benar sudah didapat.
 Citra hanya dipakai untuk dilihat; tidak disimpan di repo. DIR sebaiknya di luar repo. Aman diulang.
 """
 import csv, json, math, os, re, ssl, sys, urllib.request
@@ -25,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HTML = 'pantau_hdv_depo_gardu.html'
 CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cek_citra_depo.csv')
+HAPUS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cek_citra_dihapus.csv')
 UBIN = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 Z, N = 18, 512
 
@@ -97,7 +103,21 @@ def gabung():
     print('cs terisi:', sum(n.values()), 'dari', len(D['DP']), dict(sorted(n.items())))
 
 
+def hapus(sumber):
+    s, m, D = data(); buang = [d for d in D['DP'] if d.get('sumber') == sumber and d.get('cs') in ('D', 'E')]
+    if not buang: return print('tidak ada yang dihapus')
+    lama = list(csv.DictReader(open(HAPUS, encoding='utf-8'))) if os.path.exists(HAPUS) else []
+    kol = ['id', 'nama', 'tipe_fasilitas', 'kab', 'provinsi', 'lat', 'lon', 'sumber', 'source_id', 'hasil', 'catatan']
+    baru = [{**{k: d.get(k, '') for k in kol[:9]}, 'hasil': d['cs'], 'catatan': d.get('csc', '')} for d in buang]
+    w = csv.DictWriter(open(HAPUS, 'w', encoding='utf-8', newline=''), fieldnames=kol); w.writeheader(); w.writerows(lama + baru)
+    D['DP'] = [d for d in D['DP'] if d not in buang]
+    out = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    open(HTML, 'w', encoding='utf-8').write(s[:m.start(2)] + out + s[m.end(2):])
+    print('dihapus:', len(buang), '| sisa depo:', len(D['DP']))
+
+
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'lembar': lembar(sys.argv[2])
     elif len(sys.argv) == 2 and sys.argv[1] == 'gabung': gabung()
+    elif len(sys.argv) == 3 and sys.argv[1] == 'hapus': hapus(sys.argv[2])
     else: sys.exit(__doc__)
