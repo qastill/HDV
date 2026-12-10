@@ -58,7 +58,7 @@ function hitungJejak(r){if(r===SEKARANG)return JEJAK;const i=JEJAK.indexOf(r);if
 function kerangka(){if($('ly'))return;const d=document.createElement('div');d.id='ly';d.className='ly';
  d.innerHTML=`<header class="ly-top"><a class="ly-brand" href="#" aria-label="Pantau HDV, ke beranda"><span class="ly-logo">HDV</span><b>Pantau HDV</b></a><nav class="ly-crumb" id="ly-crumb" aria-label="Posisi"></nav><a class="ly-dlb" href="#unduh" title="Unduh laporan akhir, database, presentasi, dan peta">${ic('unduh')}<span>Unduh laporan</span></a><a class="ly-out" href="/keluar" title="Keluar dan kunci lagi halaman ini">Keluar</a></header>
  <div class="ly-bar" id="ly-bar"><a class="ly-back" id="ly-back" href="#">← Kembali</a></div>
- <main class="ly-main" id="ly-main" tabindex="-1"></main><div class="ly-peta" id="ly-peta" hidden><div class="ly-saring" id="ly-saring"></div><div class="ly-kanvas"><div id="ly-map"></div><div class="ly-ring" id="ly-ring"></div><div class="ly-leg" id="ly-leg"></div></div></div>`;
+ <main class="ly-main" id="ly-main" tabindex="-1"></main><div class="ly-peta" id="ly-peta" hidden><div class="ly-saring" id="ly-saring"></div><div class="ly-kanvas"><div id="ly-map"></div><div class="ly-dasar" id="ly-dasar" role="group" aria-label="Peta dasar"><button type="button" data-dasar="peta">Peta</button><button type="button" data-dasar="sat">Satelit</button></div><div class="ly-ring" id="ly-ring"></div><div class="ly-leg" id="ly-leg"></div></div></div>`;
  document.body.appendChild(d)}
 /* ---------- simbol (semua berada di dalam tautan/tombol/ringkasan yang bisa diklik) ---------- */
 const IC={unduh:'<path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v3h16v-3"/>',analisa:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M7.5 13v-2m3 2V8m3 5v-3"/>',
@@ -147,7 +147,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  <p class="ds-ket">Ketuk tiap poin untuk penjelasannya.</p>
  ${daftarPoin([['A. Identitas',[['pool','Nama pool',esc(nm),'Nama pool disusun dari lokasi pool dan asal rute truk-truknya. Nama perusahaan, alamat, dan koordinat pool dirahasiakan (formulir pool F1 bagian E).'],
    ['laporan','Kode survei',esc(id),`Kode pool di formulir lapangan. Nomor setiap truk pool ini diawali kode ini, misalnya ${esc(id)}-001.`],
-   ['pin','Lokasi',a.kab||a.prov?`${esc(a.kab||'')}${a.prov?`${a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kabupaten/kota dan provinsi pool, dari formulir pool (F1).'],
+   ['pin','Lokasi',a.kw||a.kab||a.prov?`${esc([a.kw,a.kab].filter(Boolean).join(' · '))}${a.prov?`${a.kw||a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kawasan, kabupaten/kota, dan provinsi pool, dari formulir pool (F1). Alamat dan koordinat pool tidak ditampilkan.'],
    ['gedung','Bidang bisnis',esc(BISNIS[a.usaha]||USAHA[a.usaha]||a.usaha||'')||isiA(),'Jenis usaha pengelola pool menurut wawancara (F1): pemilik barang yang mengangkut muatannya sendiri, jasa angkutan (3PL), atau forwarder.'],
    ['kom','Komoditas',esc((a.kom||[]).join(', '))||isiA(),'Jenis barang yang paling sering diangkut truk pool ini (F1).'],
    ['bendera','Operator logistik besar',a.ob?'Ya':'Tidak','Penilaian surveyor di formulir pool (F1): apakah pengelola termasuk operator logistik besar.']]],
@@ -232,7 +232,8 @@ const BISNIS={pemilik:'Pemilik barang, mengangkut muatannya sendiri','3pl':'Jasa
 /* nama pool: nama dari daftar pool, atau lokasi asal rute utama truk-truknya; nama perusahaan tidak pernah ditampilkan */
 const namaPool=id=>{const Lp=lap(),a=Lp&&Lp.P.find(x=>x.pool===id),n={};let tot=0;truk().forEach(t=>{if(t.pool!==id)return;const r=String((t.x||{}).rute_asal||'').trim();if(r){n[r]=(n[r]||0)+1;tot++}});
  const [r,c]=Object.entries(n).sort((x,y)=>y[1]-x[1])[0]||[],lab=a&&a.lab&&!/^Pool (di|baru)\b/i.test(a.lab)?a.lab:'';
- let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();return /^pool\b/i.test(s)?s:'Pool '+s};
+ let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();
+ /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;return /^pool\b/i.test(s)?s:'Pool '+s};
 const inisial=s=>{const w=String(s).replace(/^Pool\s+/i,'').replace(/^di\s+/i,'').split(/[\s/(),–-]+/).filter(x=>/^[A-Za-z0-9]/.test(x));return ((w[0]||'P')[0]+((w[1]||'')[0]||'')).toUpperCase()};
 const urutTruk=pid=>truk().filter(t=>t.pool===pid).sort((a,b)=>(b.kmMax??-1)-(a.kmMax??-1)||a.id.localeCompare(b.id,'id',{numeric:true}));
 const jangkau=()=>{const L=lap(),as=(L&&L.as)||{kwh:1.2,bat:450};return {as,rng:as.bat/as.kwh}};
@@ -376,7 +377,7 @@ function detailDepo(id){const d=D.DP.find(x=>x.id===id);if(!d)return `<h1 class=
  <section class="ly-card pf"><h2>Profil</h2><div class="pf-pr">${dipeta?`<a class="pf-ik q-${p}" href="#peta/${encodeURIComponent(d.id)}" title="Lihat di peta">${ic(simbolD(d))}</a>`:''}<dl class="ly-dl">
  ${u?baris('Perusahaan',esc(u)):''}${baris('Bidang usaha',`${esc(b[0])}${b[1]?`<small>${esc(b[1])}</small>`:''}`)}${baris('Sektor muatan',esc(sektorP(d)))}
  ${baris('Pola operasi',`<span class="pf-c q-${p}">${esc(KP[p][1])}</span>${KP[p][2]?`<small>${esc(KP[p][2])}</small>`:''}`)}
- ${baris('Lokasi',`${esc(lokD(d))}${d.provinsi?`, <span data-lok>${esc(d.provinsi)}</span>`:''}`)}${pl?'':baris('Sumber data',esc(d.sumber||'peta publik'))}</dl></div>${grafikD(d)}</section>
+ ${baris('Lokasi',`${esc(lokD(d))}${d.provinsi?`, <span data-lok>${esc(d.provinsi)}</span>`:''}`)}${pl?'':baris('Sumber data',esc(d.sumber||'peta publik'))}${dipeta?baris('Cek citra satelit',`${CS[d.cs]?`<span class="ly-pill st-${CS[d.cs][0]}">${esc(KC[citraD(d)][1])}</span><small>${esc(CS[d.cs][1])}${d.csc?'. Terlihat: '+esc(d.csc):''}</small>`:''}<a href="#peta/${encodeURIComponent(d.id)}/sat">Lihat lokasi ini di citra satelit ›</a>`):''}</dl></div>${grafikD(d)}</section>
  ${v?`<div class="ly-verdict st-${v[0]}">${esc(v[1])}</div>${a.fl.length?`<p class="ly-sub">Alasannya: ${a.fl.map(esc).join('; ')}.</p>`:''}`:''}
  <section class="ly-card"><h2>Bila depo ini memakai ${nf(S.n)} truk listrik</h2><p class="ly-sub">Ketuk angka untuk melihat cara hitungnya.</p><div class="ly-nums">
  ${c?angka('colokan',nf(c.mva,1)+' MVA','Kebutuhan daya',`dicas dalam ${nf(S.h)} jam parkir`,`${nf(S.n)} truk × ${nf(km)} km per hari (acuan pola ${d.pola_operasi_iesr||'–'}) × 1,2 kWh/km ÷ efisiensi 0,9 memberi energi per hari. Energi itu dibagi ${nf(S.h)} jam parkir, dikali faktor serempak 0,8, lalu dibagi faktor daya 0,95.`):''}
@@ -499,8 +500,12 @@ const KP={P:['pP','Pelabuhan','bolak-balik pelabuhan ke depo atau pabrik'],Q:['p
 const polaD=d=>{const p=String(d.pola_operasi_iesr||'');return /^Pelabuhan/i.test(p)?'P':/^Quasi/i.test(p)?'Q':/^Regional/i.test(p)?'R':'L'};
 const SEK={'General cargo ekspor-impor (kontainer)':'Kargo kontainer ekspor-impor','General cargo (belum teridentifikasi)':'Kargo umum, sektor belum teridentifikasi','Material konstruksi / curah':'Material konstruksi dan curah','Kendaraan & suku cadang':'Kendaraan dan suku cadang'};
 const sektorD=d=>SEK[d.komoditas_indikatif]||d.komoditas_indikatif||'Belum diketahui';
-const kelasJ=d=>luar(d)?'n':d.gi_km<=2?'a':d.gi_km<=5?'b':'c',kelasD=d=>WARNA==='kuota'?qdW(d):WARNA==='pola'?polaD(d):kelasJ(d),KLS=()=>WARNA==='kuota'?QK:WARNA==='pola'?KP:KJ,KUNCI=()=>WARNA==='pola'?['P','Q','R','L']:['a','b','c','n'];
-const WRN=[['pola','Pola'],['jarak','Jarak'],['kuota','Kuota']],tbWarna=tb=>`<span class="ly-sgl">Warna depo menurut</span>${WRN.map(([k,l])=>tb('data-warna',k,WARNA===k,l)).join('')}`;
+const kelasJ=d=>luar(d)?'n':d.gi_km<=2?'a':d.gi_km<=5?'b':'c',kelasD=d=>WARNA==='kuota'?qdW(d):WARNA==='pola'?polaD(d):WARNA==='citra'?citraD(d):kelasJ(d),KLS=()=>WARNA==='kuota'?QK:WARNA==='pola'?KP:WARNA==='citra'?KC:KJ,KUNCI=()=>WARNA==='pola'?['P','Q','R','L']:['a','b','c','n'];
+/* cek citra satelit (tools/cek_citra.py): apa yang terlihat dalam radius 60 m dari titik depo. Nama tidak ikut dinilai */
+const CS={A:['h','Lahan truk atau terminal terlihat di titik'],B:['k','Gudang atau pabrik berhalaman, truk tidak terlihat jelas'],C:['k','Titik meleset sedikit: lahan truk atau tangki terlihat di dekatnya'],D:['m','Tidak terlihat lahan truk: kantor, ruko, atau rumah'],E:['m','Titik jatuh di jalan, air, atau lahan kosong'],X:['a','Belum bisa dinilai: citra tertutup awan']};
+const KC={a:['h','Lahan truk terlihat','fasilitas truk terlihat di titik'],b:['k','Gudang, atau lahan di dekat titik','perlu dicek'],c:['m','Tidak terlihat lahan truk','kantor, ruko, rumah, atau titik meleset'],n:['a','Belum bisa dinilai','citra tertutup awan atau belum dicek']};
+const citraD=d=>({A:'a',B:'b',C:'b',D:'c',E:'c'})[d.cs]||'n';
+const WRN=[['pola','Pola'],['jarak','Jarak'],['kuota','Kuota'],['citra','Citra']],tbWarna=tb=>`<span class="ly-sgl">Warna depo menurut</span>${WRN.map(([k,l])=>tb('data-warna',k,WARNA===k,l)).join('')}`;
 const depoPeta=()=>D.DP.filter(d=>d.lat!=null&&d.lon!=null&&!disurvei(d)),poolWil=w=>{const Lp=lap();return (Lp?Lp.P:[]).filter(a=>{const g=giDari(a.gi,a.prov);return g&&diWil(g,w)})};
 const popGI=g=>{const k=qg(g),N=D.DP.filter(d=>d.gi_id===g.id),cap=g.cap||g.mva,sx=g.ld!=null&&cap?Math.max(0,cap*(.8-g.ld/100)):null;
  return `<div class="ly-pop"><b>Gardu induk ${esc(g.n)}</b><br>${esc([g.v?g.v+' kV':'',cap?nf(cap)+' MVA':''].filter(Boolean).join(' · '))}<br>${g.ld!=null?`Beban puncak ${nf(g.ld)}% · sisa ${nf(sx,1)} MVA sampai 80%`:'Beban belum ada'}<br><span class="ly-pill st-${QG[k][0]}">${QG[k][1]}</span>${N.length?`<br>${nf(N.length)} depo bertumpu di sini (garis putus). Bila tiap depo memakai ${nf(skn().n)} truk listrik: tambahan ±${nf(tambahGI(g.id),1)} MVA.`:''}<br><a href="#gi/${encodeURIComponent(g.id)}">Detail gardu ›</a></div>`};
@@ -531,13 +536,20 @@ const popDP=d=>{const u=usahaD(d),b=bidangD(d),p=polaD(d),h='#depo/'+encodeURICo
  <span class="pf-r">${ic('pin')}<span>${esc(lokD(d))}${d.provinsi?`, <span data-lok>${esc(d.provinsi)}</span>`:''}</span></span>${u?`<span class="pf-r">${ic('gedung')}<span>${esc(u)}</span></span>`:''}
  <span class="pf-r">${ic('tas')}<span><b>${esc(b[0])}</b>${b[1]?': '+esc(b[1]):''}</span></span></a>
  <div class="pf-cp"><span class="pf-c q-${p}">${esc(KP[p][1])}</span><span class="pf-c">${esc(sektorP(d))}</span></div>${grafikD(d)}
- <p class="pf-f"><a href="${h}">Detail depo ›</a><span>Sumber: ${esc(d.sumber||'peta publik')}</span></p></div>`};
+ <p class="pf-f"><a href="${h}">Detail depo ›</a><a href="#peta/${encodeURIComponent(d.id)}/sat">Citra satelit ›</a></p><p class="pf-f"><span>Sumber: ${esc(d.sumber||'peta publik')}</span></p></div>`};
 function laba(g){GARIS.clearLayers();D.DP.filter(d=>d.gi_id===g.id&&d.lat!=null).forEach(d=>L.polyline([[g.lat,g.lon],[d.lat,d.lon]],{color:'#13212e',weight:1.6,dashArray:'4 5',opacity:.8,interactive:false}).addTo(GARIS))}
 function garisDP(d){GARIS.clearLayers();if(d.gi_lat!=null)L.polyline([[d.lat,d.lon],[d.gi_lat,d.gi_lon]],{color:'#0e6f73',weight:3,interactive:false}).bindTooltip(jarak(d.gi_km),{permanent:true,direction:'center',className:'ly-jarak'}).addTo(GARIS);
  if(d.gd_lat!=null)L.polyline([[d.lat,d.lon],[d.gd_lat,d.gd_lon]],{color:'#b8860b',weight:2,dashArray:'3 4',interactive:false}).addTo(GARIS)}
 const ikonD=k=>L.divIcon({className:'ly-dp q-'+k,html:'',iconSize:[16,16]}),sak=(l,on)=>{if(on){if(!MAP.hasLayer(l))l.addTo(MAP)}else if(MAP.hasLayer(l))MAP.removeLayer(l)};
+/* peta dasar: 'peta' (jalan) atau 'sat' (citra satelit) */
+let DASAR='peta',TANDA=null;const UBIN={};
+function dasar(k){if(k)DASAR=k;if(!MAP)return;Object.keys(UBIN).forEach(n=>sak(UBIN[n],n===DASAR));MAP.getContainer().classList.toggle('sat',DASAR==='sat');
+ const c=$('ly-dasar');if(c)c.querySelectorAll('button').forEach(b=>{const on=b.dataset.dasar===DASAR;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function petaBuat(){if(MAP||!window.L)return;MAP=L.map('ly-map',{zoomControl:true,minZoom:3,maxZoom:18,zoomSnap:.5,preferCanvas:false});MAP.attributionControl.setPrefix('');
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(MAP);
+ UBIN.peta=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+ /* citra satelit untuk memeriksa sendiri apakah sebuah titik memang lahan truk; nama tempat ditumpangkan agar tetap bisa dikenali */
+ const esri='https://server.arcgisonline.com/ArcGIS/rest/services/';UBIN.sat=L.layerGroup([L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:19,attribution:'Citra &copy; Esri, Maxar, Earthstar Geographics'}),L.tileLayer(esri+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:19,zIndex:2})]);
+ TANDA=L.layerGroup().addTo(MAP);dasar();
  L.control.scale({imperial:false,position:'bottomright'}).addTo(MAP);const cv=L.canvas({padding:.3,tolerance:4});
  LG.ln=L.layerGroup();LG.gd=L.layerGroup();GARIS=L.layerGroup().addTo(MAP);
  (D.LN||[]).map(([kv,p])=>L.polyline(p.map(c=>[c[1],c[0]]),{renderer:cv,color:KVW(kv),weight:kv>=500?2.4:kv>=275?1.8:kv>=150?1.1:.9,opacity:.8,interactive:false})).forEach(pl=>LNS.push([pl,pl.getBounds()]));
@@ -550,9 +562,9 @@ function petaBuat(){if(MAP||!window.L)return;MAP=L.map('ly-map',{zoomControl:tru
  depoPeta().forEach(d=>{const k=kelasD(d);MK[d.id]=L.marker([d.lat,d.lon],{icon:ikonD(k),title:'Depo '+d.id,keyboard:false,zIndexOffset:500})
    .bindPopup(m=>{/* tinggi kartu mengikuti tinggi peta (ponsel): isinya bisa digulir, kepalanya tidak tertutup ringkasan */const o=m.getPopup().options,hp=matchMedia('(max-width:640px)').matches;o.maxHeight=Math.max(200,MAP.getSize().y-(hp?132:40));o.autoPanPaddingTopLeft=L.point(8,hp?58:8);return popDP(d)},{maxWidth:300,minWidth:250}).on('popupopen',()=>garisDP(d)).on('popupclose',()=>GARIS.clearLayers());MK[d.id]._k=k});
  petaPool();MAP.fitBounds(semua(),{padding:[10,10]});MAP.on('moveend',()=>{MAP.getContainer().classList.toggle('jauh',MAP.getZoom()<8);legenda();ringkas()})}
-function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap();(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;
+function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap(),tmp=[];(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;/* pool yang gardu induknya sama atau berdekatan (dalam setengah derajat) disusun ke bawah, tidak bertumpuk */const i=tmp.filter(o=>Math.abs(o.lat-g.lat)<.5&&Math.abs(o.lon-g.lon)<.5).length+1;tmp.push(g);
  /* koordinat pool tidak dimuat (rahasia): logo diletakkan di samping gardu induk terdekatnya */
- PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
+ PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null,iconAnchor:[0,-(i-1)*30]}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
 /* menyamakan isi peta dengan saringan: lapisan, kelas yang dimatikan di keterangan, wilayah, dan warna depo */
 function segar(){if(!MAP)return;const T=new Set(WILAYAH||KOTA?D.DP.filter(d=>diWil(d)).map(d=>d.gi_id):[]);
  depoPeta().forEach(d=>{const m=MK[d.id];if(!m)return;const k=kelasD(d);if(m._k!==k){m._k=k;m.setIcon(ikonD(k))}sak(m,!!LAPIS.depo&&!MATI['d'+k]&&diWil(d))});
@@ -572,7 +584,7 @@ function legenda(){const L0=$('ly-leg');if(!L0||!MAP)return;const b=MAP.getBound
  depoPeta().forEach(d=>{if(diWil(d)&&b.contains([d.lat,d.lon]))nd[kelasD(d)]++});D.GI.forEach(g=>{if(g.lat!=null&&diWil(g)&&b.contains([g.lat,g.lon]))ng[qg(g)]++});const np=PLM.filter(([m,g])=>diWil(g)&&b.contains(m.getLatLng())).length;
  const it=(k,cls,l)=>`<button type="button" class="ly-li${MATI[k]?'':' on'}" data-lap="${k}" aria-pressed="${!MATI[k]}"><i class="${cls}"></i>${l}</button>`,Q=['a','b','c','n'];
  L0.innerHTML=`<details${bukaAwal(L0)?' open':''}><summary>Keterangan peta</summary>
- ${LAPIS.depo?`<p class="ly-lj">Depo</p>${it('p','lg-pl','Pool tersurvei · '+np)}<p class="ly-lh">${WARNA==='kuota'?`Depo terpetakan, menurut kuota gardu bila tiap depo memakai ${nf(skn().n)} truk listrik`:WARNA==='pola'?'Depo terpetakan, menurut pola operasi (perkiraan dari jenis fasilitas)':'Depo terpetakan, menurut jarak ke gardu induk terdekat'}</p>${KUNCI().filter(k=>WARNA==='kuota'||!/[nL]/.test(k)||nd[k]).map(k=>it('d'+k,'lg-dp q-'+k,K[k][1]+' · '+nd[k])).join('')}`:''}
+ ${LAPIS.depo?`<p class="ly-lj">Depo</p>${it('p','lg-pl','Pool tersurvei · '+np)}<p class="ly-lh">${WARNA==='kuota'?`Depo terpetakan, menurut kuota gardu bila tiap depo memakai ${nf(skn().n)} truk listrik`:WARNA==='pola'?'Depo terpetakan, menurut pola operasi (perkiraan dari jenis fasilitas)':WARNA==='citra'?'Depo terpetakan, menurut cek citra satelit: apa yang terlihat dalam 60 m dari titik':'Depo terpetakan, menurut jarak ke gardu induk terdekat'}</p>${KUNCI().filter(k=>WARNA==='kuota'||!/[nL]/.test(k)||nd[k]).map(k=>it('d'+k,'lg-dp q-'+k,K[k][1]+' · '+nd[k])).join('')}`:''}
  ${LAPIS.grid?`<p class="ly-lj">Jaringan kelistrikan</p><p class="ly-lh">Gardu induk: makin besar kotak makin besar kapasitasnya; isi kotak setinggi beban puncaknya</p>${Q.map(k=>it('g'+k,'lg-gi q-'+k+(k==='n'?' kosong':''),QG[k][1]+' · '+ng[k])).join('')}${it('ln','lg-ln','Transmisi 500 · 275 · 150 · 70 kV')}${it('gd','lg-gd','Gardu distribusi 20 kV')}`:''}
  <p class="ly-lh">Angka mengikuti yang tampak di peta. Ketuk baris untuk menyembunyikan.</p></details>`}
 /* insight untuk sekumpulan depo (P), gardu induk (G), dan pool tersurvei (PL): dipakai peta dan layar Daftar */
@@ -600,7 +612,9 @@ function terapW(){document.querySelectorAll('#ly select[data-wilayah]').forEach(
  if(rute().split('/')[0]==='peta'&&MAP){WIL_PETA=kunciW();MAP.closePopup();segar();MAP.flyToBounds(batasWil(WILAYAH),{duration:.8,maxZoom:13})}else tampil()}
 function setWilayah(w){WILAYAH=w||'';KOTA='';terapW()}
 function setKota(k){KOTA=k||'';terapW()}
-function peta(fokus){petaBuat();saring();if(!MAP)return;setTimeout(()=>{MAP.invalidateSize();const d=fokus&&D.DP.find(x=>x.id===fokus),g=d||!fokus?null:D.GI.find(x=>x.id===fokus),t=d||g;
+function peta(fokus,mode){petaBuat();saring();if(!MAP)return;const sat=mode==='sat';if(sat)dasar('sat');setTimeout(()=>{MAP.invalidateSize();TANDA.clearLayers();const d=fokus&&D.DP.find(x=>x.id===fokus),g=d||!fokus?null:D.GI.find(x=>x.id===fokus),t=d||g;
+ if(t&&t.lat!=null&&sat&&!(d&&disurvei(d))){if(!diWil(t)){WILAYAH='';KOTA='';WIL_PETA='|'}LAPIS[d?'depo':'grid']=1;delete MATI[d?'d'+kelasD(d):'g'+qg(g)];saring();segar();MAP.closePopup();MAP.setView([t.lat,t.lon],18);
+  /* lingkaran 60 m: radius yang dinilai saat memeriksa citra */L.circle([t.lat,t.lon],{radius:60,color:'#fff',weight:3,fill:false,interactive:false}).addTo(TANDA);L.circle([t.lat,t.lon],{radius:60,color:'#dc2626',weight:1.5,dashArray:'6 5',fill:false,interactive:false}).addTo(TANDA);return}
  if(t&&t.lat!=null){/* yang dituju harus tampak: wilayah, lapisan, dan kelasnya dinyalakan */if(!diWil(t)){WILAYAH='';KOTA='';WIL_PETA='|'}LAPIS[d?'depo':'grid']=1;delete MATI[d?'d'+kelasD(d):'g'+qg(g)];saring();segar();MAP.setView([t.lat,t.lon],d?14:13);const m=MK[t.id];if(m&&MAP.hasLayer(m))setTimeout(()=>m.openPopup(),60);return}
  if(WIL_PETA!==kunciW()){WIL_PETA=kunciW();MAP.fitBounds(batasWil(WILAYAH),{padding:[10,10],maxZoom:13})}segar()},30)}
 
@@ -664,7 +678,7 @@ function tampil(){if(ENTRI())return;kerangka();document.body.classList.add('ly-o
  $('ly-main').innerHTML=html;$('ly-main').hidden=isPeta;$('ly-peta').hidden=!isPeta;$('ly').classList.toggle('mode-peta',isPeta);$('ly').classList.toggle('mode-dasbor',/^<div class="ds /.test(html));petaMini();
  $('ly-crumb').innerHTML=JEJAK.map(j=>`<a href="#${j==='beranda'?'':j}">${esc(LABEL(j))}</a><span aria-hidden="true">›</span>`).join('')+`<b aria-current="page">${esc(LABEL(r))}</b>`;
  const up=JEJAK[JEJAK.length-1];$('ly-bar').hidden=!JEJAK.length;$('ly-back').href='#'+(up&&up!=='beranda'?up:'');
- document.title=(r==='beranda'?'':LABEL(r)+' · ')+'Pantau HDV';if(isPeta)peta(b);
+ document.title=(r==='beranda'?'':LABEL(r)+' · ')+'Pantau HDV';if(isPeta)peta(b,r.split('/')[2]);
  const m=$('ly-main');if(!isPeta)m.scrollTop=0;$('ly').scrollTop=0}
 let lastSig='';
 document.addEventListener('sv:data',()=>{if(ENTRI())return;const s=sig();if(s===lastSig)return;lastSig=s;TRK=null;if(MAP){petaPool();segar()}const a=rute().split('/')[0];if(a!=='peta')tampil()});
@@ -674,6 +688,7 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
  const so=e.target.closest&&e.target.closest('#ly [data-sorot]');if(so){const dd=so.closest('details'),k=so.dataset.sorot,on=!so.classList.contains('on');dd.querySelectorAll('.ly-stp.on,.sg.on').forEach(x=>x.classList.remove('on'));
   if(on){so.classList.add('on');dd.querySelectorAll(`.sg[data-s="${k}"]`).forEach(x=>x.classList.add('on'))}dd.querySelector('.ly-tlb')?.classList.toggle('sorot',on);return}
  const fg=e.target.closest&&e.target.closest('#ly [data-flg]');if(fg){FLG=FLG===fg.dataset.flg?'':fg.dataset.flg;tampil();return}
+ const ds=e.target.closest&&e.target.closest('#ly [data-dasar]');if(ds){dasar(ds.dataset.dasar);return}
  const ls=e.target.closest&&e.target.closest('#ly [data-lapis]');if(ls&&MAP){const k=ls.dataset.lapis;LAPIS[k]=LAPIS[k]?0:1;MAP.closePopup();saring();segar();return}
  const wr=e.target.closest&&e.target.closest('#ly [data-warna]');if(wr){if(WARNA!==wr.dataset.warna){WARNA=wr.dataset.warna;FLD='';Object.keys(MATI).forEach(k=>{if(/^d[abcnPQRL]$/.test(k))delete MATI[k]})}if(rute().split('/')[0]==='peta'){saring();segar()}else tampil();return}
  const kw=e.target.closest&&e.target.closest('#ly [data-kewil]');if(kw){setWilayah(kw.dataset.kewil);scrollTo(0,0);return}

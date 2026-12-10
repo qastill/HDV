@@ -1,0 +1,56 @@
+id,nama,tipe_fasilitas,kab,provinsi,lat,lon,sumber,source_id,hasil,catatan
+DEPO-115,PT. Pertamina TBBM Meulaboh,Terminal BBM / tanker,Kab. Aceh Barat,Aceh,4.1556954,96.1323624,Overture Maps,c99d5db1-e81f-43a4-ac58-3d6e738a588e,D,"permukiman padat, jalan kecil"
+DEPO-117,PT Pertamina Terminal BBM Kisaran,Terminal BBM / tanker,Kab. Asahan,Sumatera Utara,2.9859595,99.6161804,Overture Maps,48fa94a2-c87d-4d98-99d7-48de686261bf,D,"permukiman padat berkabut, rel kereta di utara"
+DEPO-123,Cv Merapi Indah Konveksi Dan Ekspedisi Angkutan Barang,Pool trucking umum,Kota Bukittinggi,Sumatera Barat,-0.3166671,100.3669968,Overture Maps,5ccf0d42-bffb-4369-9865-f0ba502dac5a,E,hutan lebat di tepi sungai
+DEPO-124,Terminal BBM Teluk Kabung,Terminal BBM / tanker,Kota Padang,Sumatera Barat,-1.0672184,100.4088669,Overture Maps,15ca3e5f-3bc4-47a4-baae-4e9dab2a6cc8,E,dermaga di laut dengan kapal tanker
+DEPO-125,Kantor Upt Terminal Barang,Pangkalan truk,Kota Dumai,Riau,1.6165718,101.4148865,Overture Maps,cdf00ad6-7fcf-4370-ae7a-d13ab790b203,E,lahan hijau kosong/semak
+DEPO-134,Terminal Angkutan Barang Jambi,Pangkalan truk,Kota Jambi,Jambi,-1.669,103.600235,Overture Maps,edc751ff-2547-41ea-8640-9b2f6ae00e1c,D,rumah jarang di antara pepohonan
+DEPO-137,PT. PERTAMINA (persero) TBBM - Depot Jambi,Terminal BBM / tanker,Kota Jambi,Jambi,-1.61157,103.6302872,Overture Maps,ad5ecf7c-8329-4893-959a-bf19dca07ffc,D,"bangunan kecil tepi jalan, permukiman, lapangan rumput timur"
+DEPO-138,Terminal Truk Bongkar Muat,Pangkalan truk,Kab. Muaro Jambi,Jambi,-1.6551124,103.6326752,Overture Maps,a5d9e7cb-4cbf-4904-9c29-7bf5c13a675b,D,"perumahan teratur, rumah kecil"
+DEPO-142,Roma Mas Inc PT EMKL,Pool trucking kontainer,Kota Bandar Lampung,Lampung,-5.4491558,105.2667084,Overture Maps,efa3cbf5-bca3-483d-b97a-19ef732a8681,D,"pusat kota padat, pertokoan"
+DEPO-147,Ruko Duta Garden Basecamp Trucking,Pool trucking umum,Kota Tangerang,Banten,-6.1443038,106.6811218,Overture Maps,9b275566-3d0e-46be-9600-32c98d73e11b,D,"deretan ruko, parkir mobil kecil"
+DEPO-151,Terminal Barang,Pangkalan truk,Jakarta Barat,DKI Jakarta,-6.1375551,106.7208099,Overture Maps,ad988b66-b556-48c8-8010-e0369f7710d7,D,permukiman padat
+DEPO-152,Parkiran truk pt.cipta abadi jaya trans,Pangkalan truk,Jakarta Barat,DKI Jakarta,-6.1310697,106.7282181,Overture Maps,29c348ba-ccba-43f0-9b6e-d969a5561e45,D,"permukiman padat, gang sempit"
+DEPO-153,Pangkalan truk arek sragen,Pangkalan truk,Jakarta Barat,DKI Jakarta,-6.2141514,106.7318268,Overture Maps,dd88128c-fe19-49fc-a632-6e0dacf64917,D,permukiman; gedung atap putih sedang di timur
+DEPO-154,PT EMKL Rizky Jaya Express Utama,Pool trucking kontainer,Jakarta Pusat,DKI Jakarta,-6.1890702,106.8183746,Overture Maps,3932737c-9bbc-4d35-992f-22caf071bb62,D,permukiman kota sangat padat
+DEPO-155,Pangkalan Truk,Pangkalan truk,Jakarta Selatan,DKI Jakarta,-6.2958508,106.779068,Overture Maps,479c5ce7-31ee-476e-af63-34240cfade7c,D,perumahan besar rindang
+DEPO-156,PT.CENDANA ABADI SELARAS | Exim - Trucking - Emkl - Logistik |,Pool trucking kontainer,Jakarta Selatan,DKI Jakarta,-6.2323923,106.8323822,Overture Maps,d537b1cc-c6d1-4eb8-8d32-0301ff986df4,E,"titik di jalan tol, samping menara kantor"
+DEPO-157,Pool Expedisi Sumatra Jatrans Expressindo,Pool trucking umum,Jakarta Timur,DKI Jakarta,-6.3480635,106.8861847,Overture Maps,fadef3ec-ed76-4629-ad5e-ad600de2a646,D,"bangunan sedang di antara pepohonan, lahan tanah kecil timur"
+DEPO-158,Jasa Trucking PSP Logistics,Pool trucking umum,Jakarta Timur,DKI Jakarta,-6.2980161,106.8916245,Overture Maps,cd8b02dd-673b-4de5-b397-24cdc2e87af2,D,permukiman padat tepi jalan
+DEPO-160,Pangkalan Truk Arek Sragen,Pangkalan truk,Jakarta Timur,DKI Jakarta,-6.2490563,106.926384,Overture Maps,26b64f04-2c48-44da-a98e-ab1d9d453e8e,D,permukiman padat di selatan jalan tol
+DEPO-164,Pasoso dryport,Dry port / depo kontainer,Jakarta Utara,DKI Jakarta,-6.1427507,106.9140625,Overture Maps,d95959f9-846b-4335-8a8d-4f8ba9499d60,D,deretan ruko di perumahan; gudang besar di timur
+DEPO-165,Depo Container RITRA KONNAS FREIGHT CENTER,Depo kontainer,Jakarta Utara,DKI Jakarta,-6.1297102,106.9191666,Overture Maps,b96f96ca-900d-43da-8876-9befffc940a4,D,permukiman padat tepi jalan
+DEPO-168,SPT Trucking,Pool trucking umum,Jakarta Utara,DKI Jakarta,-6.1105819,106.9378281,Overture Maps,25308fc0-0586-4be7-bba9-da81bd643672,D,tepi jalan dekat sekolah; lahan aspal hampir kosong barat
+DEPO-173,Pool Truk Eltrans,Pool trucking umum,Kota Bekasi,Jawa Barat,-6.1805696,106.97715,Overture Maps,16af0b41-23f3-4b7e-8ae0-4edb1ccb8432,D,permukiman padat tepi jalan
+DEPO-174,Jaelanis Trucking,Pool trucking umum,Kab. Cianjur,Jawa Barat,-6.7505288,107.1207886,Overture Maps,93316ff8-8097-42e9-b303-4e7538a1ca99,D,dusun kecil di antara kebun
+DEPO-185,Pangkalan Truk Banyuputih,Pangkalan truk,Kab. Batang,Jawa Tengah,-6.9751134,109.919487,Overture Maps,de790904-3067-49c0-aa8c-e3770a429f90,D,"alun-alun/monumen bundar tepi jalan, permukiman"
+DEPO-187,Tbbm Pertamina Cepu,Terminal BBM / tanker,Kab. Blora,Jawa Tengah,-7.1397762,111.5956421,Overture Maps,b3f3e737-2fbe-4511-9b17-efc5f36e0108,D,"permukiman padat, gang sempit"
+DEPO-191,Garasi Truk USB PT,Pool trucking umum,Kab. Demak,Jawa Tengah,-6.9295778,110.5416718,Overture Maps,74c70073-c6d7-47c3-acf4-d5dce8b6df37,E,tambak/air dan pematang hijau
+DEPO-193,Pangkalan Truk Jambu Ambarawa,Pangkalan truk,Kab. Semarang,Jawa Tengah,-7.2908397,110.3641739,Overture Maps,c0e86708-9638-4984-a4b7-68e6b434fe76,D,"rumah tepi jalan, lahan kecil, sawah berteras"
+DEPO-194,TBBM Pertamina Boyolali,Terminal BBM / tanker,Kab. Klaten,Jawa Tengah,-7.6295414,110.6958923,Overture Maps,406b8b1c-316b-4927-8864-d0d4b8693f85,D,deretan ruko/rumah di tepi sawah
+DEPO-196,Wahyu Jaya PT EMKL,Pool trucking kontainer,Kota Semarang,Jawa Tengah,-6.9855728,110.4040909,Overture Maps,bcac6d65-47b1-4d68-a8e7-8757531e108e,D,permukiman padat
+DEPO-198,Marabunta PT EMKL,Pool trucking kontainer,Kota Semarang,Jawa Tengah,-6.9669185,110.4297104,Overture Maps,dc3337e5-80dc-461d-ac0d-29d07816230a,D,bangunan atap merah; lapangan aspal kosong di barat daya
+DEPO-201,MJS Logistics and Trucking,Pool trucking umum,Kab. Pekalongan,Jawa Tengah,-6.9130731,109.6242294,Overture Maps,66b09abf-cb45-4097-8acb-75873740b5a1,D,rumah desa di tepi sawah
+DEPO-202,Sinar Jaya Fokus Trucking Container,Pool trucking kontainer,Kab. Sukoharjo,Jawa Tengah,-7.5850801,110.8080673,Overture Maps,07767e7e-80ee-4706-ab2d-78b16380c983,D,"permukiman padat, gang sempit"
+DEPO-205,Petralog Trucking & Cold Chain Logistic,Pool trucking umum,Kota Pontianak,Kalimantan Barat,-0.0539094,109.311348,Overture Maps,6153fdc8-38a1-4b7b-890f-05194ab2d52c,D,permukiman padat
+DEPO-209,depo truk lor gedongan,Pool trucking umum,Kab. Sleman,DI Yogyakarta,-7.7729101,110.2534485,Overture Maps,c11ee481-4326-4c61-b02b-cd8f6590d41e,E,"titik di jalan, sawah di barat, kompleks bangunan di timur"
+DEPO-211,Garasi Truk Vrica transportasi,Pool trucking umum,Kab. Jember,Jawa Timur,-8.1168365,113.8890457,Overture Maps,74ea3607-c0f8-4d10-ac2a-3816616faeea,D,permukiman padat
+DEPO-212,Garasi Truk Efisiensi,Pool trucking umum,Kab. Malang,Jawa Timur,-8.0829058,112.5057678,Overture Maps,b832b2db-8491-4ff2-bb1a-2fe28bd29690,D,"permukiman desa, rumah rapat"
+DEPO-218,Terminal Angkutan Barang Pamekasan,Pangkalan truk,Kab. Pamekasan,Jawa Timur,-7.2020402,113.4696732,Overture Maps,5f6cb20f-50b9-4b76-bb28-51805abcf5d6,E,"titik di jalan; kompleks kantor berhalaman barat, lapangan timur"
+DEPO-222,Pangkalan Truk Wedoro,Pangkalan truk,Kab. Sidoarjo,Jawa Timur,-7.347239,112.7466049,Overture Maps,f0abe53d-b011-4578-897e-333cae5d0bbf,D,"lahan tanah kecil di tengah permukiman padat, kendaraan kecil"
+DEPO-224,EMKL Putra Banggai Trans,Pool trucking kontainer,Kota Surabaya,Jawa Timur,-7.2411108,112.7154694,Overture Maps,b732c8a7-8bb6-4f58-8f4d-9ade97a8b621,D,permukiman padat tepi kanal
+DEPO-226,Tolichris PT EMKL,Pool trucking kontainer,Kota Surabaya,Jawa Timur,-7.2409801,112.7229843,Overture Maps,313f0a27-9070-4250-926c-d009d23ba3d3,D,permukiman padat
+DEPO-230,TBBM Tuban PT. PERTAMINA (Persero),Terminal BBM / tanker,Kab. Tuban,Jawa Timur,-6.8383093,112.0077209,Overture Maps,416ad7c4-e33e-4481-a85d-236b9e9e68dc,D,rumah kampung di tepi sawah
+DEPO-231,Ruang Marine PT Pertamina TBBM Tuban,Terminal BBM / tanker,Kab. Tuban,Jawa Timur,-6.8768125,112.0324326,Overture Maps,ca98a822-81a3-4fc8-888b-b40b0feae68a,D,"permukiman, lahan hijau kecil dengan atap panjang kecil"
+DEPO-239,PERTAMINA  S&D Region III Terminal BBM Manggis PT,Terminal BBM / tanker,Kota Denpasar,Bali,-8.6841536,115.224144,Overture Maps,6b984b2d-a7d5-4ef2-92cb-4aaa0ad65b20,D,permukiman padat
+DEPO-241,"PT. Pertamina (Persero) TBBM Manggis, Bali",Terminal BBM / tanker,Kab. Klungkung,Bali,-8.5527716,115.439209,Overture Maps,0689c669-8cbc-4119-8f0e-c1d70b0fd974,E,tepi sungai berpohon di tengah sawah
+DEPO-242,Pangkalan TRUCK P-Truk LOTIM,Pangkalan truk,Kab. Lombok Timur,Nusa Tenggara Barat,-8.6260796,116.5096817,Overture Maps,b1637497-40a5-4536-a0f4-cdf4ae475b28,D,rumah kampung rapat tepi jalan
+DEPO-245,Tata Surya EMKL PT,Pool trucking kontainer,Kota Balikpapan,Kalimantan Timur,-1.275053,116.8375626,Overture Maps,d5308a60-6343-4dd8-95f0-bad1c77850af,D,"bangunan atap biru di kota padat, tanpa halaman jelas"
+DEPO-256,Ekspedisi Berkah Aura Furqan EMKL,Pool trucking kontainer,Kota Makassar,Sulawesi Selatan,-5.1774764,119.426651,Overture Maps,eb9dc68a-56d4-4452-bb37-56b4a6ee000c,D,permukiman padat
+DEPO-268,Depot Pertamina Gas & LPG Sulawesi Tenggara,Terminal BBM / tanker,Kota Kendari,Sulawesi Tenggara,-4.006496,122.6275177,Overture Maps,607f85b2-468d-4a3e-987e-d05aa3091314,D,tepi kampung di pinggir jalan dan hutan
+DEPO-269,PT. Pertamina (Persero) TBBM Kolaka,Terminal BBM / tanker,Kab. Kolaka,Sulawesi Tenggara,-4.0431404,121.5738068,Overture Maps,e2737ecd-932a-4492-8c4a-923aab16765e,D,"permukiman kota rapat, titik di jalan"
+DEPO-276,Kamudi Jaya PT EMKL,Pool trucking kontainer,Kota Bitung,Sulawesi Utara,1.4515488,125.1781845,Overture Maps,c9e089ee-2999-47aa-be75-a8f018896901,D,permukiman padat
+DEPO-279,Pangkalan Truck Calaca,Pangkalan truk,Kota Manado,Sulawesi Utara,1.4959773,124.8422089,Overture Maps,81811b93-318a-44bd-8097-3698d1bde0eb,D,"ruko padat tepi pelabuhan kecil, lapangan beton kosong di utara"
+DEPO-280,EMKL PT Sinar Intan Jaya Manado,Pool trucking kontainer,Kota Manado,Sulawesi Utara,1.4817698,124.8688736,Overture Maps,f5ea1ed0-cb77-4026-a467-00738b969262,D,"permukiman, titik di jalan dekat pepohonan"
+DEPO-285,Barokah Group PT Emkl,Pool trucking kontainer,Kota Ambon,Maluku,-3.7049837,128.1699371,Overture Maps,3c54ed8a-deda-4db1-a76b-57c12192299e,D,permukiman padat
+DEPO-294,Matabori PT EMKL,Pool trucking kontainer,Kab. Biak Numfor,Papua,-1.1838801,136.0736694,Overture Maps,c6c6be15-08c0-4420-b460-75c3152cd786,D,"rumah tepi pantai, gudang besar di tenggara"
