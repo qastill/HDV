@@ -47,6 +47,18 @@ ok(D0.j===`beranda>survei>truk>pola/${kp}`&&D0.v&&/Bila semua truk menjadi listr
   const k0=M.ks[M.ks.length-1];await p.click(`#ly-main [data-kls="pola:${k0}"]`);await p.waitForTimeout(500);await p.click('#ly-main .ds-tk >> nth=0');await p.waitForTimeout(500);
   const nav=await p.evaluate(()=>document.querySelector('#ly-main .ds-nav').innerText);const nk=await p.evaluate(([pl,k])=>svTrukSemua().filter(t=>t.pool===pl&&(t.polas||[])[0]===k).length,[M.pl,k0]);
   ok(hasil.every(h=>h.ok&&h.ket)&&semua&&new RegExp('dari '+nk+' truk').test(nav),name+`: pool campuran ${M.pl}: dari tiap pola hanya truk pola itu (${hasil.map(h=>h.k+' '+h.n).join(', ')}), tombol Semua menampilkan semua truk, dan navigasi detail truk tetap di pola yang dipilih (${nav.split('\n').pop()})`)}}
+/* diary: hari pergi–pulang ke pool digambar berputar kembali ke pool, hari lain satu arah dengan tempat bermalamnya */
+{const C=await p.evaluate(()=>{const T=svTrukSemua().filter(t=>t.dy.some(d=>d.status==='J'&&d.trips.length)),pl=x=>/^pool\b/i.test(String(x||'').trim()),
+  lp=d=>{const R=d.trips.filter(r=>r.ke||r.dari),z=R[R.length-1];return pl(R[0].dari)&&(d.parkir==='A'||pl(z.ke)||z.k===6)},
+  a=T.find(t=>t.dy.some(d=>d.status==='J'&&d.trips.length&&lp(d))),b=T.find(t=>t.dy.some(d=>d.status==='J'&&d.trips.length&&!lp(d)&&d.parkir&&d.parkir!=='A'));return [a&&a.id,b&&b.id]});
+ const R=[];for(const id of C.filter(Boolean)){await p.goto(PG+'#truk/'+encodeURIComponent(id));await p.reload();await p.waitForTimeout(1200);
+  R.push(await p.evaluate(id=>{const t=svTrukSemua().find(x=>x.id===id),pl=x=>/^pool\b/i.test(String(x||'').trim()),D=t.dy.filter(d=>d.status==='J'&&d.trips.length),
+   want=D.map(d=>{const R=d.trips.filter(r=>r.ke||r.dari),z=R[R.length-1];return pl(R[0].dari)&&(d.parkir==='A'||pl(z.ke)||z.k===6)?'loop':'satu'}),
+   E=[...document.querySelectorAll('#ly-main .rt')],got=E.map(e=>e.classList.contains('loop')?'loop':'satu'),
+   ttk=E.every((e,i)=>e.querySelectorAll('.rt-s:not(.awal)').length===e.querySelectorAll('.rt-lg li').length&&e.querySelectorAll('.rt-lg li').length>0),
+   mlm=E.every((e,i)=>got[i]==='loop'?e.querySelectorAll('.rt-pool').length===1&&/Pergi–pulang ke pool/.test(e.textContent):(D[i].parkir&&D[i].parkir!=='A'?/bermalam di/.test(e.textContent)&&/tidak pulang ke pool/.test(e.textContent):true));
+   return{id,want:want.join(','),got:got.join(','),ttk,mlm}},id))}
+ ok(C.every(Boolean)&&R.length===2&&R.every(r=>r.want===r.got&&r.ttk&&r.mlm),name+`: diary menggambar rute tiap hari: pergi–pulang ke pool berputar kembali ke POOL, hari tanpa pulang satu arah dengan tempat bermalam (${R.map(r=>r.id+' '+r.got).join(' | ')})`)}
 await p.goto(PG+'#pola/semua');await p.reload();await p.waitForTimeout(1200);
 const D2=await p.evaluate(()=>({r:layar.rute(),pola:document.querySelectorAll('#ly-main a.ig-pk').length}));ok(D2.r==='truk'&&D2.pola===3,name+': tautan lama #pola/… dibuka sebagai Truk tersurvei');
 // 4. Pool: jam & daya ngecas sama dengan Laporan Akhir

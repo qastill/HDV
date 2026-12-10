@@ -434,6 +434,27 @@ function garisHari(d,id){const E=domHari(d),c=v=>Math.max(0,Math.min(E,v)),p=v=>
  const a=d.trips.find(r=>r.m0!=null),z=[...d.trips].reverse().find(r=>r.m1!=null),tk=[];
  for(let m=0;m<=E;m+=360){const h=m/60;tk.push(`<span style="left:${p(m)}">${h>24?'+'+String(h-24).padStart(2,'0'):String(h).padStart(2,'0')}</span>`)}
  return `<span class="ly-tl"${a&&z?` style="--a:${p(a.m0)};--b:${p(z.m1)}"`:''}><span class="ly-tlb">${S.join('')}</span>${a&&z?`<span class="ly-tlt">${ic('truk')}</span>`:''}<span class="ly-tlx">${tk.join('')}</span></span>`}
+/* ilustrasi rute harian: pergi–pulang ke pool digambar sebagai putaran yang kembali ke pool, rute yang tidak pulang digambar satu arah */
+const rtNama=x=>{const v=String(x||'?').split(',');return [v[0].trim(),v.slice(1).join(',').trim()]};
+const rtPool=x=>/^pool\b/i.test(String(x||'').trim());
+function ruteHari(d){const T=d.trips.filter(r=>r.ke||r.dari);if(!T.length)return '';
+ const awalPool=rtPool(T[0].dari),last=T[T.length-1],pulangLeg=rtPool(last.ke)||last.k===6,akhirPool=d.parkir==='A'||pulangLeg,loop=awalPool&&akhirPool;
+ const S=(pulangLeg?T.slice(0,-1):T).map(r=>({n:rtNama(r.ke),k:r.k>=1&&r.k<=9?r.k:9,keg:KGN[r.k>=1&&r.k<=9?r.k:9]||'',km:r.km}));
+ const km=v=>v!=null&&v>0?`${nf(v)} km`:'';
+ const chip=(x,i)=>`<span class="rt-s k${x.k}"><b>${nf(i+1)}</b><span><strong>${esc(x.n[0])}</strong><small>${esc([x.n[1],x.keg.toLowerCase()].filter(Boolean).join(' · '))}</small></span></span>`;
+ const ar=(v,kiri)=>`<span class="rt-a${kiri?' kiri':''}"><small>${km(v)}</small></span>`;
+ const tot=d.km?nf(d.km)+' km':'',np=`${nf(T.length)} perjalanan`;
+ const daf=`<ol class="rt-lg">${S.map((x,i)=>`<li class="k${x.k}"><b>${nf(i+1)}</b>${esc([x.n.filter(Boolean).join(', '),x.keg.toLowerCase()].filter(Boolean).join(' · '))}</li>`).join('')}</ol>`;
+ if(loop){const h=Math.ceil(S.length/2),A=S.slice(0,h),B=S.slice(h),leg=i=>T[i]&&T[i].km;
+  const atas=A.map((x,i)=>ar(leg(i))+chip(x,i)).join(''),bawah=B.map((x,j)=>({x,i:h+j})).reverse().map(({x,i})=>ar(leg(i+1),1)+chip(x,i)).join('');
+  return `<div class="rt loop"><p class="rt-cap"><span class="rt-tag">Pergi–pulang ke pool</span>Berangkat dari pool dan kembali ke pool yang sama hari ini${tot?' · '+tot:''} · ${np}</p>
+  <div class="rt-lp" role="img" aria-label="Rute hari ini berputar: pool, ${esc(S.map(x=>x.n[0]).join(', '))}, kembali ke pool"><span class="rt-l"><span class="rt-pool">POOL<small>berangkat &amp; pulang</small></span></span>
+  <div class="rt-r1">${atas}<span class="rt-sp"></span></div><span class="rt-k"><small>${km(B.length?leg(h):(pulangLeg?last.km:null))}</small></span>
+  <div class="rt-r2">${B.length?`${bawah}${ar(pulangLeg?last.km:null,1)}`:ar(null,1)}<span class="rt-sp"></span></div></div>${daf}</div>`}
+ const awal=awalPool?`<span class="rt-pool kecil">POOL</span>`:`<span class="rt-s k9 awal"><span><strong>${esc(rtNama(T[0].dari)[0])}</strong><small>titik berangkat</small></span></span>`;
+ const akhir=akhirPool?`${ar(last.km)}<span class="rt-pool kecil">POOL</span>`:`<span class="rt-end">bermalam di ${esc((PARKIR[d.parkir]||'tempat lain').toLowerCase())}</span>`;
+ return `<div class="rt satu"><p class="rt-cap"><span class="rt-tag">${akhirPool?'Satu arah, berakhir di pool':'Satu arah, tidak pulang ke pool'}</span>${akhirPool?'Hari ini berangkat dari luar pool dan berakhir di pool':`Hari ini tidak kembali ke pool${d.parkir?'; truk bermalam di '+esc((PARKIR[d.parkir]||'').toLowerCase()):''}`}${tot?' · '+tot:''} · ${np}</p>
+ <div class="rt-ln" role="img" aria-label="Rute hari ini satu arah">${awal}${S.map((x,i)=>ar(x.km)+chip(x,i)).join('')}${akhir}</div>${daf}</div>`}
 function langkahHari(d,id){const L=d.trips.map((r,i)=>{const K=r.k>=1&&r.k<=9?r.k:9,ket=[r.keg||'Kegiatan belum dicatat',r.lama>0?nf(r.lama)+' menit':'',r.km!=null&&r.km>0?nf(r.km)+' km':'',r.muat?'muatan '+(MUAT[r.muat]||r.muat):'',+r.bbm>0?'isi BBM '+nf(+r.bbm)+' L':'',r.tol==='Y'&&r.ruas?'tol '+r.ruas:''].filter(Boolean).join(' · ');
   return `<li style="--i:${i}"><button type="button" class="ly-stp" data-sorot="${id}-${i}"><span class="ly-sti k${K}">${ic(KGI[K])}</span><span class="ly-stx"><b><span class="ly-tj">${esc(r.b||'–')}–${esc(r.t||'–')}</span> ${esc(r.dari||'?')} <span class="ly-ar" aria-hidden="true">→</span> ${esc(r.ke||'?')}</b><small>${esc(ket)}</small></span>${r.tol==='Y'?`<span class="ly-tol">${ic('tol')}Tol</span>`:r.tol==='T'?'<span class="ly-tol no">tanpa tol</span>':''}</button></li>`});
  if(d.parkir)L.push(`<li style="--i:${d.trips.length}"><button type="button" class="ly-stp" data-sorot="${id}-p"><span class="ly-sti ${d.parkir==='A'?'prl':'prk'}">${ic(d.parkir==='A'?'pool':'pin')}</span><span class="ly-stx"><b>${d.tiba!=null?`<span class="ly-tj">${jam(d.tiba)}</span> `:''}Parkir malam</b><small>${esc(PARKIR[d.parkir]||d.parkir)}</small></span></button></li>`);
@@ -446,7 +467,7 @@ function diary(t){const L=lap(),as=(L&&L.as)||{kwh:1.2,bat:450},rng=as.bat/as.kw
   return `<button type="button" class="ly-wkd${j?'':' libur'}${j&&d.km>rng?' lewat':''}" data-hari="${d.hari}" style="--h:${j?(100*(d.km||0)/mx).toFixed(1):0}%;--i:${i}" aria-label="Hari ${d.hari}${h2?', '+esc(h1+' '+h2):''}: ${j?nf(d.km)+' km':'tidak jalan'}, ${esc(kt)}" title="${esc(kt)}"><em>${j?nf(d.km):'–'}</em><span class="ly-wkb"><span></span></span>${ic(ik)}<b>${esc(h1)}</b><small>${esc(h2)}</small></button>`}).join('')}</div>`;
  const leg=`<div class="ly-kl"><span><span class="ly-sw jl"></span>Mengemudi</span>${ks.map(k=>`<span><span class="ly-sw k${k}"></span>${esc(KGN[k])}</span>`).join('')}<span><span class="ly-sw prk prl"></span>Parkir di pool</span><span><span class="ly-sw prk"></span>Parkir di tempat lain</span></div>`;
  const hari=t.dy.map((d,i)=>{const j=d.status==='J',id='h'+d.hari,[h1,h2]=tg(d);
-  return `<details class="ly-day${j?'':' libur'}" id="ly-hari-${d.hari}" style="--i:${i}"><summary><span class="ly-dn"><small>Hari</small><b>${d.hari}</b></span><span class="ly-dd"><b>${esc((h1+' '+h2).trim())}</b><small>${j?`${nf(d.trips.length)} perjalanan${d.mulai!=null?' · '+jam(d.mulai)+'–'+(d.tiba!=null?jam(d.tiba):'…'):''}`:'tidak jalan'}</small></span><em>${j?nf(d.km)+' km':ic('malam')}</em>${j&&d.trips.length?garisHari(d,id):''}</summary>${langkahHari(d,id)}${formHari(d)}</details>`}).join('');
+  return `<details class="ly-day${j?'':' libur'}" id="ly-hari-${d.hari}" style="--i:${i}"><summary><span class="ly-dn"><small>Hari</small><b>${d.hari}</b></span><span class="ly-dd"><b>${esc((h1+' '+h2).trim())}</b><small>${j?`${nf(d.trips.length)} perjalanan${d.mulai!=null?' · '+jam(d.mulai)+'–'+(d.tiba!=null?jam(d.tiba):'…'):''}`:'tidak jalan'}</small></span><em>${j?nf(d.km)+' km':ic('malam')}</em>${j&&d.trips.length?garisHari(d,id):''}</summary>${j&&d.trips.length?ruteHari(d):''}${langkahHari(d,id)}${formHari(d)}</details>`}).join('');
  return [`${nf(J.length)} hari jalan · ${nf(tot)} km · ${nf(nT)} perjalanan`,`<div class="ly-diary ds-dy"><div class="ds-dyk"><p class="ly-sub">Catatan perjalanan 7 hari. Ketuk batang untuk membuka harinya.</p>
  ${wk}<p class="ly-wkn"><span class="ly-sw gb"></span>Garis putus: batas satu kali isi baterai ${nf(as.bat)} kWh ≈ ${nf(rng)} km</p>
  ${leg}</div><div class="ly-days">${hari}</div></div>`]}
