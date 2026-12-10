@@ -18,8 +18,10 @@ await p.evaluate(()=>{const d=D.DP.find(d=>!svPoolOf(d.id)&&d.gi_id);layar.peta(
 await p.evaluate(()=>{const d=D.DP.find(d=>!svPoolOf(d.id)&&d.gi_id);layar.peta().eachLayer(l=>{if(l.getLatLng&&l.options.icon&&/^ly-dp/.test(l.options.icon.options.className)&&l.getLatLng().lat===d.lat&&l.getLatLng().lng===d.lon)l.openPopup()})});await p.waitForTimeout(400);
 const pop=await p.evaluate(()=>{const e=document.querySelector('.ly-pop');return e?e.innerText:''});
 const gar=await p.evaluate(()=>document.querySelectorAll('#ly-map .ly-jarak').length);
-ok(/Depo belum disurvei/.test(pop)&&/Gardu induk terdekat/.test(pop)&&/Jarak/.test(pop)&&/Kuota|Beban GI/.test(pop)&&/Bila 50 truk listrik: butuh/.test(pop)&&/Detail depo/.test(pop)&&gar===1,name+': klik depo → kartu berisi gardu induk terdekat, jarak, kuota dan kebutuhan daya bila 50 truk listrik; garis depo→GI berlabel jarak tergambar');
-await p.click('.ly-pop a');await p.waitForTimeout(500);ok(/#gi\/GI-/.test(p.url())&&/Gardu induk/.test(await p.innerText('#ly-main h1')),name+': tautan gardu di kartu depo → layar Gardu induk');
+const dI=await p.evaluate(()=>{const d=D.DP.find(d=>!svPoolOf(d.id)&&d.gi_id);return{id:d.id,nama:String(d.nama).replace(/\s+/g,' ').trim(),tipe:d.tipe_fasilitas}}),popR=pop.replace(/\s+/g,' ');
+ok(popR.includes(dI.id)&&popR.includes(dI.tipe)&&(/pertamina/i.test(dI.nama)||popR.includes(dI.nama))&&!/belum disurvei|[Pp]ertamina/.test(pop)&&/Sumber: /.test(pop)&&(await p.evaluate(()=>{const e=document.querySelector('.ly-pop');return !!e.querySelector('.pf-ik svg')&&!!e.querySelector('.pf-sk u')&&e.querySelectorAll('.pf-c').length>=2&&e.querySelectorAll('.pf-r').length>=2})),name+`: kartu depo ${dI.id} adalah profil: nama tempat, jenis fasilitas, bidang usaha, pola; tanpa label belum disurvei`);
+ok(/Gardu induk terdekat/.test(pop)&&/Jarak/.test(pop)&&/Kuota|Beban GI/.test(pop)&&/Bila 50 truk listrik: butuh/.test(pop)&&/Detail depo/.test(pop)&&gar===1,name+': klik depo → kartu berisi gardu induk terdekat, jarak, kuota dan kebutuhan daya bila 50 truk listrik; garis depo→GI berlabel jarak tergambar');
+await p.click('.ly-pop a[href^="#gi/"]');await p.waitForTimeout(500);ok(/#gi\/GI-/.test(p.url())&&/Gardu induk/.test(await p.innerText('#ly-main h1')),name+': tautan gardu di kartu depo → layar Gardu induk');
 await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html#peta');await p.reload();await p.waitForTimeout(2500);await p.click('#ly-map .ly-pl >> nth=0');await p.waitForTimeout(500);
 ok(/#pool\//.test(p.url())&&/^Pool /.test(await p.innerText('#ly-main h1')),name+': klik logo pool di peta → layar Pool');
 await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html#peta');await p.reload();await p.waitForTimeout(2500);
@@ -43,8 +45,8 @@ const gd=await p.evaluate(()=>{const id=layar.rute().split('/')[1];return{n:docu
 ok(gd.n===gd.N&&gd.n>1&&gd.j==='beranda>peta>gardu',name+`: Gardu induk → daftar ${gd.n} depo yang bertumpu (jejak ${gd.j})`);
 await p.click('#ly-main a.ly-row[href^="#depo/"] >> nth=0');await p.waitForTimeout(500);
 const dd=await p.evaluate(()=>{const id=layar.rute().split('/')[1],d=D.DP.find(x=>x.id===id),c=calc(SCN.n,kmOf(d),SCN.h),nf=(v,k=0)=>Number(v).toLocaleString('id-ID',{minimumFractionDigits:k,maximumFractionDigits:k}),t=document.getElementById('ly-main').innerText;
- return{id,ok:t.includes(nf(c.mva,1)+' MVA')&&t.includes(nf(c.e/1000,1)+' MWh')&&t.includes(d.gi_n)&&!!document.querySelector('#ly-main .ly-verdict')&&!t.includes(d.nama)&&!(d.perusahaan&&t.includes(d.perusahaan)),j:layar.jejak().join('>')}});
-ok(dd.ok&&/>gi\//.test(dd.j),name+`: Detail depo ${dd.id}: kesimpulan, kebutuhan daya & energi bila 50 truk listrik, gardu induk; tanpa nama depo/perusahaan`);
+ return{id,ok:t.includes(nf(c.mva,1)+' MVA')&&t.includes(nf(c.e/1000,1)+' MWh')&&t.includes(d.gi_n)&&!!document.querySelector('#ly-main .ly-verdict')&&/Profil/.test(t)&&/Bidang usaha/.test(t)&&/Pola operasi/.test(t)&&!/belum disurvei|[Pp]ertamina/.test(t)&&(!svPoolOf(id)||(!t.includes(d.nama)&&!(d.perusahaan&&t.includes(d.perusahaan)))),j:layar.jejak().join('>')}});
+ok(dd.ok&&/>gi\//.test(dd.j),name+`: Detail depo ${dd.id}: kesimpulan, kebutuhan daya & energi bila 50 truk listrik, gardu induk; profil (bidang usaha, pola operasi) tanpa label belum disurvei; pool tersurvei tetap tanpa nama`);
 await p.click('#ly-main a[href^="#peta/DEPO"]');await p.waitForTimeout(1500);
 ok(await p.evaluate(()=>layar.peta().getZoom()>=14&&/Detail depo/.test((document.querySelector('.ly-pop')||{}).innerText||'')),name+': "Lihat di peta" dari depo → peta diperbesar dan kartu depo terbuka');
 await p.screenshot({path:'final-'+name+'.png'});
