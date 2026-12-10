@@ -22,10 +22,11 @@ function zip(files,type){const parts=[],cd=[];let off=0;const d=new Date(),tm=(d
 /* titik tegangan menengah (20 kV) terdekat tiap depo: gardu distribusi bila datanya ada; selain itu rel 20 kV di gardu induk terdekat
    yang punya sisi 20 kV (jaringan 20 kV berpangkal di sana). Dipakai layar alur (layar.js) dan unduhan. */
 const HAV=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const T20=new Map();let G20=null;
+/* lebih dari 50 km dari gardu induk yang terdata = di luar jangkauan (sistem kelistrikan setempat): tidak diberi titik 20 kV */
+const T20=new Map(),JAUH_KM=50;let G20=null;
 window.titik20=d=>{if(T20.has(d.id))return T20.get(d.id);let o=null;
  if(d.gd_jarak_m!=null)o={j:'gd',jenis:'Gardu distribusi',km:d.gd_jarak_m/1000,n:d.gd_nama||''};
- else if(d.lat!=null&&d.lon!=null){G20=G20||D.GI.filter(g=>g.lat!=null&&g.lon!=null&&/\/(20|25)$/.test(g.v||''));let b=null,m=Infinity;G20.forEach(g=>{const k=HAV(d.lat,d.lon,g.lat,g.lon);if(k<m){m=k;b=g}});if(b)o={j:'gi',jenis:'Rel 20 kV gardu induk',km:m,n:b.n,g:b}}
+ else if(d.lat!=null&&d.lon!=null){G20=G20||D.GI.filter(g=>g.lat!=null&&g.lon!=null&&/\/(20|25)$/.test(g.v||''));let b=null,m=Infinity;G20.forEach(g=>{const k=HAV(d.lat,d.lon,g.lat,g.lon);if(k<m){m=k;b=g}});if(b&&m<=JAUH_KM)o={j:'gi',jenis:'Rel 20 kV gardu induk',km:m,n:b.n,g:b}}
  T20.set(d.id,o);return o};
 const r1=v=>v==null||v===''||isNaN(v)?null:Math.round(v*10)/10,r2=v=>v==null||v===''||isNaN(v)?null:Math.round(v*100)/100;
 function lapisan(){const kd=k=>typeof KD!=='undefined'&&KD[k]?KD[k][1]:'',kq=k=>typeof KQ!=='undefined'&&KQ[k]?KQ[k][1]:'',P=D.DP;

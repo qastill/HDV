@@ -13,7 +13,7 @@ await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html#analisa');await 
 await p.click('#ly-main .ly-door >> text=Peta depo');await p.waitForTimeout(2500);
 const s=await p.evaluate(()=>{const r=document.getElementById('ly-map').getBoundingClientRect(),L=svLaporan();return{w:r.width,h:r.height,sz:layar.peta().getSize(),gi:document.querySelectorAll('#ly-map .ly-gi').length,giD:D.GI.filter(g=>g.lat!=null&&g.lon!=null).length,dp:document.querySelectorAll('#ly-map .ly-dp').length,dpD:D.DP.filter(d=>!svPoolOf(d.id)).length,pl:document.querySelectorAll('#ly-map .ly-pl').length,P:L.P.length,hs:document.documentElement.scrollWidth>innerWidth}});
 ok(s.w>300&&s.h>300&&Math.abs(s.sz.x-s.w)<2&&Math.abs(s.sz.y-s.h)<2,name+`: peta memenuhi layar (${Math.round(s.w)}×${Math.round(s.h)})`);
-ok(s.gi===s.giD&&s.gi>900&&s.dp===s.dpD&&s.dp>=100&&s.pl===s.P&&s.P>=1,name+`: ${s.gi} gardu induk, ${s.dp} depo belum disurvei (titik abu), ${s.pl} logo pool`);ok(!s.hs,name+': tanpa gulir mendatar');
+ok(s.gi===s.giD&&s.gi>900&&s.dp===s.dpD&&s.dp>=100&&s.pl===s.P&&s.P>=1,name+`: ${s.gi} gardu induk, ${s.dp} depo belum disurvei (titik berwarna), ${s.pl} logo pool`);ok(!s.hs,name+': tanpa gulir mendatar');
 await p.evaluate(()=>{const d=D.DP.find(d=>!svPoolOf(d.id)&&d.gi_id);layar.peta().setView([d.lat,d.lon],12)});await p.waitForTimeout(600);
 await p.evaluate(()=>{const d=D.DP.find(d=>!svPoolOf(d.id)&&d.gi_id);layar.peta().eachLayer(l=>{if(l.getLatLng&&l.options.icon&&/^ly-dp/.test(l.options.icon.options.className)&&l.getLatLng().lat===d.lat&&l.getLatLng().lng===d.lon)l.openPopup()})});await p.waitForTimeout(400);
 const pop=await p.evaluate(()=>{const e=document.querySelector('.ly-pop');return e?e.innerText:''});
@@ -30,10 +30,11 @@ ok(/Gardu induk/.test(gp.t)&&/Detail gardu/.test(gp.t)&&gp.garis===gp.n,name+`: 
 await p.click('.ly-pop a[href^="#gi/"]');await p.waitForTimeout(500);ok(p.url().endsWith('#gi/'+gid),name+': "Detail gardu" → layar Gardu induk');
 /* ringkasan tampilan + lompat wilayah + daftar gardu tumpuan */
 await p.goto(URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html#peta');await p.reload();await p.waitForTimeout(2500);
-const ring=async()=>p.evaluate(()=>{const b=layar.peta().getBounds();return{t:document.getElementById('ly-ring').innerText,n:D.DP.filter(d=>d.lat!=null&&!svPoolOf(d.id)&&b.contains([d.lat,d.lon])).length}});
+const ring=async kotak=>p.evaluate(k=>{const b=layar.peta().getBounds();return{t:document.getElementById('ly-ring').innerText,n:D.DP.filter(d=>d.lat!=null&&!svPoolOf(d.id)&&b.contains([d.lat,d.lon])&&(!k||d.lat>=k[0]&&d.lat<=k[2]&&d.lon>=k[1]&&d.lon<=k[3])).length,dp:document.querySelectorAll('#ly-map .ly-dp').length}},kotak);
 await p.evaluate(()=>{const d=document.querySelector('#ly-ring details');if(d)d.open=true});const r1=await ring();
-await p.click('#ly-ring [data-wil="Jabodetabek"]');await p.waitForTimeout(1500);const r2=await ring();
-ok(r1.t.includes('Di tampilan ini: '+r1.n+' depo')&&/Median .* ke gardu induk terdekat/.test(r1.t)&&r2.t.includes('Di tampilan ini: '+r2.n+' depo')&&r2.n<r1.n&&r2.n>0,name+`: ringkasan tampilan ikut peta (${r1.n} depo → Jabodetabek ${r2.n} depo)`);
+await p.selectOption('#ly-saring select[data-wilayah]','Jabodetabek');await p.waitForTimeout(1800);const r2=await ring([-6.7,105.9,-5.9,107.65]);
+ok(r1.t.includes('Di tampilan ini: '+r1.n+' depo')&&/Median .* ke gardu induk terdekat/.test(r1.t)&&r2.t.includes('Di tampilan ini: '+r2.n+' depo')&&/Wilayah: Jabodetabek/.test(r2.t)&&r2.n<r1.n&&r2.n>0&&r2.dp===r2.n,name+`: saringan wilayah menyaring peta dan insight (${r1.n} depo → Jabodetabek ${r2.n} depo, hanya itu yang tampil)`);
+await p.selectOption('#ly-saring select[data-wilayah]','');await p.waitForTimeout(1500);
 await p.click('#ly-ring a[href="#gardu"]');await p.waitForTimeout(600);
 const gl=await p.evaluate(()=>{const N=new Set(D.DP.map(d=>d.gi_id).filter(Boolean));const R=[...document.querySelectorAll('#ly-main .ly-row')];return{n:R.length,N:N.size,first:R[0]&&R[0].getAttribute('href')}});
 ok(p.url().endsWith('#gardu')&&gl.n===gl.N&&gl.n>10,name+`: "Gardu tumpuan depo" → ${gl.n} gardu induk, urut dari depo terbanyak`);
