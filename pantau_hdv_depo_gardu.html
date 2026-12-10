@@ -1628,6 +1628,12 @@ body:not(.entri)>#app,body:not(.entri)>dialog:not([open]){display:none!important
 .ly-sys{grid-template-columns:1fr auto}.ly-sys>b{grid-column:1/3}}
 /* peta: bilah saringan dua lapisan, wilayah, warna depo, insight; layar Daftar */
 #ly-map .leaflet-tile-pane{filter:grayscale(.72) brightness(1.05) contrast(.92)}
+/* peta dasar: Peta | Satelit. Citra satelit tampil apa adanya (tanpa abu-abu) */
+#ly-map.sat .leaflet-tile-pane{filter:none}#ly-map.sat{background:#1b2630}
+.ly-dasar{position:absolute;z-index:900;top:10px;left:50%;transform:translateX(-50%);display:flex;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(19,33,46,.45);background:#fff}
+@media(max-width:900px){.ly-dasar{top:auto;left:auto;transform:none;right:10px;bottom:26px}}
+.ly-dasar button{min-height:34px;padding:0 11px;border:0;background:#fff;font:600 12.5px/1 var(--body,sans-serif);color:var(--ly-mute);cursor:pointer}
+.ly-dasar button.on{background:var(--ly-ink);color:#fff}
 .ly-saring{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;background:#fff;border-top:1px solid var(--ly-line);border-bottom:1px solid var(--ly-line)}
 .ly-saring.dft{border:1px solid var(--ly-line);border-radius:12px;margin:0 0 12px}
 .ly-sg{display:inline-flex;align-items:center;flex-wrap:wrap}
