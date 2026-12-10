@@ -19,7 +19,7 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 
 ```
 [Unduh laporan] di kanan atas ── Unduh (Laporan akhir · Database · Presentasi · Peta)
-Beranda ─┬─ Survei diary truk ── Truk tersurvei (statistik per pola) ── Pool pola itu ─┬─ Truk ── Detail truk
+Beranda ─┬─ Survei diary truk ── Truk tersurvei (statistik per pola) ── Pool pola itu ─┬─ baris truk ── Detail truk
          │                                                                             └─ Gardu induk ── Lihat di peta
          └─ Peta depo dan gardu induk ─┬─ logo pool → Pool
                                        ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
@@ -35,17 +35,31 @@ Aturannya:
 - Satu informasi hanya ada di satu layar. Layar induk hanya memuat pintu (nama + warna status), tidak mengulang angka layar anak.
 - Setiap simbol bisa diklik: ikon pintu, ikon kartu unduhan (langsung mengunduh), angka di Pool dan Detail truk (dibuka untuk melihat cara hitungnya), titik warna saringan truk, kotak gardu, titik depo, logo pool, dan keterangan peta (menyalakan/mematikan lapisan). Yang tidak bisa diklik tidak diberi simbol.
 - Beranda hanya punya 2 pilihan besar: Survei diary truk dan Peta depo dan gardu induk. Unduhan ada di tombol **Unduh laporan** di kanan atas, di semua layar. Jejak (breadcrumb) dan satu tombol **← Kembali** di tiap layar; tiap layar punya tautan sendiri (`#survei`, `#peta`, `#pool/NKLBA`, `#pool/NKLBA/truk`, `#truk`, `#truk/NKLBA-008`, `#gi/GI-KLM-0002`, `#gardu`, `#depo/DEPO-001`, `#unduh`). Tautan lama (`#hasil`, `#rek`, `#mon`, `#grid`, `#rfp`, `#pola/…`, `#analisa`) diarahkan ke layar yang sesuai.
-- Layar **Pool** berisi:
-  - kesimpulan beserta alasannya;
-  - temuan kunci hasil survei: malam di pool, jarak sehari, hari jalan, jam tiba, jarak tanpa muatan, konsumsi solar, truk cocok baterai, serta grafik jam tiba 24 jam dengan pita beban puncak dan jendela mengecas;
-  - saran;
-  - kebutuhan listrik dan pengisi daya per truk;
-  - kelistrikan pool (F1 bagian C), dengan daya tersambung PLN dibanding kebutuhan mengecas;
-  - profil pool: operasi, armada (komposisi rigid/tractor dari F1, serta jenis, bodi, kapasitas, merek, dan tahun dari F2), dan keterangan survei;
-  - daftar hal yang belum diketahui.
+- Layar **Pool** adalah satu dasbor layar penuh dengan 3 panel (di laptop/desktop: ① kiri atas, ② kanan atas, ③ lebar di bawah; tiap panel digulir sendiri dan halaman tidak bergulir. Di ponsel panel bertumpuk dan daftar truk digulir di dalam panelnya):
+  - **① Profil pool**: judulnya **nama pool**, bukan kode. Nama disusun dari daftar pool atau lokasi asal rute utama truk-truknya (misalnya *Pool IT Pontianak (Siantan)*). Isinya poin formal bernomor dan bersimbol, tanpa narasi, dalam 4 kelompok:
+    - A. Identitas: nama pool, kode survei, lokasi, bidang bisnis, komoditas, operator logistik besar;
+    - B. Operasi: pola operasi, jam operasi, shift sopir, parkir malam di pool;
+    - C. Armada: jumlah, komposisi (dengan diagram batang), bodi, kapasitas, merek, tahun buat;
+    - D. Survei: truk dengan diary, lembar diary, periode, tanggal wawancara, persetujuan.
 
-  Nama perusahaan, alamat, dan koordinat tetap dirahasiakan.
-- **Detail truk** berisi profil truk (semua isian formulir F2 ditambah ringkasan dari diary). Tiap hari di catatan perjalanan punya **isian lengkap formulir F3**: kepala hari, penutup hari, dan tabel semua kolom perjalanan.
+    Setiap poin bisa diketuk untuk membuka penjelasan dan sumber datanya. Lalu ada pintu ke gardu induk terdekat.
+  - **② Insight** (poin per poin, tiap poin bisa diketuk untuk penjelasan rinci):
+    - kesimpulan;
+    - **Ringkasan status**: status elektrifikasi armada, **status kelistrikan pool** (cukup / perlu tambah daya / belum diketahui, dengan daya PLN dibanding kebutuhan), status gardu induk terdekat, truk pulang ke pool, jarak sehari, kecocokan truk;
+    - **Bisakah pool ini menjadi tempat mengecas?**: jawaban, **syarat** bernomor (tambah daya PLN berapa kVA, jam mengecas di luar beban puncak, jumlah dan kelas pengisi daya, lahan, truk terbatas, pengajuan beban ke PLN, kendala sistem), **kapasitas** yang dibutuhkan bila semua truk listrik (energi per malam, daya bergilir/serentak, porsi kapasitas GI), dan **peta kecil** yang fokus ke gardu induk terdekat, logo pool, dan depo lain di gardu itu (koordinat pool tetap dirahasiakan);
+    - **Arti status truk**: apa maksud *Cocok*, *Terbatas*, *Belum cocok*, dan *Belum ada catatan*, beserta jumlah truknya;
+    - temuan kunci, plus grafik jam tiba 24 jam dengan pita beban puncak dan jendela mengecas;
+    - kelistrikan pool (F1 bagian C), dengan daya tersambung PLN dibanding kebutuhan mengecas;
+    - saran bernomor dan daftar hal yang belum diketahui.
+  - **③ Profil per truk**: daftar menurun yang bisa digulir, urut dari hari terjauh. Tiap baris memuat nomor, truk (merek, jenis, bodi, kapasitas), rute utama, grafik jarak 7 hari dengan garis putus jangkauan satu kali isi baterai, km median, km terjauh, malam di pool, dan status. Saringan status di atasnya. Baris diketuk → Detail truk.
+
+  Nama perusahaan, alamat, dan koordinat tetap dirahasiakan. Tautan lama `#pool/KODE/truk` dibuka sebagai layar Pool.
+- **Detail truk** memakai konsep yang sama:
+  - **① Profil truk**: semua isian formulir F2 sebagai poin bernomor bersimbol (identitas, bahan bakar, operasi dan rute), plus pindah ke truk sebelum/sesudah atau kembali ke semua truk pool;
+  - **② Insight**: kesimpulan *Status: …* dengan *Artinya: …* dan alasannya, arti tiap status, angka kunci (bisa diketuk untuk cara hitung), yang terlihat dari diary, dan ringkasan catatan perjalanan;
+  - **③ Diary 7 hari**: grafik jarak dan hari-harinya bersebelahan.
+
+  Tiap hari di catatan perjalanan punya **isian lengkap formulir F3**: kepala hari, penutup hari, dan tabel semua kolom perjalanan.
 - Survei hanya memuat dua capaian bersimbol: **Truk tersurvei** (dari 500) dan **Kelompok komoditas** (dari 8; diketuk → 8 kotak komoditas berikon, mana yang sudah dan mana yang belum, beserta jumlah truk dan pool). Lembar catatan perjalanan dan operator besar tidak ditampilkan di layar (nama operator rahasia). Pool dibuka dari angka **Truk tersurvei** → pola → pool, lalu dari profil pool ke daftar truk dan detail truk.
 - **Catatan perjalanan 7 hari** di Detail truk berupa infografik:
   - Grafik batang jarak per hari, dengan garis putus batas satu kali isi baterai (450 kWh ÷ 1,2 kWh/km ≈ 375 km). Batang merah berarti hari itu melewati batas. Di bawah tiap batang ada simbol tempat bermalam (pool, tempat lain, atau bulan bila tidak jalan). Batang bisa diketuk untuk membuka hari itu.
@@ -65,7 +79,7 @@ Aturannya:
     - **Rekap per provinsi**: 37 provinsi yang punya depo atau gardu induk. Tiap baris berisi jumlah depo, jumlah gardu induk, dan kapasitas MVA. Bila dibuka: data beban gardu, tiga gardu terbesar, median dan jarak terjauh depo ke gardu induk, serta daftar depo provinsi itu.
     - **Jarak depo ke gardu**: jarak ke gardu induk (tegangan tinggi) untuk 297 depo dan jarak ke titik 20 kV (tegangan menengah) terdekat, masing-masing dikelompokkan per jarak, plus tabel statistik. Titik 20 kV diukur dua tingkat: gardu distribusi terdekat bila lokasinya terdata (25 depo), selain itu rel 20 kV di gardu induk terdekat (259 depo); 13 depo di luar jangkauan tidak diberi titik 20 kV. Layar menyebut tingkat mana yang dipakai.
     - **Kapasitas dan beban gardu induk**: kapasitas per sistem kelistrikan (14 sistem), kelompok beban puncak untuk 172 gardu yang datanya ada, perbandingan siang dan malam, plus tabel statistik.
-  - Daftar, rekap, dan tabel menyebut depo dengan kodenya (`DEPO-001`); nama tempat dan perusahaan hanya muncul di profil depo (kartu peta dan Detail depo). Pool tersurvei tidak pernah ditampilkan dengan nama.
+  - Daftar, rekap, dan tabel menyebut depo dengan kodenya (`DEPO-001`); nama tempat dan perusahaan hanya muncul di profil depo (kartu peta dan Detail depo). Depo yang menjadi pool tersurvei tidak pernah ditampilkan dengan nama perusahaan; layar Pool memakai nama pool yang disusun dari lokasi asal rute truknya.
 - Depo yang belum disurvei tetap tampil di peta. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
 
 Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
