@@ -42,14 +42,15 @@ function sig(){const L=lap();return L?[L.cap.truk,L.cap.hari,L.P.length,L.P.map(
 const LAMA={hasil:'survei',rek:'survei',detail:'survei',simpul:'survei',mon:'peta',grid:'peta',dash:'peta',rfp:'peta',info:'peta','detail-s':'peta'};
 function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];if(/^pola(\/|$)/.test(h))h='truk';if(h==='analisa')h='beranda';return h||'beranda'}
 const LABEL=r=>{const [a,b,c]=r.split('/');if(a==='beranda')return 'Beranda';if(a==='unduh')return 'Unduh';if(a==='survei')return 'Survei';
- if(a==='peta')return 'Peta';if(a==='pool')return c?'Truk':'Pool '+b;if(a==='truk')return b||'Truk tersurvei';if(a==='gardu')return 'Gardu tumpuan depo';if(a==='depo')return 'Depo '+b;if(a==='gi'){const g=D.GI.find(x=>x.id===b);return g?'GI '+g.n:'Gardu induk'}return r};
+ if(a==='peta')return 'Peta';if(a==='pool')return c?'Truk':'Pool '+b;if(a==='truk')return b||'Truk tersurvei';if(a==='gardu')return 'Gardu tumpuan depo';if(a==='jaringan')return b==='provinsi'?'Rekap per provinsi':b==='jarak'?'Jarak depo ke gardu':b==='beban'?'Kapasitas dan beban gardu':'Depo dan gardu nasional';if(a==='depo')return 'Depo '+b;if(a==='gi'){const g=D.GI.find(x=>x.id===b);return g?'GI '+g.n:'Gardu induk'}return r};
 function jejakAsal(r){const [a,b,c]=r.split('/');
  if(a==='beranda')return [];if(a==='unduh'||a==='survei'||a==='peta')return ['beranda'];
  if(a==='pool')return c?[...jejakAsal('pool/'+b),'pool/'+b]:['beranda','survei','truk'];
  if(a==='truk'){if(!b)return ['beranda','survei'];const t=truk().find(x=>x.id===b);return t?[...jejakAsal('pool/'+t.pool+'/truk'),'pool/'+t.pool+'/truk']:['beranda','survei','truk']}
+ if(a==='jaringan')return b?['beranda','peta','jaringan']:['beranda','peta'];
  if(a==='gi'||a==='gardu'||a==='depo')return ['beranda','peta'];return ['beranda']}
 /* induk lain yang sah: pool dari peta, gardu dari pool/daftar gardu/depo, depo dari gardu, peta dari gardu/depo */
-const INDUK=(r,p)=>{const [a,b]=r.split('/'),[pa,pb,pc]=p.split('/');return a==='pool'&&!r.split('/')[2]&&pa==='peta'||a==='gi'&&(pa==='pool'&&!pc||pa==='gardu'||pa==='depo')||a==='depo'&&pa==='gi'||a==='peta'&&b&&(pa==='gi'||pa==='depo')};
+const INDUK=(r,p)=>{const [a,b]=r.split('/'),[pa,pb,pc]=p.split('/');return a==='pool'&&!r.split('/')[2]&&pa==='peta'||a==='gi'&&(pa==='pool'&&!pc||pa==='gardu'||pa==='depo'||pa==='jaringan'&&!!pb)||a==='depo'&&(pa==='gi'||pa==='jaringan'&&!!pb)||a==='gardu'&&pa==='jaringan'||a==='peta'&&b&&(pa==='gi'||pa==='depo')};
 let JEJAK=[],SEKARANG='';
 function hitungJejak(r){if(r===SEKARANG)return JEJAK;const i=JEJAK.indexOf(r);if(i>=0)return JEJAK.slice(0,i);if(SEKARANG&&(INDUK(r,SEKARANG)||jejakAsal(r).slice(-1)[0]===SEKARANG))return [...JEJAK,SEKARANG];return jejakAsal(r)}
 
@@ -190,7 +191,9 @@ function detailTruk(id){const t=truk().find(x=>x.id===id);if(!t)return `<h1 clas
 const SKM=()=>{try{return ada('svSkema')?window.svSkema():null}catch(e){return null}};
 const nilaiF=(fd,v)=>{if(v==null||v===''||(Array.isArray(v)&&!v.length))return '';if(fd.o){const lab=w=>{const o=fd.o.find(o=>String(o[0])===String(w));return o?String(o[1]).replace(/^\S+ · /,''):String(w)};return Array.isArray(v)?v.map(lab).join(', '):lab(v)}
  if(fd.t==='num')return isNaN(+v)||fd.k==='tahun'?String(v):nf(+v,(+v)%1?1:0);if(fd.t==='date')return tglP(v)||String(v);return String(v)};
-const F2X=[['kap','Kapasitas muatan'],['jbb','JBB (ton)','num'],['sumbu','Sumbu'],['rute_asal','Asal rute utama'],['rute_tujuan','Tujuan rute utama'],['gps','GPS terpasang','sel',[['Y','Ya'],['T','Tidak'],[true,'Ya'],[false,'Tidak']]]];
+const F2X=[['kap','Kapasitas muatan'],['jbb','JBB (ton)','num'],['sumbu','Sumbu'],['rute_asal','Asal rute utama'],['rute_tujuan','Tujuan rute utama'],['gps','GPS terpasang','sel',[['Y','Ya'],['T','Tidak'],[true,'Ya'],[false,'Tidak']]],
+ /* kode pola di rekap yang diubah setelah diuji terhadap diary (tools/impor_rekap.py: tetapkan_pola) */
+ ['pola_asal','Dasar penetapan pola','sel',[['R','Di rekap berkode regional. Diary: pulang ke pool tiap malam dan satu tujuan bongkar tetap, jadi quasi-shuttle.']]]];
 function profilTruk(t){const S=SKM();if(!S)return '';const x=t.x||{},J=t.dy.filter(d=>d.status==='J'),km=J.reduce((a,d)=>a+(d.km||0),0),lit=t.dy.reduce((a,d)=>a+(d.lit||0),0);
  const lbl=l=>String(l).replace(/\s*\(mis\.[^)]*\)/,''),R=S.F2.map(fd=>[lbl(fd.l),nilaiF(fd,x[fd.k]),fd.k]).concat(F2X.map(([k,l,tp,o])=>[l,nilaiF({k,l,t:tp||'text',o},x[k])]).filter(r=>r[1]));
  return `<section class="ly-card"><h2>Profil truk</h2><p class="ly-sub">Isian formulir truk (F2), lalu ringkasan dari catatan perjalanan.</p>
@@ -267,9 +270,80 @@ function detailDepo(id){const d=D.DP.find(x=>x.id===id);if(!d)return `<h1 class=
  ${baris('Gardu induk terdekat',g?`${gl(g)} · ${[g.v?esc(g.v)+' kV':'',(g.cap||g.mva)?nf(g.cap||g.mva)+' MVA':'',g.ld!=null?'beban puncak '+nf(g.ld)+'%':'beban belum ada'].filter(Boolean).join(' · ')}`:esc(d.gi_n||'–'))}
  ${d.alt&&d.alt.g?baris('Gardu induk alternatif',`${gl(d.alt.g)} · ${jarak(d.alt.km)} · sisa ${nf(d.alt.s,1)} MVA sampai 80%`):''}
  ${d.gd_nama?baris('Gardu distribusi terdekat',esc([d.gd_nama,d.gd_jarak_m!=null?jarak(d.gd_jarak_m/1000):'',d.gd_kva?nf(d.gd_kva)+' kVA':'',d.gd_beban_pct!=null?'beban '+nf(d.gd_beban_pct)+'%':''].filter(Boolean).join(' · '))):''}
+ ${(m=>m&&m.j==='gi'?baris('Titik 20 kV terdekat',`rel 20 kV ${m.g?gl(m.g):esc(m.n)} · ${jarak(m.km)}`):'')(t20(d))}
  ${d.penyulang?baris('Penyulang 20 kV',esc(d.penyulang)):''}
  ${d.komoditas_indikatif?baris('Komoditas',esc(d.komoditas_indikatif)):''}</dl></section>
  <div class="ly-doors">${pl?pintu('pool/'+pl,'Pool '+pl,'pool ini sudah disurvei',poolSt(pl),'pool'):''}${g?pintu('gi/'+g.id,'Gardu induk '+g.n,jarak(d.gi_km)+' dari depo',QG[qg(g)][0],'gi'):''}${pintu('peta/'+d.id,'Lihat di peta','',null,'pin')}</div>`}
+
+/* ---------- depo dan gardu nasional: rekap provinsi, jarak ke gardu, kapasitas dan beban gardu induk ----------
+   Hanya data yang diminta RFP: lokasi depo, jarak ke gardu tegangan tinggi dan menengah terdekat, kapasitas (MVA) dan kondisi gardu.
+   Nama provinsi adalah data lokasi (ditandai data-lok). Nama depo/perusahaan tidak ditampilkan, sama seperti layar Depo. */
+const PRN=p=>p==='DIY'?'DI Yogyakarta':(p||'Belum diketahui');
+const st7=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);const n=a.length;if(!n)return null;const q=p=>{const i=(n-1)*p,l=Math.floor(i),h=Math.ceil(i);return a[l]+(a[h]-a[l])*(i-l)},m=a.reduce((s,v)=>s+v,0)/n;return{n,min:a[0],q1:q(.25),med:q(.5),avg:m,q3:q(.75),max:a[n-1],sd:n>1?Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(n-1)):0}};
+const t20=d=>typeof titik20==='function'?titik20(d):null,capG=g=>g.cap||g.mva||0;
+const tabel7=R=>`<div class="ly-tw"><table class="ly-f3t"><thead><tr><th>Variabel</th><th>n</th><th>Min</th><th>Q1</th><th>Median</th><th>Rata-rata</th><th>Q3</th><th>Maks</th><th>Simp. baku</th></tr></thead><tbody>${R.filter(r=>r[1]).map(([l,s,d])=>`<tr><td>${esc(l)}</td><td>${nf(s.n)}</td>${[s.min,s.q1,s.med,s.avg,s.q3,s.max,s.sd].map(v=>`<td>${nf(v,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const giLk=g=>`<a class="ly-lk" href="#gi/${encodeURIComponent(g.id)}">${esc(g.n)}</a>`;
+/* kelompok yang bisa dibuka: batang + jumlah, isinya daftar tautan */
+const kelompok=(l,n,N,isi,cls)=>n?`<details class="ly-bin"><summary><b>${esc(l)}</b><span class="ly-pvb"><span class="${cls||'d'}" style="width:${Math.max(2,100*n/N).toFixed(1)}%"></span></span><em>${nf(n)} · ${nf(100*n/N)}%</em><span class="ly-go" aria-hidden="true">›</span></summary><div class="ly-lks">${isi}</div></details>`:`<div class="ly-bin kosong"><b>${esc(l)}</b><span class="ly-pvb"></span><em>0</em></div>`;
+function jaringan(){const np=new Set(D.DP.map(d=>PRN(d.provinsi))).size,ng=new Set(D.GI.map(g=>PRN(g.pr))).size;
+ return `<h1 class="ly-h">Depo dan gardu nasional</h1><p class="ly-sub">${nf(D.DP.length)} depo di ${nf(np)} provinsi dan ${nf(D.GI.length)} gardu induk di ${nf(ng)} provinsi. Pilih yang ingin dilihat.</p>
+ <div class="ly-doors">${pintu('jaringan/provinsi','Rekap per provinsi','Depo, gardu induk, kapasitas, dan beban tiap provinsi',null,'peta')}
+ ${pintu('jaringan/jarak','Jarak depo ke gardu','Ke gardu induk dan ke titik 20 kV terdekat',null,'ukur')}
+ ${pintu('jaringan/beban','Kapasitas dan beban gardu induk','Kapasitas tiap sistem, beban siang dan malam',null,'gi')}
+ ${pintu('gardu','Gardu tumpuan depo','Kuota gardu bila depo memakai truk listrik',null,'colokan')}</div>`}
+function rekapProvinsi(){const P={},get=p=>P[p]||(P[p]={p,gi:[],mva:0,ld:[],dp:[]});
+ D.GI.forEach(g=>{const o=get(PRN(g.pr));o.gi.push(g);o.mva+=capG(g);if(g.ld!=null)o.ld.push(g.ld)});D.DP.forEach(d=>get(PRN(d.provinsi)).dp.push(d));
+ const A=Object.values(P).sort((a,b)=>b.dp.length-a.dp.length||b.mva-a.mva),mx=Math.max(...A.map(o=>o.mva)),md=Math.max(...A.map(o=>o.dp.length));
+ const baris=(o,i)=>{const km=st7(o.dp.map(d=>d.gi_km)),ld=st7(o.ld),gd=o.dp.filter(d=>(t20(d)||{}).j==='gd').length,top=o.gi.slice().sort((a,b)=>capG(b)-capG(a)).slice(0,3);
+  return `<details class="ly-prv" style="--i:${Math.min(i,20)}"><summary><b data-lok>${esc(o.p)}</b><span class="ly-pvb"><span class="d" style="width:${md?(100*o.dp.length/md).toFixed(1):0}%"></span></span><em>${nf(o.dp.length)} depo</em><span class="ly-pvb"><span class="g" style="width:${mx?(100*o.mva/mx).toFixed(1):0}%"></span></span><em>${nf(o.gi.length)} GI · ${nf(o.mva)} MVA</em><span class="ly-go" aria-hidden="true">›</span></summary>
+  <dl class="ly-dl">${o.gi.length?`<dt>Gardu induk</dt><dd>${nf(o.gi.length)} gardu, kapasitas ${nf(o.mva)} MVA</dd>
+  <dt>Beban gardu induk</dt><dd>${ld?`${nf(ld.n)} gardu punya data beban: median beban puncak ${nf(ld.med)}%, tertinggi ${nf(ld.max)}%`:'baru kapasitasnya yang ada'}</dd>
+  <dt>Gardu terbesar</dt><dd>${top.map(giLk).join(', ')}</dd>`:'<dt>Gardu induk</dt><dd>dilayani gardu induk provinsi tetangga</dd>'}
+  ${km?`<dt>Jarak depo ke gardu induk</dt><dd>median ${jarak(km.med)}, terjauh ${jarak(km.max)}</dd><dt>Titik 20 kV terdekat</dt><dd>${[gd?`gardu distribusi untuk ${nf(gd)} depo`:'',gd<o.dp.length?`rel 20 kV gardu induk untuk ${nf(o.dp.length-gd)} depo`:''].filter(Boolean).join('; ')}</dd>`:''}</dl>
+  ${o.dp.length?`<p class="ly-pk">Depo di provinsi ini, dari yang terdekat ke gardu induk</p><div class="ly-list">${o.dp.slice().sort((a,b)=>(a.gi_km??1e9)-(b.gi_km??1e9)).map(d=>`<a class="ly-row st-${QK[qd(d)][0]}" href="#depo/${encodeURIComponent(d.id)}">${ic('depo')}<b>${esc(d.id)}</b><span>${esc([d.lokasi,d.tipe_fasilitas].filter(Boolean).join(' · '))}</span><em>${jarak(d.gi_km)}</em></a>`).join('')}</div>`:''}</details>`};
+ const nl=D.GI.filter(g=>g.ld!=null).length;
+ return `<h1 class="ly-h">Rekap per provinsi</h1><p class="ly-sub">${nf(A.filter(o=>o.dp.length).length)} provinsi punya depo terpetakan, ${nf(A.filter(o=>o.gi.length).length)} provinsi punya gardu induk. Kapasitas gardu ada untuk semua provinsi; beban puncak ada untuk ${nf(nl)} gardu. Ketuk provinsi untuk rinciannya.</p>
+ <p class="ly-kl"><span><span class="ly-sw pvd"></span>jumlah depo</span><span><span class="ly-sw pvg"></span>kapasitas gardu induk</span></p>
+ <div class="ly-prvs">${A.map(baris).join('')}</div>`}
+const BINKM=[[1,'Sampai 1 km'],[2,'1–2 km'],[5,'2–5 km'],[10,'5–10 km'],[Infinity,'Lebih dari 10 km']];
+function jarakDepo(){const P=D.DP.filter(d=>d.gi_km!=null),T=D.DP.map(d=>[d,t20(d)]).filter(x=>x[1]),sg=st7(P.map(d=>d.gi_km)),s2=st7(T.map(x=>x[1].km)),Tg=T.filter(x=>x[1].j==='gd'),Tr=T.filter(x=>x[1].j==='gi');
+ const bins=(X,f,cls)=>BINKM.map(([hi,l],i)=>{const lo=i?BINKM[i-1][0]:-1,B=X.filter(x=>{const v=f(x);return v>lo&&v<=hi}).sort((a,b)=>f(a)-f(b));
+  return kelompok(l,B.length,X.length,B.map(x=>{const d=x[0]||x;return `<a class="ly-lk" href="#depo/${encodeURIComponent(d.id)}">${esc(d.id)} · ${jarak(f(x))}</a>`}).join(''),cls)}).join('');
+ const d5=P.filter(d=>d.gi_km<=5).length;
+ return `<h1 class="ly-h">Jarak depo ke gardu</h1><p class="ly-sub">Jarak garis lurus dari tiap depo ke gardu tegangan tinggi dan ke titik tegangan menengah terdekat. Panjang kabel sebenarnya mengikuti jalan dan biasanya lebih panjang.</p>
+ <section class="ly-card"><h2>Ke gardu induk (tegangan tinggi)</h2><div class="ly-nums">
+ ${angka('ukur',jarak(sg.med),'Median jarak','separuh depo lebih dekat dari ini','Nilai tengah jarak garis lurus dari '+nf(sg.n)+' depo ke gardu induk terdekatnya.')}
+ ${angka('gi',nf(100*d5/P.length)+'%','Depo dalam 5 km',nf(d5)+' dari '+nf(P.length)+' depo','Jumlah depo yang gardu induk terdekatnya berjarak 5 km atau kurang, dibagi seluruh depo.')}</div>
+ <p class="ly-pk">Ketuk kelompok jarak untuk melihat deponya</p><div class="ly-bins">${bins(P,d=>d.gi_km,'d')}</div></section>
+ <section class="ly-card"><h2>Ke titik 20 kV (tegangan menengah)</h2>
+ <p>Jaringan 20 kV berpangkal di gardu induk dan disalurkan lewat gardu distribusi. Untuk ${nf(Tg.length)} depo dipakai gardu distribusi terdekat yang lokasinya terdata. Untuk ${nf(Tr.length)} depo lain dipakai rel 20 kV di gardu induk terdekat, yaitu titik 20 kV yang pasti ada.</p><div class="ly-nums">
+ ${Tg.length?angka('tiang',jarak(st7(Tg.map(x=>x[1].km)).med),'Median ke gardu distribusi',nf(Tg.length)+' depo','Nilai tengah jarak dari depo ke gardu distribusi 20 kV terdekat yang lokasinya terdata.'):''}
+ ${Tr.length?angka('colokan',jarak(st7(Tr.map(x=>x[1].km)).med),'Median ke rel 20 kV gardu induk',nf(Tr.length)+' depo','Nilai tengah jarak dari depo ke gardu induk terdekat yang punya sisi 20 kV. Gardu distribusi yang lebih dekat mungkin ada, tetapi lokasinya belum terdata.'):''}</div>
+ <p class="ly-pk">Ketuk kelompok jarak untuk melihat deponya</p><div class="ly-bins">${bins(T,x=>x[1].km,'g')}</div></section>
+ <section class="ly-card"><h2>Statistik jarak</h2>${tabel7([['Ke gardu induk (km)',sg,1],['Ke titik 20 kV (km)',s2,1],['Ke gardu distribusi (km)',st7(Tg.map(x=>x[1].km)),2],['Ke rel 20 kV gardu induk (km)',st7(Tr.map(x=>x[1].km)),1]])}
+ <p class="ly-sub">n = jumlah depo. Q1 dan Q3 = kuartil.</p></section>
+ <div class="ly-doors">${pintu('jaringan/provinsi','Rekap per provinsi','daftar depo tiap provinsi',null,'peta')}</div>`}
+function bebanGardu(){const G=D.GI,B=G.filter(g=>g.ld!=null),SM=B.filter(g=>g.ps!=null&&g.pm!=null),tot=G.reduce((s,g)=>s+capG(g),0),N={};D.DP.forEach(d=>{if(d.gi_id)N[d.gi_id]=(N[d.gi_id]||0)+1});
+ const S={};G.forEach(g=>{const o=S[g.sy||'Lainnya']||(S[g.sy||'Lainnya']={n:0,mva:0,ld:0});o.n++;o.mva+=capG(g);if(g.ld!=null)o.ld++});const SY=Object.entries(S).sort((a,b)=>b[1].mva-a[1].mva),mx=SY[0][1].mva;
+ const KB=[[0,40,'Di bawah 40%','d'],[40,60,'40–60%','d'],[60,80,'60–80%','g'],[80,1e9,'80% atau lebih','m']];
+ const kond=KB.map(([lo,hi,l,c])=>{const X=B.filter(g=>g.ld>=lo&&g.ld<hi).sort((a,b)=>(N[b.id]||0)-(N[a.id]||0)||b.ld-a.ld);
+  return kelompok(l,X.length,B.length,X.map(g=>`<a class="ly-lk" href="#gi/${encodeURIComponent(g.id)}">${esc(g.n)} · ${nf(g.ld)}%${N[g.id]?' · '+nf(N[g.id])+' depo':''}</a>`).join(''),c)}).join('');
+ const longgar=SM.filter(g=>g.pm<g.ps).length,n80=G.reduce((s,g)=>s+(g.n80||0),0),ntr=B.reduce((s,g)=>s+(g.ntr||0),0);
+ return `<h1 class="ly-h">Kapasitas dan beban gardu induk</h1><p class="ly-sub">Kapasitas trafo ada untuk ${nf(G.filter(g=>capG(g)).length)} dari ${nf(G.length)} gardu induk. Beban puncak ada untuk ${nf(B.length)} gardu.</p>
+ <section class="ly-card"><h2>Kapasitas</h2><div class="ly-nums">
+ ${angka('gi',nf(G.length),'Gardu induk','','Seluruh gardu induk dan gardu induk tegangan ekstra tinggi yang terpetakan.')}
+ ${angka('baterai',nf(tot/1000,1)+' GVA','Kapasitas trafo','','Jumlah kapasitas trafo semua gardu induk, dalam ribuan MVA.')}</div>
+ <p class="ly-pk">Menurut sistem kelistrikan</p><div class="ly-syss">${SY.map(([k,o])=>`<div class="ly-sys"><b>${esc(k)}</b><span class="ly-pvb"><span class="g" style="width:${Math.max(1.5,100*o.mva/mx).toFixed(1)}%"></span></span><em>${nf(o.n)} GI · ${nf(o.mva)} MVA</em></div>`).join('')}</div></section>
+ <section class="ly-card"><h2>Kondisi beban</h2><p>Beban puncak dibanding kapasitas, untuk ${nf(B.length)} gardu yang datanya ada. Batas aman yang dipakai 80%.</p><div class="ly-nums">
+ ${angka('bendera',nf(B.filter(g=>g.ld>=80).length),'Gardu berbeban 80% atau lebih','dari '+nf(B.length)+' gardu','Gardu yang beban puncaknya sudah mencapai batas aman 80% kapasitas trafonya.')}
+ ${ntr?angka('tiang',nf(n80),'Trafo berbeban 80% atau lebih','dari '+nf(ntr)+' trafo','Satu gardu induk punya beberapa trafo. Trafo yang penuh bisa membatasi sambungan baru walau gardunya masih longgar.'):''}</div>
+ <p class="ly-pk">Ketuk kelompok beban untuk melihat gardunya</p><div class="ly-bins">${kond}</div></section>
+ ${SM.length?`<section class="ly-card"><h2>Siang dibanding malam</h2><div class="ly-nums">
+ ${angka('malam',nf(longgar)+' dari '+nf(SM.length),'Gardu lebih longgar di malam hari','','Gardu yang beban puncak malamnya lebih rendah daripada beban puncak siangnya. Di gardu seperti ini mengecas malam memakai sisa kapasitas yang lebih besar.')}
+ ${angka('kalender',nf(st7(SM.map(g=>g.ps)).med)+'% · '+nf(st7(SM.map(g=>g.pm)).med)+'%','Median beban siang · malam','','Nilai tengah beban puncak siang dan beban puncak malam, dalam persen kapasitas.')}</div></section>`:''}
+ <section class="ly-card"><h2>Statistik gardu induk</h2>${tabel7([['Kapasitas (MVA)',st7(G.map(capG).filter(v=>v)),0],['Beban puncak (%)',st7(B.map(g=>g.ld)),1],['Beban puncak siang (%)',st7(SM.map(g=>g.ps)),1],['Beban puncak malam (%)',st7(SM.map(g=>g.pm)),1]])}
+ <p class="ly-sub">n = jumlah gardu induk yang datanya ada.</p></section>
+ <div class="ly-doors">${pintu('gardu','Gardu tumpuan depo','kuota bila depo memakai truk listrik',null,'colokan')}</div>`}
 
 /* ---------- peta: depo, gardu induk, pool, transmisi, gardu distribusi + ringkasan tampilan ---------- */
 let MAP=null,LG={},GARIS=null,MK={},TAMPIL={p:1,da:1,db:1,dc:1,dn:1,ga:1,gb:1,gc:1,gn:1,ln:1,gd:0};
@@ -310,7 +384,7 @@ function legenda(){const L0=$('ly-leg');if(!L0)return;const nd={a:0,b:0,c:0,n:0}
 function ringkas(){const el=$('ly-ring');if(!el||!MAP)return;const b=MAP.getBounds(),P=D.DP.filter(d=>d.lat!=null&&!disurvei(d)&&TAMPIL['d'+qd(d)]&&b.contains([d.lat,d.lon])),n={a:0,b:0,c:0,n:0};P.forEach(d=>n[qd(d)]++);
  const km=P.map(d=>d.gi_km).filter(v=>v!=null).sort((x,y)=>x-y),G={};P.forEach(d=>{if(d.gi_id)G[d.gi_id]=(G[d.gi_id]||0)+1});const top=Object.entries(G).sort((x,y)=>y[1]-x[1])[0],tg=top&&D.GI.find(g=>g.id===top[0]);
  el.innerHTML=`<details${bukaAwal(el)?' open':''}><summary>Di tampilan ini: ${nf(P.length)} depo</summary>${P.length?`<p>Median ${jarak(km[Math.floor(km.length/2)])} ke gardu induk terdekat.</p><p class="ly-qs">${['a','b','c','n'].filter(k=>n[k]).map(k=>`<span class="st-${QK[k][0]}"><span class="ly-dot"></span>${QK[k][2]} ${nf(n[k])}</span>`).join('')}</p>${tg&&top[1]>1?`<p>Tumpuan terbanyak: <a href="#gi/${encodeURIComponent(tg.id)}">${esc(tg.n)}</a> (${nf(top[1])} depo)</p>`:''}`:'<p>Geser atau perkecil peta.</p>'}
- <div class="ly-wil" role="group" aria-label="Lompat ke wilayah">${Object.keys(WIL).map(k=>`<button type="button" data-wil="${k}">${k}</button>`).join('')}</div><a class="ly-tbl" href="#gardu">${ic('gi')}<span>Gardu tumpuan depo</span><span class="ly-go" aria-hidden="true">›</span></a></details>`}
+ <div class="ly-wil" role="group" aria-label="Lompat ke wilayah">${Object.keys(WIL).map(k=>`<button type="button" data-wil="${k}">${k}</button>`).join('')}</div><a class="ly-tbl" href="#jaringan">${ic('database')}<span>Depo dan gardu nasional</span><span class="ly-go" aria-hidden="true">›</span></a><a class="ly-tbl" href="#gardu">${ic('gi')}<span>Gardu tumpuan depo</span><span class="ly-go" aria-hidden="true">›</span></a></details>`}
 function peta(fokus){petaBuat();legenda();if(!MAP)return;setTimeout(()=>{MAP.invalidateSize();ringkas();if(!fokus)return;
  const d=D.DP.find(x=>x.id===fokus),g=d?null:D.GI.find(x=>x.id===fokus),t=d||g;if(!t||t.lat==null)return;MAP.setView([t.lat,t.lon],d?14:13);const m=MK[t.id];if(m&&MAP.hasLayer(m))setTimeout(()=>m.openPopup(),60)},30)}
 
@@ -318,7 +392,7 @@ function peta(fokus){petaBuat();legenda();if(!MAP)return;setTimeout(()=>{MAP.inv
 function tampil(){if(ENTRI())return;kerangka();document.body.classList.add('ly-on');const r=rute(),[a,b,c]=r.split('/');
  JEJAK=hitungJejak(r);SEKARANG=r;
  const isPeta=a==='peta';let html='';
- try{html=a==='beranda'?beranda():a==='unduh'?unduh():a==='survei'?survei():a==='peta'?'':a==='pool'?(c==='truk'?daftarTruk(b):pool(b)):a==='truk'?(b?detailTruk(b):trukPola()):a==='gi'?gardu(b):a==='gardu'?daftarGardu():a==='depo'?detailDepo(b):beranda()}catch(e){console.error(e);html=`<p class="ly-note">Layar ini gagal dibuat: ${esc(e.message)}</p>`}
+ try{html=a==='beranda'?beranda():a==='unduh'?unduh():a==='survei'?survei():a==='peta'?'':a==='pool'?(c==='truk'?daftarTruk(b):pool(b)):a==='truk'?(b?detailTruk(b):trukPola()):a==='gi'?gardu(b):a==='gardu'?daftarGardu():a==='jaringan'?(b==='provinsi'?rekapProvinsi():b==='jarak'?jarakDepo():b==='beban'?bebanGardu():jaringan()):a==='depo'?detailDepo(b):beranda()}catch(e){console.error(e);html=`<p class="ly-note">Layar ini gagal dibuat: ${esc(e.message)}</p>`}
  $('ly-main').innerHTML=html;$('ly-main').hidden=isPeta;$('ly-peta').hidden=!isPeta;$('ly').classList.toggle('mode-peta',isPeta);
  $('ly-crumb').innerHTML=JEJAK.map(j=>`<a href="#${j==='beranda'?'':j}">${esc(LABEL(j))}</a><span aria-hidden="true">›</span>`).join('')+`<b aria-current="page">${esc(LABEL(r))}</b>`;
  const up=JEJAK[JEJAK.length-1];$('ly-bar').hidden=!JEJAK.length;$('ly-back').href='#'+(up&&up!=='beranda'?up:'');
