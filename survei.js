@@ -326,7 +326,13 @@ window.svPola=function(){const A=days(),sd=a=>{if(a.length<2)return null;const m
   kerja=J.filter(d=>d.c.st!=null&&d.c.tp!=null&&d.c.tp>d.c.st).map(d=>(d.c.tp-d.c.st)/60),jalan=J.map(d=>d.c.T.reduce((s,t)=>s+(t.dur>0?t.dur:0),0)/60).filter(v=>v>0),dw=D.filter(d=>d.dwell!=null&&d.x.parkir==='A').map(d=>d.dwell/60),pk=D.filter(d=>d.x.parkir),TR=J.flatMap(d=>(d.x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo)).map((r,i)=>({tol:r.tol,km:d.c.T[i]&&d.c.T[i].d>0?d.c.T[i].d:0}))).filter(r=>r.tol==='Y'||r.tol==='T'),TY=TR.filter(r=>r.tol==='Y'),kmT=TR.reduce((s,r)=>s+r.km,0);
   return{k,nama:POLA4[k],truk:new Set(D.map(d=>d.truk)).size,hari:D.length,km:km.length?{med:med(km),avg:av(km),sd:sd(km),p90:q(km,.9),max:Math.max(...km)}:null,trip:J.length?med(J.map(d=>d.c.n)):null,
    kerja:kerja.length?med(kerja):null,jalan:jalan.length?med(jalan):null,hariJalan:su.length?7*su.filter(d=>d.x.status==='J').length/su.length:null,parkir:dw.length?med(dw):null,diPool:pk.length?pk.filter(d=>d.x.parkir==='A').length/pk.length:null,
-   tol:TR.length?{n:TR.length,y:TY.length,p:TY.length/TR.length,pk:kmT?TY.reduce((s,r)=>s+r.km,0)/kmT:null}:null}})};
+   tol:TR.length?{n:TR.length,y:TY.length,p:TY.length/TR.length,pk:kmT?TY.reduce((s,r)=>s+r.km,0)/kmT:null}:null,
+   /* untuk infografis: sebaran jarak harian, jam berangkat dan tiba (median, menit sejak 00.00), dan truk per komoditas dan per pool */
+   nJ:J.length,bins:[[0,100],[100,200],[200,300],[300,400],[400,1e9]].map(([a,b])=>[b>=1e9?'>400':a?a+'–'+b:'<100',km.filter(v=>v>=a&&v<b).length]),
+   st:J.filter(d=>d.c.st!=null).length?med(J.filter(d=>d.c.st!=null).map(d=>d.c.st)):null,tp:J.filter(d=>d.c.tp!=null).length?med(J.filter(d=>d.c.tp!=null).map(d=>d.c.tp)):null,
+   kom:hitTruk(D,d=>d.kom),pool:hitTruk(D,d=>d.pool)}})};
+/* jumlah truk (bukan hari) per kunci */
+function hitTruk(D,f){const o={},s=new Set();D.forEach(d=>{if(s.has(d.truk))return;s.add(d.truk);const k=f(d);if(k!==''&&k!=null)o[k]=(o[k]||0)+1});return o}
 window.svAnalisa=p=>akData(days(),p||akPools(days())[0]);window.svAnalisaTeks=p=>{const a=window.svAnalisa(p);return a?{v:akVerdict(a),rek:akRek(a),belum:akBelum(a)}:null};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ak-pool'){akSel=e.target.value;akDraw()}});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-ak-cetak]');if(c){document.body.classList.add('cetak-ak');document.querySelectorAll('#ak details').forEach(d=>d.open=true);setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('cetak-ak'),500)},50);return}

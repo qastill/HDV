@@ -17,7 +17,8 @@ ok(P.n===52&&P.q===52&&P.asal===10&&P.pol==='Q'&&P.dasar&&P.ada===8,name+`: Pool
 await buka('truk');let t=await teks();
 /* sejak rekap kedua (2 pool baru) pola dihitung lintas pool dan pola regional sudah punya truk: angkanya dihitung ulang dari data */
 const PS=await p.evaluate(()=>{const T=svTrukSemua(),h=k=>T.filter(t=>(t.polas||[]).includes(k)).length;return{q:h('Q'),r:h('R'),pl:[...new Set(T.map(t=>t.pool))].sort().join(),n:T.length}});
-ok(new RegExp('Quasi-shuttle\\s*'+PS.q+' truk').test(t)&&new RegExp('Regional multi-tujuan\\s*'+PS.r+' truk').test(t)&&PS.r>0&&PS.q>P.nq&&PS.pl==='NKLBA,NKLBB,NKLBC'&&t.includes(PS.n+' dari 500 truk')&&!/jarak jauh|long haul/i.test(t),name+`: Truk tersurvei (${PS.n} truk, pool ${PS.pl}) → Quasi-shuttle ${PS.q} truk, Regional multi-tujuan ${PS.r} truk, tanpa istilah "jarak jauh"`);
+const KP=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#ly-main a.ig-pk')].map(a=>[a.getAttribute('href').slice(6),a.querySelector('.ig-pkx b').textContent+' '+a.querySelector('.ig-pkn strong').textContent.replace(/\./g,'')])));
+ok(KP.Q==='Quasi-shuttle '+PS.q&&KP.R==='Regional multi-tujuan '+PS.r&&PS.r>0&&PS.q>P.nq&&PS.pl==='NKLBA,NKLBB,NKLBC'&&t.includes(PS.n+' dari 500 truk')&&!/jarak jauh|long haul/i.test(t),name+`: Truk tersurvei (${PS.n} truk, pool ${PS.pl}) → Quasi-shuttle ${PS.q} truk, Regional multi-tujuan ${PS.r} truk, tanpa istilah "jarak jauh"`);
 await buka('truk/'+P.id);t=await teks();ok(/Dasar penetapan pola\s*Di rekap berkode regional/.test(t)&&/Quasi-shuttle/.test(t),name+`: detail truk ${P.id} menampilkan dasar penetapan pola`);
 // 2. pintu dari Peta, lalu menu Depo dan gardu nasional
 await buka('peta');await p.$eval('#ly-ring a[href="#jaringan"]',e=>e.click());await p.waitForTimeout(600);

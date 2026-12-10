@@ -7,7 +7,7 @@ const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[
 await p.goto(URL);await p.waitForTimeout(3500);
 const I=await p.evaluate(()=>{const L=svLaporan(),a=L.P[0],t=svTrukSemua().find(t=>t.ak&&t.pool===a.pool),g=D.GI.find(g=>g.n===a.gi&&g.pr===a.prov);return{pool:a.pool,truk:t.id,gi:g.id,dp:D.DP.find(d=>!svPoolOf(d.id)).id}});
 const R=[['beranda',[]],['unduh',['beranda']],['analisa',[]],['survei',['beranda']],['peta',['beranda']],['pool/'+I.pool,['beranda','survei','truk']],
- ['truk/'+I.truk,['beranda','survei','truk','pool/'+I.pool]],['truk',['beranda','survei']],['pola/semua',['beranda','survei']],['gardu',['beranda','peta']],['daftar',['beranda','peta']],['jaringan',['beranda','peta']],['jaringan/pola',['beranda','peta','jaringan']],['jaringan/provinsi',['beranda','peta','jaringan']],['jaringan/jarak',['beranda','peta','jaringan']],['jaringan/beban',['beranda','peta','jaringan']],['depo/'+I.dp,['beranda','peta']],['gi/'+I.gi,['beranda','peta']]];
+ ['truk/'+I.truk,['beranda','survei','truk','pool/'+I.pool]],['truk',['beranda','survei']],['pola/semua',['beranda','survei']],['pola/Q',['beranda','survei','truk']],['komoditas',['beranda','survei']],['komoditas/1',['beranda','survei','komoditas']],['gardu',['beranda','peta']],['daftar',['beranda','peta']],['jaringan',['beranda','peta']],['jaringan/pola',['beranda','peta','jaringan']],['jaringan/provinsi',['beranda','peta','jaringan']],['jaringan/jarak',['beranda','peta','jaringan']],['jaringan/beban',['beranda','peta','jaringan']],['depo/'+I.dp,['beranda','peta']],['gi/'+I.gi,['beranda','peta']]];
 const bad=[],T={};
 for(const [r,j] of R){await p.goto(PG+(r==='beranda'?'':'#'+r));await p.reload();await p.waitForTimeout(r==='peta'?2000:1200);
  const m=await p.evaluate(()=>({jejak:layar.jejak(),back:document.getElementById('ly-bar').hidden?null:document.getElementById('ly-back').getAttribute('href'),crumb:document.getElementById('ly-crumb').innerText,
@@ -27,9 +27,9 @@ ok(dobel.length===0,name+`: angka hanya di satu layar (${N.E} dan ${N.kva} di Po
 await p.goto(PG+'#peta');await p.reload();await p.waitForTimeout(2000);await p.click('#ly-map .ly-pl >> nth=0');await p.waitForTimeout(400);const j1=await p.evaluate(()=>layar.jejak().join('>'));
 await p.click(`#ly-main a[href="#gi/${I.gi}"]`);await p.waitForTimeout(400);const j2=await p.evaluate(()=>layar.jejak().join('>'));
 await p.click('#ly-back');await p.waitForTimeout(400);const r3=await p.evaluate(()=>layar.rute());
-await p.goto(PG+'#truk');await p.reload();await p.waitForTimeout(1200);await p.click(`#ly-main a[href="#pool/${I.pool}"] >> nth=0`);await p.waitForTimeout(400);
+await p.goto(PG+'#truk');await p.reload();await p.waitForTimeout(1200);const K4=await p.evaluate(t=>svTrukSemua().find(x=>x.id===t).polas[0],I.truk);await p.click(`#ly-main a.ig-pk[href="#pola/${K4}"]`);await p.waitForTimeout(400);await p.click(`#ly-main a[href="#pool/${I.pool}"] >> nth=0`);await p.waitForTimeout(400);
 await p.click(`#ly-main a[href="#truk/${I.truk}"]`);await p.waitForTimeout(400);const j4=await p.evaluate(()=>layar.jejak().join('>'));
-ok(j1==='beranda>peta'&&j2==='beranda>peta>pool/'+I.pool&&r3==='pool/'+I.pool&&j4===`beranda>survei>truk>pool/${I.pool}`,name+`: jejak mengikuti jalur (${j1} · ${j2}); Kembali kembali ke Pool; Truk tersurvei → pool pola → kartu truk → detail: ${j4}`);
+ok(j1==='beranda>peta'&&j2==='beranda>peta>pool/'+I.pool&&r3==='pool/'+I.pool&&j4===`beranda>survei>truk>pola/${K4}>pool/${I.pool}`,name+`: jejak mengikuti jalur (${j1} · ${j2}); Kembali kembali ke Pool; Truk tersurvei → pool pola → kartu truk → detail: ${j4}`);
 /* tautan lama */
 for(const [h,r] of [['#pool/'+I.pool+'/truk','pool/'+I.pool],['#mon','peta'],['#rek','survei'],['#hasil','survei'],['#rfp','peta'],['#grid','peta']]){await p.goto(PG+h);await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate(()=>layar.rute())===r&&await p.evaluate(()=>!document.getElementById('ly').hidden),name+`: tautan lama ${h} mendarat di ${r}`)}
 await p.goto(PG+'#entri');await p.reload();await p.waitForTimeout(2500);
