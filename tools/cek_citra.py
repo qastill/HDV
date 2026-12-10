@@ -111,6 +111,9 @@ def hapus(sumber):
     baru = [{**{k: d.get(k, '') for k in kol[:9]}, 'hasil': d['cs'], 'catatan': d.get('csc', '')} for d in buang]
     w = csv.DictWriter(open(HAPUS, 'w', encoding='utf-8', newline=''), fieldnames=kol); w.writeheader(); w.writerows(lama + baru)
     D['DP'] = [d for d in D['DP'] if d not in buang]
+    if 'KAB' in D:                                       # pilihan saringan kota: hanya yang masih punya depo atau gardu induk
+        pakai = {d.get('kab') for d in D['DP']} | {g.get('kab') for g in D['GI']}
+        D['KAB'] = {k: v for k, v in D['KAB'].items() if k in pakai}
     out = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     open(HTML, 'w', encoding='utf-8').write(s[:m.start(2)] + out + s[m.end(2):])
     print('dihapus:', len(buang), '| sisa depo:', len(D['DP']))

@@ -15,7 +15,9 @@ const P=await p.evaluate(()=>{const F=Object.values(D.SV).filter(e=>e.k==='f2'&&
   dasar:A.filter(t=>(t.dy||[]).length).every(t=>t.dy.every(h=>!h.parkir||h.parkir==='A')&&new Set(t.dy.flatMap(h=>(h.trips||[]).filter(x=>x.keg==='2').map(x=>x.ke))).size<=1),ada:A.filter(t=>(t.dy||[]).length).length,id:(A.find(t=>(t.dy||[]).length)||{}).id}});
 ok(P.n===52&&P.q===52&&P.asal===10&&P.pol==='Q'&&P.dasar&&P.ada===8,name+`: Pool NKLBA satu pola, quasi-shuttle (${P.q} dari ${P.n} truk); ${P.asal} truk yang di rekap berkode regional tetap tercatat kode asalnya, dan ${P.ada} yang punya diary memang pulang ke pool tiap malam dengan satu tujuan bongkar`);
 await buka('truk');let t=await teks();
-ok(new RegExp('Quasi-shuttle\\s*'+P.nq+' truk').test(t)&&/Regional multi-tujuan\s*belum ada data/.test(t)&&!/jarak jauh|long haul/i.test(t),name+`: Truk tersurvei → Quasi-shuttle ${P.nq} truk, Regional multi-tujuan belum ada data, tanpa istilah "jarak jauh"`);
+/* sejak rekap kedua (2 pool baru) pola dihitung lintas pool dan pola regional sudah punya truk: angkanya dihitung ulang dari data */
+const PS=await p.evaluate(()=>{const T=svTrukSemua(),h=k=>T.filter(t=>(t.polas||[]).includes(k)).length;return{q:h('Q'),r:h('R'),pl:[...new Set(T.map(t=>t.pool))].sort().join(),n:T.length}});
+ok(new RegExp('Quasi-shuttle\\s*'+PS.q+' truk').test(t)&&new RegExp('Regional multi-tujuan\\s*'+PS.r+' truk').test(t)&&PS.r>0&&PS.q>P.nq&&PS.pl==='NKLBA,NKLBB,NKLBC'&&t.includes(PS.n+' dari 500 truk')&&!/jarak jauh|long haul/i.test(t),name+`: Truk tersurvei (${PS.n} truk, pool ${PS.pl}) → Quasi-shuttle ${PS.q} truk, Regional multi-tujuan ${PS.r} truk, tanpa istilah "jarak jauh"`);
 await buka('truk/'+P.id);t=await teks();ok(/Dasar penetapan pola\s*Di rekap berkode regional/.test(t)&&/Quasi-shuttle/.test(t),name+`: detail truk ${P.id} menampilkan dasar penetapan pola`);
 // 2. pintu dari Peta, lalu menu Depo dan gardu nasional
 await buka('peta');await p.$eval('#ly-ring a[href="#jaringan"]',e=>e.click());await p.waitForTimeout(600);
