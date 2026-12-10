@@ -13,8 +13,8 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 | Pertanyaan RFP | Layar |
 |---|---|
 | ① Bagaimana truk beroperasi? | **Truk tersurvei** (statistik per pola operasi: pelabuhan, quasi-shuttle, regional, dibuka dari angka capaian truk di Survei; tiap pola berisi pintu ke pool tersurvei yang menjalankannya) dan **Detail truk** (per truk, diary 7 hari sebagai infografik) |
-| ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** (analisa depo ↔ gardu induk), **Gardu tumpuan depo**, **Detail depo** |
-| ③ Berapa kapasitas gardu induk? | **Gardu induk** |
+| ② Di mana depo, seberapa dekat ke gardu induk? | **Peta** (analisa depo ↔ gardu induk), **Depo dan gardu nasional** (rekap per provinsi, jarak depo ke gardu), **Gardu tumpuan depo**, **Detail depo** |
+| ③ Berapa kapasitas gardu induk? | **Gardu induk**, **Kapasitas dan beban gardu induk** (nasional, per sistem kelistrikan) |
 | ④ Kapan ngecas paling efektif, berapa daya bila 100% truk listrik? | **Pool** (juga profil pool dari formulir F1/F2, kelistrikan pool, temuan kunci, dan saran) |
 
 ```
@@ -24,7 +24,11 @@ Beranda ─┬─ Survei diary truk ── Truk tersurvei (statistik per pola) �
          └─ Peta depo dan gardu induk ─┬─ logo pool → Pool
                                        ├─ kotak gardu induk → kartu (beban, kuota, garis ke depo tumpuannya) → Gardu induk
                                        ├─ titik depo → kartu (GI terdekat, jarak, kuota, kebutuhan daya; garis ke GI) → Detail depo
-                                       └─ Ringkasan tampilan ── Gardu tumpuan depo ── Gardu induk ── Detail depo
+                                       └─ Ringkasan tampilan ─┬─ Gardu tumpuan depo ── Gardu induk ── Detail depo
+                                                              └─ Depo dan gardu nasional ─┬─ Rekap per provinsi ── Detail depo / Gardu induk
+                                                                                          ├─ Jarak depo ke gardu ── Detail depo
+                                                                                          ├─ Kapasitas dan beban gardu induk ── Gardu induk
+                                                                                          └─ Gardu tumpuan depo
 ```
 
 Aturannya:
@@ -54,6 +58,10 @@ Aturannya:
   - Jalur transmisi diwarnai per kV, dan gardu distribusi 20 kV bisa dinyalakan.
   - Kotak **Di tampilan ini** berubah saat peta digeser. Isinya: jumlah depo, median jarak ke GI, hitungan kuota, GI tumpuan terbanyak, tombol lompat wilayah, dan pintu **Gardu tumpuan depo**.
   - Layar **Gardu tumpuan depo** berisi 65 GI yang menjadi gardu terdekat depo, diurutkan dari depo terbanyak dan bisa disaring per kuota. Layar **Gardu induk** mendaftar depo yang bertumpu padanya. **Detail depo** berisi kesimpulan, kebutuhan daya dan energi bila 50 truk listrik, sisa kuota GI, GI alternatif, gardu distribusi, dan penyulang terdekat.
+  - Layar **Depo dan gardu nasional** (pintu di kotak ringkasan peta) memuat data nasional yang diminta RFP, dihitung dari data yang sama dengan peta:
+    - **Rekap per provinsi**: 34 provinsi. Tiap baris berisi jumlah depo, jumlah gardu induk, dan kapasitas MVA. Bila dibuka: data beban gardu, tiga gardu terbesar, median dan jarak terjauh depo ke gardu induk, serta daftar depo provinsi itu.
+    - **Jarak depo ke gardu**: jarak ke gardu induk (tegangan tinggi) untuk 114 depo dan jarak ke titik 20 kV (tegangan menengah) terdekat, masing-masing dikelompokkan per jarak, plus tabel statistik. Titik 20 kV diukur dua tingkat: gardu distribusi terdekat bila lokasinya terdata (25 depo), selain itu rel 20 kV di gardu induk terdekat (89 depo). Layar menyebut tingkat mana yang dipakai.
+    - **Kapasitas dan beban gardu induk**: kapasitas per sistem kelistrikan (14 sistem), kelompok beban puncak untuk 172 gardu yang datanya ada, perbandingan siang dan malam, plus tabel statistik.
   - Nama depo dan nama perusahaan tidak ditampilkan; depo disebut dengan kodenya (`DEPO-001`).
 - Depo yang belum disurvei tetap tampil di peta. Koordinat pool tidak dimuat (rahasia), jadi logo pool diletakkan di samping gardu induk terdekatnya.
 
@@ -83,7 +91,7 @@ Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir 
 | `tools/gabung_gardu_gi.py` | Menambahkan ringkasan gardu distribusi 20 kV per gardu induk (jumlah, kapasitas, sebaran beban, beban siang dan malam) ke data yang tertanam di halaman. |
 | `tools/gabung_amr.py` | Menambahkan profil beban 15 menit tiap trafo gardu induk dari rekaman meter (`combined.xlsx`). Kode gardu di berkas meter dicocokkan ke gardu induk di peta (kode GL, kode GI, atau tabel `PETA` di skrip); hanya jam yang disimpan, tanpa tanggal. Meter yang kosong, macet, atau titiknya kurang dari 80% dibuang. |
 | `tools/kota_gi.py` | Menambahkan kota/kabupaten tiap gardu induk yang punya beban harian (kolom CITY lembar GARDU INDUK berkas `DATA GI DAN TRAFO.xlsx`) sebagai saringan kota di tab Profil Beban Gardu. |
-| `tools/impor_rekap.py` | Mengimpor rekap survei lapangan (Excel F1–F3 per regional) ke data tertanam (D.SV) sehingga langsung dihitung di Hasil Survei. Kode pool P01… diberi kode web N+wilayah+huruf (Kalimantan Barat P01 → **NKLBA**), kode asal disimpan. Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) tidak dimuat; koordinat hanya untuk menghitung GI 20 kV terdekat. Pakai: `python3 -I tools/impor_rekap.py "Rekap ….xlsx" KLB --op-besar=P01` (`--op-besar` = kode pool rekap milik operator besar, karena rekap belum punya kolomnya). |
+| `tools/impor_rekap.py` | Mengimpor rekap survei lapangan (Excel F1–F3 per regional) ke data tertanam (D.SV) sehingga langsung dihitung di Hasil Survei. Kode pool P01… diberi kode web N+wilayah+huruf (Kalimantan Barat P01 → **NKLBA**), kode asal disimpan. Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) tidak dimuat; koordinat hanya untuk menghitung GI 20 kV terdekat. Pakai: `python3 -I tools/impor_rekap.py "Rekap ….xlsx" KLB --op-besar=P01` (`--op-besar` = kode pool rekap milik operator besar, karena rekap belum punya kolomnya). **Pola operasi** tiap truk diperiksa terhadap diary: truk yang di rekap berkode regional (R) tetapi tiap malam yang tercatat parkir di pool dan bongkarnya di paling banyak satu tujuan tetap ditetapkan quasi-shuttle (Q), sesuai kategori RFP; kode asalnya disimpan di `pola_asal` dan ditampilkan di Detail truk. Truk berkode R tanpa diary mengikuti truk berdiary dengan rute tujuan yang sama. |
 | `tools/gi_pontianak.py` | Memperbarui kapasitas/jumlah trafo GI 150/20 kV sekitar Pontianak sesuai tabel PLN (Sei Raya 3×60, Siantan 2×60, Cendana 30, Kota Baru 30+30+60, Senggiring/Mempawah 30+30+60 MVA) dan menambahkan GI Senggiring. |
 | `tools/pulihkan_grid.py` | Memuat lagi data analisa grid tambahan (penyulang, beban harian trafo, gardu distribusi per GI, rekaman 15 menit, kota GI) dari versi halaman sebelum penyederhanaan. |
 | `tools/seragam_gi.py` | Menyeragamkan nama dan sistem gardu induk, dan menyamakan nama/kapasitas GI di data depo dengan data GI. Aman dijalankan berulang. |

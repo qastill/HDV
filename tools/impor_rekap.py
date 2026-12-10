@@ -8,6 +8,9 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
   koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat.
 - Profil truk F2 ikut dimuat (merek & tipe, kapasitas, sumbu, JBB, rute utama, GPS) untuk menu Detail Truk;
   data sopir, enumerator, dan catatan tidak diambil.
+- Kode pola R di lembar F2 diuji terhadap diary (lihat `tetapkan_pola`): truk yang pulang ke pool tiap malam dan
+  hanya membongkar di satu tujuan tetap adalah quasi-shuttle menurut definisi RFP, berapa pun jaraknya.
+  Kode asal disimpan di `pola_asal`.
 - Aman dijalankan ulang: entri dari wilayah yang sama diganti.
 - Kolom tol di "F3 Singgah" (judul diawali "Lewat tol" → Y/T, dan "Ruas" → ruas/gerbang) ikut dimuat bila ada;
   rekap tanpa kolom itu tetap bisa diimpor (tol = belum dicatat).
@@ -83,6 +86,43 @@ def kol(r, awal):
 def pola(v):
     v = str(v or '').strip().lower()
     return POLA.get(v) or POLA.get(v.split('/')[0]) or (POLA.get(v[:1]) if v else None)
+
+
+def tetapkan_pola(SV, awal):
+    """Uji kode pola R (regional) di lembar F2 terhadap diary F3, memakai definisi RFP.
+
+    RFP membedakan quasi-shuttle (ulang-alik rute tetap dari satu pangkalan) dari
+    "regional multi-destination operation" (banyak tujuan, lintas wilayah). Jarak saja bukan pembeda.
+    Truk berkode R ditetapkan sebagai Q bila diary-nya menunjukkan SEMUA hal berikut:
+      1. tiap malam tercatat parkir di pool (A), tidak pernah bermalam di luar;
+      2. sepanjang minggu hanya membongkar di satu tujuan tetap.
+    Truk berkode R tanpa diary mengikuti truk ber-diary dengan tujuan rute utama (F2) yang sama.
+    Kode asal dari rekap disimpan di isian `pola_asal` supaya perubahan bisa ditelusuri.
+    """
+    hari = {}
+    for v in SV.values():
+        if v['k'] == 'f3' and v['pool'].startswith(awal):
+            hari.setdefault(v['id'].split(':')[0], []).append(v['data'])
+    f2 = [v for v in SV.values() if v['k'] == 'f2' and v['pool'].startswith(awal) and v['data'].get('pola') == 'R']
+    hasil = {}
+    for v in f2:
+        H = [h for h in hari.get(v['id'], []) if h.get('status') == 'J']
+        if not H:
+            continue
+        pulang = all(h.get('parkir') == 'A' for h in hari[v['id']])
+        tujuan = {t.get('ke') for h in H for t in h.get('trips', []) if t.get('keg') == '2' and t.get('ke')}
+        hasil[v['id']] = pulang and len(tujuan) <= 1
+    rute = {}
+    for v in f2:
+        if v['id'] in hasil:
+            rute.setdefault((v['pool'], v['data'].get('rute_tujuan')), []).append(hasil[v['id']])
+    n = 0
+    for v in f2:
+        r = rute.get((v['pool'], v['data'].get('rute_tujuan')))
+        if hasil.get(v['id'], bool(r) and all(r)):
+            v['data']['pola'], v['data']['pola_asal'] = 'Q', 'R'
+            n += 1
+    return n
 
 
 def main(xlsx, wil='KLB', op_besar=()):
@@ -171,10 +211,11 @@ def main(xlsx, wil='KLB', op_besar=()):
              'kualitas': h.get('Kualitas (A/B/C)'), 'trips': [x[1] for x in sorted(trip.get((tid, hr), []), key=lambda x: x[0])]}
         SV[f'f3:{tid}:{hr}'] = {'k': 'f3', 'pool': tid.split('-')[0], 'id': f'{tid}:{hr}', 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
         nh += 1
+    npola = tetapkan_pola(SV, 'N' + wil)
     D['SV'] = SV
     s = s[:m.start(2)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
     open(HTML, 'w', encoding='utf-8').write(s)
-    print(f'{len(peta)} pool, {len(truk)} truk, {nh} hari diary, {sum(len(v) for v in trip.values())} singgah dimuat ({peta}).')
+    print(f'{len(peta)} pool, {len(truk)} truk, {nh} hari diary, {sum(len(v) for v in trip.values())} singgah dimuat ({peta}).' + (f' {npola} truk berkode R ditetapkan quasi-shuttle (pulang ke pool tiap malam, satu tujuan bongkar tetap).' if npola else ''))
 
 
 if __name__ == '__main__':

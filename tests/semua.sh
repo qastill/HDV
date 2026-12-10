@@ -8,7 +8,7 @@ uji(){ local nama=$1; shift; local out; out=$(env "$@" node "$nama" 2>&1); local
 node middleware.mjs >/dev/null 2>&1 && echo "middleware.mjs                lolos" || { echo "middleware.mjs                GAGAL"; gagal=1; }
 uji 16-tanpa-cache-cdn.js X=1               # API survei tidak boleh disimpan CDN
 mulai X=1                                   # server bersih: keadaan tanpa entri
-for t in 17-unduh 10-kata 01-dasar 06-satu-layar; do uji $t.js X=1; done   # layar alur (tampilan utama)
+for t in 17-unduh 10-kata 01-dasar 06-satu-layar 21-nasional; do uji $t.js X=1; done   # layar alur (tampilan utama)
 for t in 09-kuota 02-peta; do uji $t.js X=1 ENTRI=1; done                  # peta lama di mode entri lapangan
 uji 13-mulai-survei.js X=1 TANPA_IMPOR=1 ENTRI=1                 # Mulai survei dari kartu depo (mengisi data)
 mulai X=1

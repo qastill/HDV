@@ -19,6 +19,14 @@ function zip(files,type){const parts=[],cd=[];let off=0;const d=new Date(),tm=(d
  return new Blob(parts.concat(cd,[new Uint8Array(z.buffer)]),{type:type||'application/zip'})}
 
 /* ---------- lapisan peta: [kunci ≤10 huruf, keterangan, jenis C|N, panjang, desimal, pengambil nilai] ---------- */
+/* titik tegangan menengah (20 kV) terdekat tiap depo: gardu distribusi bila datanya ada; selain itu rel 20 kV di gardu induk terdekat
+   yang punya sisi 20 kV (jaringan 20 kV berpangkal di sana). Dipakai layar alur (layar.js) dan unduhan. */
+const HAV=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const T20=new Map();let G20=null;
+window.titik20=d=>{if(T20.has(d.id))return T20.get(d.id);let o=null;
+ if(d.gd_jarak_m!=null)o={j:'gd',jenis:'Gardu distribusi',km:d.gd_jarak_m/1000,n:d.gd_nama||''};
+ else if(d.lat!=null&&d.lon!=null){G20=G20||D.GI.filter(g=>g.lat!=null&&g.lon!=null&&/\/(20|25)$/.test(g.v||''));let b=null,m=Infinity;G20.forEach(g=>{const k=HAV(d.lat,d.lon,g.lat,g.lon);if(k<m){m=k;b=g}});if(b)o={j:'gi',jenis:'Rel 20 kV gardu induk',km:m,n:b.n,g:b}}
+ T20.set(d.id,o);return o};
 const r1=v=>v==null||v===''||isNaN(v)?null:Math.round(v*10)/10,r2=v=>v==null||v===''||isNaN(v)?null:Math.round(v*100)/100;
 function lapisan(){const kd=k=>typeof KD!=='undefined'&&KD[k]?KD[k][1]:'',kq=k=>typeof KQ!=='undefined'&&KQ[k]?KQ[k][1]:'',P=D.DP;
  return[
@@ -29,6 +37,7 @@ function lapisan(){const kd=k=>typeof KD!=='undefined'&&KD[k]?KD[k][1]:'',kq=k=>
   ['gi_mva','Kapasitas trafo gardu induk (MVA)','N',9,1,d=>r1(d.gi_cap||d.gi_mva)],['gi_beban','Beban puncak gardu induk (%)','N',7,1,d=>r1(d.gi_ld)],['gi_siang','Beban puncak siang (%)','N',7,1,d=>r1(d.gi_ps)],['gi_malam','Beban puncak malam (%)','N',7,1,d=>r1(d.gi_pm)],
   ['gi_sisa80','Sisa kapasitas GI sampai batas 80% (MVA)','N',9,1,d=>r1(d.gi_s80)],['kuota','Kecukupan kuota GI untuk 50 truk listrik','C',26,0,d=>d.q?kd(d.q.k):''],['butuh_mva','Kebutuhan daya 50 truk listrik (MVA)','N',8,2,d=>d.q?r2(d.q.me):null],['kesiapan','Kesiapan sambungan (A/B/C; N = belum dinilai)','C',2,0,d=>d.siap],
   ['gd_nama','Gardu distribusi 20 kV terdekat','C',32,0,d=>d.gd_nama],['gd_m','Jarak ke gardu distribusi (m)','N',8,0,d=>d.gd_jarak_m],['gd_kva','Kapasitas gardu distribusi (kVA)','N',9,0,d=>d.gd_kva],['gd_beban','Beban gardu distribusi (%)','N',7,1,d=>r1(d.gd_beban_pct)],
+  ['tm_jenis','Titik 20 kV terdekat: jenis','C',24,0,d=>(titik20(d)||{}).jenis],['tm_nama','Titik 20 kV terdekat: nama','C',45,0,d=>(titik20(d)||{}).n],['tm_km','Jarak ke titik 20 kV terdekat (km)','N',9,2,d=>r2((titik20(d)||{}).km)],
   ['penyulang','Penyulang 20 kV','C',32,0,d=>d.penyulang],['gi_pemasok','Gardu induk pemasok penyulang','C',45,0,d=>d.gi_nama],['sumber','Sumber lokasi depo','C',24,0,d=>d.sumber]]},
  {nama:'gardu_induk',judul:'Gardu induk (tegangan tinggi)',tipe:'titik',baris:D.GI,xy:g=>[g.lon,g.lat],kol:[
   ['id','Kode gardu induk','C',14,0,g=>g.id],['nama','Nama gardu induk','C',50,0,g=>g.n],['kv','Tegangan (kV)','C',12,0,g=>g.v],['mva','Kapasitas trafo (MVA)','N',9,1,g=>r1(g.cap||g.mva)],['n_trafo','Jumlah trafo','N',4,0,g=>g.ntr||g.tr],

@@ -4,9 +4,10 @@ const {chromium}=require('playwright');const auto=require('./auto.js');const U=(
  /* layar alur (tampilan utama): semua layar, tiap pool, tiap truk, tiap gardu induk, keterangan peta, kartu depo */
  await p.goto(U);await p.waitForTimeout(3000);
  const H0=await p.evaluate(async()=>{const RE=/Jawa Barat|Jabar|JABAR|2022|ndikatif|divalidasi|di luar cakupan|anpa data beban|di antaranya punya|[Pp]ertamina/g,H=[];const NAMA=D.GI.map(g=>g.n).filter(n=>/Jabar|Jawa Barat/.test(n));const scan=(k,t)=>{NAMA.forEach(n=>{t=t.split(n).join('')});let m;RE.lastIndex=0;while((m=RE.exec(t)))H.push(k+': …'+t.slice(Math.max(0,m.index-50),m.index+60).replace(/\s+/g,' ')+'…')};
-  const R=['','unduh','analisa','survei','truk',...svLaporan().P.flatMap(a=>['pool/'+a.pool,'pool/'+a.pool+'/truk']),...svTrukSemua().map(t=>'truk/'+t.id),...D.GI.map(g=>'gi/'+g.id),'gardu',...D.DP.map(d=>'depo/'+d.id),'peta'];
+  const R=['','unduh','analisa','survei','truk',...svLaporan().P.flatMap(a=>['pool/'+a.pool,'pool/'+a.pool+'/truk']),...svTrukSemua().map(t=>'truk/'+t.id),...D.GI.map(g=>'gi/'+g.id),'gardu','jaringan','jaringan/provinsi','jaringan/jarak','jaringan/beban',...D.DP.map(d=>'depo/'+d.id),'peta'];
   /* tahun buat truk (isian F2, ditandai data-thn) adalah data kendaraan, bukan tahun data: hanya elemen itu yang dikecualikan */
-  for(const r of R){location.hash=r;layar.tampil();document.querySelectorAll('#ly [data-thn]').forEach(e=>e.hidden=true);scan('#'+r,document.getElementById('ly').innerText+' '+document.title)}
+  /* nama provinsi di judul baris Rekap per provinsi (ditandai data-lok) adalah data lokasi, bukan kalimat: hanya elemen itu yang dikecualikan; isi tiap baris dibuka dan ikut diperiksa */
+  for(const r of R){location.hash=r;layar.tampil();document.querySelectorAll('#ly-main details').forEach(e=>e.open=true);document.querySelectorAll('#ly [data-thn],#ly [data-lok]').forEach(e=>e.hidden=true);scan('#'+r,document.getElementById('ly').innerText+' '+document.title)}
   await new Promise(r=>setTimeout(r,1500));scan('legenda',document.getElementById('ly-leg').innerText);
   scan('ringkasan peta',document.getElementById('ly-ring').innerText);
   layar.peta().eachLayer(l=>{if(l.getPopup&&l.getPopup()){const c=l.getPopup().getContent();scan('kartu peta',String(typeof c==='function'?c(l):c).replace(/<[^>]+>/g,' '))}});

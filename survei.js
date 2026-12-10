@@ -3,7 +3,7 @@
 (function(){'use strict';
 const API='/api/survey',LS='pantau-hdv-survei',SNAP=LS+'-snap';
 const KOM=['Bahan pangan','Hasil pertanian/perkebunan','Kargo umum/kontainer','Kimia','Elektronik','Kendaraan & suku cadang','Tekstil','Energi & tambang','FMCG','Lainnya'];
-const POLA4={P:'Pelabuhan',Q:'Quasi-shuttle',R:'Regional/jarak jauh',L:'Lainnya'},PARK={A:'Pool',B:'Lokasi pelanggan/tujuan',C:'Rest area/SPBU',D:'Rumah sopir',E:'Lainnya'};
+const POLA4={P:'Pelabuhan',Q:'Quasi-shuttle',R:'Regional multi-tujuan',L:'Lainnya'},PARK={A:'Pool',B:'Lokasi pelanggan/tujuan',C:'Rest area/SPBU',D:'Rumah sopir',E:'Lainnya'};
 const KEG=['Muat','Bongkar','Isi BBM','Istirahat/makan','Antre/menunggu','Kembali ke pool','Perbaikan','Ganti sopir/shift','Lainnya'];
 const o=(obj)=>Object.entries(obj).map(([v,l])=>[v,v+' · '+l]),YT=[['Y','Ya'],['T','Tidak']],nl=(a)=>a.map((l,i)=>[String(i+1),(i+1)+' · '+l]);
 const f=(k,l,t,opt,w)=>({k,l,t:t||'text',o:opt,w});const SH={b:'Berangkat',dari:'Dari',ke:'Ke',t:'Tiba',odo:'Odometer (km)',keg:'Kegiatan',lama:'Lama (menit)',bbm:'BBM (liter)',muat:'Muatan',sopir:'Sopir',sumber:'Sumber',cat:'Catatan'};
