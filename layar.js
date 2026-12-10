@@ -147,7 +147,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  <p class="ds-ket">Ketuk tiap poin untuk penjelasannya.</p>
  ${daftarPoin([['A. Identitas',[['pool','Nama pool',esc(nm),'Nama pool disusun dari lokasi pool dan asal rute truk-truknya. Nama perusahaan, alamat, dan koordinat pool dirahasiakan (formulir pool F1 bagian E).'],
    ['laporan','Kode survei',esc(id),`Kode pool di formulir lapangan. Nomor setiap truk pool ini diawali kode ini, misalnya ${esc(id)}-001.`],
-   ['pin','Lokasi',a.kab||a.prov?`${esc(a.kab||'')}${a.prov?`${a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kabupaten/kota dan provinsi pool, dari formulir pool (F1).'],
+   ['pin','Lokasi',a.kw||a.kab||a.prov?`${esc([a.kw,a.kab].filter(Boolean).join(' · '))}${a.prov?`${a.kw||a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kawasan, kabupaten/kota, dan provinsi pool, dari formulir pool (F1). Alamat dan koordinat pool tidak ditampilkan.'],
    ['gedung','Bidang bisnis',esc(BISNIS[a.usaha]||USAHA[a.usaha]||a.usaha||'')||isiA(),'Jenis usaha pengelola pool menurut wawancara (F1): pemilik barang yang mengangkut muatannya sendiri, jasa angkutan (3PL), atau forwarder.'],
    ['kom','Komoditas',esc((a.kom||[]).join(', '))||isiA(),'Jenis barang yang paling sering diangkut truk pool ini (F1).'],
    ['bendera','Operator logistik besar',a.ob?'Ya':'Tidak','Penilaian surveyor di formulir pool (F1): apakah pengelola termasuk operator logistik besar.']]],
@@ -232,7 +232,8 @@ const BISNIS={pemilik:'Pemilik barang, mengangkut muatannya sendiri','3pl':'Jasa
 /* nama pool: nama dari daftar pool, atau lokasi asal rute utama truk-truknya; nama perusahaan tidak pernah ditampilkan */
 const namaPool=id=>{const Lp=lap(),a=Lp&&Lp.P.find(x=>x.pool===id),n={};let tot=0;truk().forEach(t=>{if(t.pool!==id)return;const r=String((t.x||{}).rute_asal||'').trim();if(r){n[r]=(n[r]||0)+1;tot++}});
  const [r,c]=Object.entries(n).sort((x,y)=>y[1]-x[1])[0]||[],lab=a&&a.lab&&!/^Pool (di|baru)\b/i.test(a.lab)?a.lab:'';
- let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();return /^pool\b/i.test(s)?s:'Pool '+s};
+ let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();
+ /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;return /^pool\b/i.test(s)?s:'Pool '+s};
 const inisial=s=>{const w=String(s).replace(/^Pool\s+/i,'').replace(/^di\s+/i,'').split(/[\s/(),–-]+/).filter(x=>/^[A-Za-z0-9]/.test(x));return ((w[0]||'P')[0]+((w[1]||'')[0]||'')).toUpperCase()};
 const urutTruk=pid=>truk().filter(t=>t.pool===pid).sort((a,b)=>(b.kmMax??-1)-(a.kmMax??-1)||a.id.localeCompare(b.id,'id',{numeric:true}));
 const jangkau=()=>{const L=lap(),as=(L&&L.as)||{kwh:1.2,bat:450};return {as,rng:as.bat/as.kwh}};
@@ -561,9 +562,9 @@ function petaBuat(){if(MAP||!window.L)return;MAP=L.map('ly-map',{zoomControl:tru
  depoPeta().forEach(d=>{const k=kelasD(d);MK[d.id]=L.marker([d.lat,d.lon],{icon:ikonD(k),title:'Depo '+d.id,keyboard:false,zIndexOffset:500})
    .bindPopup(m=>{/* tinggi kartu mengikuti tinggi peta (ponsel): isinya bisa digulir, kepalanya tidak tertutup ringkasan */const o=m.getPopup().options,hp=matchMedia('(max-width:640px)').matches;o.maxHeight=Math.max(200,MAP.getSize().y-(hp?132:40));o.autoPanPaddingTopLeft=L.point(8,hp?58:8);return popDP(d)},{maxWidth:300,minWidth:250}).on('popupopen',()=>garisDP(d)).on('popupclose',()=>GARIS.clearLayers());MK[d.id]._k=k});
  petaPool();MAP.fitBounds(semua(),{padding:[10,10]});MAP.on('moveend',()=>{MAP.getContainer().classList.toggle('jauh',MAP.getZoom()<8);legenda();ringkas()})}
-function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap();(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;
+function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap(),ke={};(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;/* beberapa pool dengan gardu induk yang sama disusun ke bawah, tidak bertumpuk */const i=ke[g.id]=(ke[g.id]||0)+1;
  /* koordinat pool tidak dimuat (rahasia): logo diletakkan di samping gardu induk terdekatnya */
- PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
+ PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null,iconAnchor:[0,-(i-1)*30]}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
 /* menyamakan isi peta dengan saringan: lapisan, kelas yang dimatikan di keterangan, wilayah, dan warna depo */
 function segar(){if(!MAP)return;const T=new Set(WILAYAH||KOTA?D.DP.filter(d=>diWil(d)).map(d=>d.gi_id):[]);
  depoPeta().forEach(d=>{const m=MK[d.id];if(!m)return;const k=kelasD(d);if(m._k!==k){m._k=k;m.setIcon(ikonD(k))}sak(m,!!LAPIS.depo&&!MATI['d'+k]&&diWil(d))});

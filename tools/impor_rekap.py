@@ -5,7 +5,8 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
 - Kode pool di rekap (P01 … P10) diberi kode web yang sah untuk server survei: N + 3 huruf wilayah +
   huruf urut (mis. Kalimantan Barat P01 → NKLBA). Kode asal disimpan di isian `kode_asal`.
 - Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) TIDAK ikut dimuat;
-  koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat.
+  koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat. Nama perusahaan yang terbawa ke
+  diary (kolom Dari/Ke, lokasi parkir, rute utama) diganti "Pool". Plat nomor tidak dimuat.
 - Profil truk F2 ikut dimuat (merek & tipe, kapasitas, sumbu, JBB, rute utama, GPS) untuk menu Detail Truk;
   data sopir, enumerator, dan catatan tidak diambil.
 - Kode pola R di lembar F2 diuji terhadap diary (lihat `tetapkan_pola`): truk yang pulang ke pool tiap malam dan
@@ -15,7 +16,15 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
 - Kolom tol di "F3 Singgah" (judul diawali "Lewat tol" → Y/T, dan "Ruas" → ruas/gerbang) ikut dimuat bila ada;
   rekap tanpa kolom itu tetap bisa diimpor (tol = belum dicatat).
 
-Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02]
+- Rekap susulan yang kode pool-nya mulai lagi dari P01 padahal pool-nya lain: pakai --geser=N. Kode pool
+  digeser N urutan (--geser=1: P01 → huruf B, P02 → huruf C) dan hanya pool di berkas itu yang diganti;
+  pool lain di wilayah yang sama tidak disentuh.
+- --kawasan="Ambawang, ruas Siantan–Tayan": kawasan (setingkat kecamatan/ruas jalan, bukan alamat) untuk semua pool
+  di berkas itu; bagian sebelum koma ditambahkan ke nama pool di layar, mis. "Pool Pontianak (Ambawang)".
+- Urutan kolom bebas (dibaca menurut judul). Judul yang berubah antarversi rekap dicocokkan dari awalannya
+  ("Lama bongkar/muat…", "Muatan…").
+
+Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02] [--geser=N] [--kawasan="…"]
         (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat.
          --op-besar = kode pool di rekap yang milik operator logistik/forwarder besar; rekap belum punya
          kolomnya. Bila lembar F1 punya kolom "Operator besar" (Ya/Tidak), kolom itu yang dipakai.)
@@ -83,6 +92,18 @@ def kol(r, awal):
     return next((v for k, v in r.items() if k.lower().startswith(awal) and v not in (None, '')), None)
 
 
+def penyamar(F1):
+    """Nama perusahaan (rahasia F1) yang terbawa ke diary, mis. "Pool PT Anu Jaya, Kota", diganti "Pool"."""
+    kunci = set()
+    for f in F1:
+        for k, v in f.items():
+            if k.lower().startswith('perusahaan') and v:
+                v = re.sub(r'^\s*(pt|cv|ud|pd)\.?\s+', '', str(v), flags=re.I).strip().lower()
+                if len(v) >= 5:
+                    kunci.add(v)
+    return lambda t: 'Pool' if isinstance(t, str) and any(k in t.lower() for k in kunci) else t
+
+
 def pola(v):
     v = str(v or '').strip().lower()
     return POLA.get(v) or POLA.get(v.split('/')[0]) or (POLA.get(v[:1]) if v else None)
@@ -125,7 +146,7 @@ def tetapkan_pola(SV, awal):
     return n
 
 
-def main(xlsx, wil='KLB', op_besar=()):
+def main(xlsx, wil='KLB', op_besar=(), geser=0, kawasan=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -133,16 +154,15 @@ def main(xlsx, wil='KLB', op_besar=()):
     warnings.simplefilter('ignore')
     wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
     ts = int(datetime.datetime.now().timestamp() * 1000)
-    SV = {k: v for k, v in (D.get('SV') or {}).items() if not v['pool'].startswith('N' + wil)}
-    peta = {}
-    for f in baris(wb['F1 Pool']):
-        if not f.get('Nama pool') and not f.get('Truk terdaftar (F2)'):
-            continue
-        n = int(re.sub(r'\D', '', f['Kode pool']) or 0)
-        pid = 'N' + wil + HURUF[n - 1]
-        peta[f['Kode pool']] = pid
+    F1 = [f for f in baris(wb['F1 Pool']) if f.get('Nama pool') or f.get('Truk terdaftar (F2)')]
+    peta = {f['Kode pool']: 'N' + wil + HURUF[int(re.sub(r'\D', '', f['Kode pool']) or 0) - 1 + geser] for f in F1}
+    # tanpa --geser: seluruh entri wilayah diganti; dengan --geser: hanya pool yang ada di berkas ini
+    SV = {k: v for k, v in (D.get('SV') or {}).items() if (v['pool'] not in peta.values() if geser else not v['pool'].startswith('N' + wil))}
+    samar = penyamar(F1)
+    for f in F1:
+        pid = peta[f['Kode pool']]
         lat, lon = num(f.get('Lat')), num(f.get('Lon'))
-        d = {'kode_asal': f['Kode pool'], 'kab': f.get('Kab/Kota'), 'prov': f.get('Provinsi'),
+        d = {'kode_asal': f['Kode pool'], 'kab': f.get('Kab/Kota'), 'kawasan': kawasan, 'prov': f.get('Provinsi'),
              'jenis_usaha': USAHA.get(str(f.get('Jenis usaha') or '').strip().lower()), 'pola': pola(f.get('Pola dominan')),
              'komoditas': [k for k in [kode(x) for x in str(f.get('Komoditas (kode)') or '').split(',')] if k],
              'parkir_unit': num(f.get('Truk parkir malam')), 'jam_operasi': f.get('Jam operasi pool'),
@@ -167,7 +187,7 @@ def main(xlsx, wil='KLB', op_besar=()):
         th = re.search(r'(19|20)\d{2}', mt)
         kap = re.search(r'\(([^()]*\d[^()]*)\)\s*$', mt)
         merek = re.sub(r'\s+', ' ', (mt[:th.start()] if th else re.sub(r'\([^()]*\)\s*$', '', mt))).strip() or None
-        rute = [str(t.get(k) or '').strip() for k in ('Asal (rute utama)', 'Tujuan (rute utama)')]
+        rute = [str(samar(t.get(k)) or '').strip() for k in ('Asal (rute utama)', 'Tujuan (rute utama)')]
         d = {'kode_asal': t['Kode truk'], 'kelas': 'H' if gvw and gvw > 12 else 'M' if gvw and gvw > 3.5 else None,
              'status': 'C' if str(t.get('Status') or '').lower().startswith('cad') else 'U', 'jenis': (t.get('Jenis (R/T)') or '')[:1] or None,
              'bodi': t.get('Bodi'), 'merek': merek, 'kap': kap.group(1).strip() if kap else None, 'sumbu': t.get('Sumbu'), 'jbb': gvw,
@@ -177,7 +197,7 @@ def main(xlsx, wil='KLB', op_besar=()):
         SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '')}}
     # armada F1: rigid dibagi MDV/HDV menurut kelas truk sampel di F2 (JBB >12 t = HDV); tractor+trailer = HDV
     for k, v in SV.items():
-        if v['k'] != 'f1' or not v['pool'].startswith('N' + wil):
+        if v['k'] != 'f1' or v['pool'] not in peta.values():
             continue
         d, pid = v['data'], v['pool']
         rg = [x['data'] for x in SV.values() if x['k'] == 'f2' and x['pool'] == pid and x['data'].get('jenis') == 'R']
@@ -192,9 +212,9 @@ def main(xlsx, wil='KLB', op_besar=()):
         tid = truk.get(r['Kode truk'])
         if not tid:
             continue
-        d = {'b': hm(r.get('Jam berangkat')), 'dari': r.get('Dari'), 'ke': r.get('Ke (tempat/kawasan/kota)'), 't': hm(r.get('Jam tiba')),
-             'odo': num(r.get('Odometer saat tiba (km)')), 'keg': kode(r.get('Kegiatan (kode)')), 'lama': num(r.get('Lama bongkar/muat (menit)')),
-             'bbm': num(r.get('Isi BBM (liter)')), 'muat': r.get('Muatan (K/S/P)'),
+        d = {'b': hm(r.get('Jam berangkat')), 'dari': samar(r.get('Dari')), 'ke': samar(r.get('Ke (tempat/kawasan/kota)')), 't': hm(r.get('Jam tiba')),
+             'odo': num(r.get('Odometer saat tiba (km)')), 'keg': kode(r.get('Kegiatan (kode)')), 'lama': num(kol(r, 'lama bongkar')),
+             'bbm': num(r.get('Isi BBM (liter)')), 'muat': kol(r, 'muatan'),
              # kolom tol (ditambahkan sejak 100 truk berikutnya; rekap lama belum punya → kosong = belum dicatat)
              'tol': YA(kol(r, 'lewat tol')), 'ruas': kol(r, 'ruas')}
         trip.setdefault((tid, int(r['Hari ke'])), []).append((int(r.get('No') or 0), {k: v for k, v in d.items() if v not in (None, '')}))
@@ -207,7 +227,7 @@ def main(xlsx, wil='KLB', op_besar=()):
         jalan = str(h.get('Truk jalan?') or '').lower().startswith('ya')
         d = {'tgl': tgl(h.get('Tanggal')), 'status': 'J' if jalan else 'T', 'alasan': None if jalan else {'libur': 'libur', 'servis': 'servis', 'tak ada order': 'order'}.get(str(h.get('Alasan tidak jalan') or '').strip().lower(), 'lain'),
              'odo_awal': num(h.get('Odometer awal hari (km)')), 'mulai': hm(h.get('Jam mulai kerja')), 'odo_akhir': num(h.get('Odometer akhir hari (km)')),
-             'tiba_parkir': hm(h.get('Jam tiba parkir malam')), 'parkir': h.get('Parkir malam (A/B/C/D)'), 'lokasi_parkir': None if h.get('Parkir malam (A/B/C/D)') == 'A' else h.get('Lokasi parkir malam'),
+             'tiba_parkir': hm(h.get('Jam tiba parkir malam')), 'parkir': h.get('Parkir malam (A/B/C/D)'), 'lokasi_parkir': None if h.get('Parkir malam (A/B/C/D)') == 'A' else samar(h.get('Lokasi parkir malam')),
              'kualitas': h.get('Kualitas (A/B/C)'), 'trips': [x[1] for x in sorted(trip.get((tid, hr), []), key=lambda x: x[0])]}
         SV[f'f3:{tid}:{hr}'] = {'k': 'f3', 'pool': tid.split('-')[0], 'id': f'{tid}:{hr}', 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
         nh += 1
@@ -219,8 +239,10 @@ def main(xlsx, wil='KLB', op_besar=()):
 
 
 if __name__ == '__main__':
-    arg = [a for a in sys.argv[1:] if not a.startswith('--op-besar=')]
+    arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+    gs = [int(a.split('=', 1)[1]) for a in sys.argv[1:] if a.startswith('--geser=')]
+    kw = [a.split('=', 1)[1].strip() for a in sys.argv[1:] if a.startswith('--kawasan=')]
     ob = [x.strip() for a in sys.argv[1:] if a.startswith('--op-besar=') for x in a.split('=', 1)[1].split(',') if x.strip()]
     if len(arg) not in (1, 2):
         sys.exit(__doc__)
-    main(arg[0], *(arg[1:2] or ['KLB']), op_besar=ob)
+    main(arg[0], *(arg[1:2] or ['KLB']), op_besar=ob, geser=gs[0] if gs else 0, kawasan=kw[0] if kw else None)
