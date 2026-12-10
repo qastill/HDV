@@ -57,7 +57,13 @@ Aturannya:
   Nama perusahaan, alamat, dan koordinat tetap dirahasiakan. Tautan lama `#pool/KODE/truk` dibuka sebagai layar Pool.
 - **Detail truk** memakai konsep yang sama:
   - **① Profil truk**: semua isian formulir F2 sebagai poin bernomor bersimbol (identitas, bahan bakar, operasi dan rute), plus pindah ke truk sebelum/sesudah atau kembali ke semua truk pool;
-  - **② Insight**: kesimpulan *Status: …* dengan *Artinya: …* dan alasannya, arti tiap status, angka kunci (bisa diketuk untuk cara hitung), yang terlihat dari diary, dan ringkasan catatan perjalanan;
+  - **② Insight**: kotak **Kesimpulan** menjawab "bisakah truk ini menjadi truk listrik?":
+    - status dan artinya dalam bahasa truk listrik: *Cocok* = bisa tanpa syarat tambahan; *Terbatas* = bisa, dengan syarat; *Belum cocok* = belum bisa bila hanya dicas di pool;
+    - gauge pemakaian baterai di hari terjauh (energi = jarak × 1,2 kWh/km, dibanding baterai 450 kWh), dengan garis batas aman 80% (± 300 km) dan penanda hari biasa (median);
+    - 7 hari catatan: batang jarak tiap hari terhadap garis batas aman dan garis isi penuh (± 375 km), plus tempat bermalam (pool / luar pool);
+    - alasan bernomor: hari terjauh dan tujuan bongkarnya, sisa cadangan, berapa hari melewati batas aman, malam di pool, dan jarak terpanjang sebelum kembali ke pool bila malamnya di luar pool;
+    - pilihan bila mau dijadikan truk listrik, dihitung dari data truk itu: baterai yang dibutuhkan agar hari terjauh ≤ 80% (dibulatkan ke 50 kWh), isi tambahan di tujuan/rute (kWh dan menit di pengisi cepat 120 kW), pengisian di tempat bermalam, atau penugasan ke rute ≤ 300 km; ditambah kelas pengisi daya di pool;
+  - lalu arti tiap status, angka kunci (bisa diketuk untuk cara hitung), yang terlihat dari diary, dan ringkasan catatan perjalanan;
   - **③ Diary 7 hari**: grafik jarak dan hari-harinya bersebelahan.
 
   Tiap hari di catatan perjalanan punya **isian lengkap formulir F3**: kepala hari, penutup hari, dan tabel semua kolom perjalanan.

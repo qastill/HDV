@@ -222,9 +222,9 @@ const panel=(no,judul,ket,isi)=>`<section class="ds-p ds-${no}" id="ds-${no}" ar
 const poin=(no,k,l,v,ket)=>`<li><details class="ds-pt"><summary><span class="ds-no">${no}</span>${ic(k)}<span class="ds-l">${esc(l)}</span><span class="ds-sep" aria-hidden="true"></span><span class="ds-v">${v}</span><span class="ly-go" aria-hidden="true">›</span></summary><p>${ket}</p></details></li>`;
 const daftarPoin=G=>{let n=0;return G.map(([j,R,ex])=>{R=R.filter(Boolean);return R.length?`${j?`<h3 class="ds-gh">${esc(j)}</h3>`:''}${ex||''}<ol class="ds-pts">${R.map(r=>poin(++n,...r)).join('')}</ol>`:''}).join('')};
 /* arti status kecocokan truk, supaya kata "cocok" tidak muncul tanpa penjelasan */
-const ARTI=[['h','Cocok','Hari terjauh memakai paling banyak 80% baterai dan truk selalu bermalam di pool. Cukup dicas di pool pada malam hari.'],
- ['k','Terbatas','Hari terjauh memakai lebih dari 80% baterai, atau truk kadang bermalam di luar pool. Perlu baterai lebih besar atau tempat mengecas di rute.'],
- ['m','Belum cocok','Hari terjauh melebihi satu kali isi baterai. Belum bisa hanya mengandalkan pengisian di pool.'],
+const ARTI=[['h','Cocok','Bisa menjadi truk listrik tanpa syarat tambahan. Hari terjauh memakai paling banyak 80% baterai dan truk selalu bermalam di pool, jadi cukup dicas di pool pada malam hari.'],
+ ['k','Terbatas','Bisa menjadi truk listrik dengan syarat. Hari terjauh memakai lebih dari 80% baterai (cadangan kurang dari 20%), atau truk kadang bermalam di luar pool. Perlu baterai lebih besar, mengecas di tujuan atau tempat bermalam, atau penugasan rute yang lebih pendek.'],
+ ['m','Belum cocok','Belum bisa menjadi truk listrik bila hanya dicas di pool. Hari terjauh melebihi satu kali isi baterai; perlu baterai lebih besar, mengecas di jalan, atau rute terjauh dialihkan.'],
  ['a','Belum ada catatan','Catatan perjalanan 7 hari truk ini belum masuk.']];
 const artiStatus=(n,on)=>`<ul class="ds-arti">${ARTI.filter(x=>n?n[x[0]]!=null:x[0]!=='a'||on==='a').map(([k,l,d])=>`<li class="st-${k}${on===k?' on':''}"><span class="ly-pill st-${k}">${l}</span>${n?`<b>${nf(n[k])} truk</b>`:''}<span>${d}</span></li>`).join('')}</ul>`;
 const BISNIS={pemilik:'Pemilik barang, mengangkut muatannya sendiri','3pl':'Jasa angkutan (3PL), mengangkut barang pihak lain',forwarder:'Forwarder, mengurus pengiriman barang pihak lain',lain:'Lainnya'};
@@ -320,9 +320,7 @@ function detailTruk(id){const t=truk().find(x=>x.id===id);if(!t)return `<h1 clas
  <nav class="ds-nav" aria-label="Truk lain di pool ini"><a href="#pool/${encodeURIComponent(t.pool)}">Semua truk ${esc(nm)}</a>${sb?`<a href="${lk(sb)}" title="Truk sebelumnya">‹ ${esc(sb.id)}</a>`:''}${sd?`<a href="${lk(sd)}" title="Truk berikutnya">${esc(sd.id)} ›</a>`:''}<span>${nf(i+1)} dari ${nf(T.length)}, urut hari terjauh</span></nav>
  <p class="ds-ket">Isian formulir truk (F2). Ketuk tiap poin untuk penjelasannya.</p>${profilTruk(t,nm)}`;
  /* ② insight truk: kesimpulan beserta alasannya, arti status, angka kunci, dan yang terlihat dari diary */
- const alasan=[t.kmMax!=null?`Hari terjauh <b>${nf(t.kmMax)} km</b>, ${nf(100*t.kmMax/rng)}% dari jangkauan satu kali isi baterai ${nf(as.bat)} kWh (± ${nf(rng)} km).`:'',
-  nM?`Bermalam di pool <b>${nf(nP)} dari ${nf(nM)}</b> malam tercatat.`:''].filter(Boolean);
- const P2=`${s?`<div class="ly-verdict st-${k}"><small class="ds-vk">Kesimpulan</small><b>Status: ${s[1]}</b><p>Artinya: ${esc(s[2])}</p>${alasan.length?`<ol class="ds-al">${alasan.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</div>`:''}
+ const P2=`${s?kesimpulanTruk(t,s,k):''}
  <section class="ly-card"><h2>Arti status truk</h2>${artiStatus(null,k)}</section>
  <section class="ly-card"><h2>Angka kunci</h2><p class="ly-sub">Ketuk poin untuk melihat cara hitungnya.</p>${daftarPoin([['',[['jalan','Jarak median per hari',nf(t.kmMed)+' km','Separuh hari jalan truk ini menempuh jarak di bawah angka ini.'],
   ['bendera','Hari terjauh',nf(t.kmMax)+' km','Jarak hari terpanjang dalam tujuh hari catatan perjalanan.'],
@@ -331,6 +329,50 @@ function detailTruk(id){const t=truk().find(x=>x.id===id);if(!t)return `<h1 clas
  <section class="ly-card"><h2>Yang terlihat dari diary</h2>${insightTruk(t)}</section>${catatanTruk(t)}`;
  const [ketD,isiD]=diary(t);
  return `<div class="ds ds-truk">${panel(1,'Profil truk','formulir truk (F2)',P1)}${panel(2,'Insight','gulir untuk melihat semua',P2)}${panel(3,'Diary 7 hari',ketD,isiD)}</div>`}
+/* kesimpulan detail truk: arti status untuk truk listrik, gauge baterai hari terjauh, 7 hari terhadap batas aman, malam di pool, dan syarat bila dijadikan truk listrik */
+const TV_JUDUL={ok:'Bisa menjadi truk listrik tanpa syarat tambahan',mepet:'Bisa menjadi truk listrik, dengan syarat',warn:'Bisa menjadi truk listrik, dengan syarat',bad:'Belum bisa menjadi truk listrik bila hanya dicas di pool'};
+const TV_ARTI={ok:b=>`Baterai ${b} kWh cukup untuk hari terjauhnya dengan cadangan lebih dari 20%, dan truk selalu pulang ke pool sehingga baterai bisa diisi penuh setiap malam.`,
+ mepet:b=>`Baterai ${b} kWh masih cukup untuk hari terjauhnya, tetapi cadangannya kurang dari 20% (batas aman). Pada hari seperti itu truk berisiko kehabisan baterai sebelum pulang, misalnya bila jalan menanjak, macet, muatan penuh, AC menyala, atau baterai sudah menua. Perlu salah satu syarat di bawah.`,
+ warn:b=>`Jarak hariannya muat di baterai ${b} kWh, tetapi truk tidak selalu bermalam di pool. Pada malam di luar pool baterai tidak terisi, sehingga hari berikutnya dimulai dengan sisa baterai kemarin. Perlu salah satu syarat di bawah.`,
+ bad:b=>`Hari terjauhnya butuh energi lebih besar dari isi penuh baterai ${b} kWh. Truk ini baru bisa memakai listrik bila baterainya lebih besar, bila ia mengecas di jalan, atau bila rute terjauhnya dialihkan.`};
+function kesimpulanTruk(t,s,k){const {as,rng}=jangkau(),ak=t.ak||{},bat=as.bat,kwhKm=as.kwh,aman=.8*rng,f=ak.fit||'ok',J=t.dy.filter(d=>d.status==='J'&&d.km>0);
+ const kx=t.kmMax||0,ex=kx*kwhKm,pc=100*ex/bat,md=t.kmMed||0,pm=100*md*kwhKm/bat,lewatA=J.filter(d=>d.km>aman).length,lewatP=J.filter(d=>d.km>rng).length;
+ const PK=t.dy.filter(d=>d.parkir),nP=PK.filter(d=>d.parkir==='A').length,luar={};PK.filter(d=>d.parkir!=='A').forEach(d=>{const l=PARKIR[d.parkir]||'lainnya';luar[l]=(luar[l]||0)+1});
+ /* jarak terpanjang tanpa singgah mengecas di pool: hari-hari berturut yang malamnya di luar pool dijumlah sampai malam di pool */
+ let run=0,runMx=0,runN=0,n=0;t.dy.forEach(d=>{run+=d.status==='J'?(d.km||0):0;n++;if(run>runMx){runMx=run;runN=n}if(!d.parkir||d.parkir==='A'){run=0;n=0}});
+ const dJ=J.find(d=>d.km===kx),tuj=dJ?[...new Set(((dJ.x||{}).trips||[]).filter(r=>String(r.keg)==='2'&&r.ke).map(r=>String(r.ke)))]:[];
+ const bulat50=v=>Math.ceil(v/50)*50,menit=kwh=>Math.max(5,Math.ceil(kwh/(120*.9)*60/5)*5);
+ const gw=Math.min(pc,100),lbl=pc>100?`melebihi isi penuh (${nf(pc)}%)`:`${nf(pc)}% baterai`;
+ const gauge=`<div class="tv-g" aria-hidden="true"><div class="tv-gt"><span style="left:80%">batas aman 80% · ${nf(aman)} km</span></div><div class="tv-gb"><span class="tv-gf" style="width:${gw.toFixed(1)}%;background:${pc>100?'#c0392b':pc>80?'#d98e04':'#2e8b57'}"></span>${md?`<span class="tv-gm" style="left:${Math.min(pm,100).toFixed(1)}%" title="hari biasa (median)"></span>`:''}<span class="tv-g80"></span></div>
+  <div class="tv-gl"><span style="left:0">0 km</span><span style="left:100%">penuh ${nf(bat)} kWh · ${nf(rng)} km</span></div></div>
+  <p class="tv-gk"><b>Hari terjauh ${nf(kx)} km ≈ ${nf(ex)} kWh = ${lbl}</b>${md?` · hari biasa (median) ${nf(md)} km = ${nf(pm)}%`:''}</p>`;
+ const mx=Math.max(rng*1.25,...t.dy.map(d=>(d.km||0)*1.08)),hari=`<div class="tv-7" aria-hidden="true" style="--a:${(100*aman/mx).toFixed(1)}%;--r:${(100*rng/mx).toFixed(1)}%">${t.dy.map((d,i)=>{const j=d.status==='J'&&d.km>0,c=!j?'t':d.km>rng?'m':d.km>aman?'k':'h';
+  return `<span class="tv-d"><span class="tv-db"><span class="tv-la"></span><span class="tv-lr"></span><span class="tv-dv ${c}" style="height:${j?Math.max(4,100*d.km/mx).toFixed(1):3}%"></span></span><b>${j?nf(d.km):'–'}</b><small>H${i+1}</small><em class="${!d.parkir?'x':d.parkir==='A'?'p':'l'}">${!d.parkir?'?':d.parkir==='A'?'pool':'luar'}</em></span>`}).join('')}</div>
+  <p class="tv-lg"><span class="ga">garis putus: batas aman ${nf(aman)} km</span><span class="gr">garis merah: isi penuh ${nf(rng)} km</span><span class="h">≤ ${nf(aman)} km aman</span><span class="k">${nf(aman)}–${nf(rng)} km mepet</span><span class="m">&gt; ${nf(rng)} km melebihi baterai</span><span class="p">malam di pool</span><span class="l">malam di luar pool</span></p>`;
+ const al=[];
+ al.push(`<b>Hari terjauh ${nf(kx)} km</b>${tuj.length?` (bongkar di ${esc(tuj.slice(0,2).join(', '))})`:''} butuh ± ${nf(ex)} kWh, yaitu ${nf(pc)}% dari baterai ${nf(bat)} kWh. ${pc>100?`Kurang ± ${nf(ex-bat)} kWh dari isi penuh.`:`Sisa cadangan ${nf(100-pc)}% (± ${nf(rng-kx)} km).`} Batas aman memakai paling banyak 80% baterai, menyisakan 20% untuk tanjakan, macet, muatan penuh, AC, dan baterai yang menua.`);
+ al.push(J.length?`<b>${nf(lewatA)} dari ${nf(J.length)} hari jalan</b> melewati batas aman ${nf(aman)} km${lewatP?`, ${nf(lewatP)} di antaranya melebihi isi penuh baterai (${nf(rng)} km)`:''}.${lewatA&&lewatA<J.length?` Hari lainnya aman.`:''}`:'');
+ al.push(PK.length?(nP===PK.length?`<b>Bermalam di pool ${nf(nP)} dari ${nf(PK.length)} malam</b> tercatat, jadi baterai bisa diisi penuh di pool setiap malam.`:`<b>Bermalam di pool ${nf(nP)} dari ${nf(PK.length)} malam</b>; ${Object.entries(luar).map(([l,v])=>`${nf(v)} malam di ${l[0].toLowerCase()+l.slice(1)}`).join(', ')}. Tanpa mengecas di sana, jarak terpanjang sebelum kembali ke pool ${nf(runMx)} km${runN>1?` (${nf(runN)} hari berturut-turut)`:''} = ${nf(100*runMx*kwhKm/bat)}% baterai.`):'Tempat bermalam belum dicatat di diary.');
+ const ec=ak.kwh!=null?`Di pool: pengisi daya <b>${nf(ak.cls)} kW</b> cukup untuk mengisi ulang ± ${nf(ak.kwh)} kWh dalam jendela mengecas malam.`:'';
+ const op=[];
+ if(f==='ok')op.push(['✓','Cukup dicas di pool setiap malam',`${ec} Tidak perlu mengecas di jalan.`]);
+ if(f==='ok'&&bat>300&&ex<=.8*300)op.push(['↓','Baterai lebih kecil pun cukup',`Hari terjauh ${nf(kx)} km hanya butuh ± ${nf(ex)} kWh, jadi baterai 300 kWh pun masih menyisakan cadangan 20%. Truk dengan baterai lebih kecil biasanya lebih murah dan lebih ringan.`]);
+ if(f==='mepet'||f==='bad'){const bt=bulat50(ex/.8),tambah=Math.max(0,ex-.8*bat);
+  op.push(['A','Baterai lebih besar',`Baterai sekitar <b>${nf(bt)} kWh</b> membuat hari terjauh ${nf(kx)} km memakai paling banyak 80%.`]);
+  op.push(['B',`Tetap ${nf(bat)} kWh, tambah isi di tujuan atau di rute`,`Pada hari jauh, isi tambahan ± <b>${nf(tambah)} kWh</b>, sekitar ${nf(menit(tambah))} menit di pengisi cepat 120 kW (misalnya selama bongkar muat).`]);
+  op.push(['C','Atur penugasan',`Pakai truk listrik ini untuk rute sampai ${nf(aman)} km sehari; rute hari terjauh dilayani truk lain.`])}
+ if(f==='warn'){const bt=bulat50(runMx*kwhKm/.8),cukup=runMx*kwhKm<=.8*bat;
+  op.push(['A','Isi baterai di tempat bermalam',`Sediakan pengisian di ${Object.keys(luar).map(l=>l[0].toLowerCase()+l.slice(1)).join(' / ')||'tempat bermalam'}; pengisi daya ${nf(ak.cls||22)} kW semalam sudah cukup.`]);
+  op.push(['B',cukup?'Tanpa mengecas di luar pool':'Baterai lebih besar',cukup?`Jarak terpanjang sebelum kembali ke pool (${nf(runMx)} km) masih di bawah 80% baterai ${nf(bat)} kWh, jadi truk tetap bisa jalan dengan syarat berangkat dari pool dengan baterai penuh.`:`Agar tidak perlu mengecas di luar pool, baterai sekitar <b>${nf(bt)} kWh</b> menutup ${nf(runMx)} km sebelum kembali ke pool.`]);
+  op.push(['C','Atur jadwal',`Usahakan truk pulang ke pool tiap malam, atau gilir dengan truk lain pada rute yang bermalam.`])}
+ if(f!=='ok'&&ec)op.push(['⚡','Pengisian di pool tetap dibutuhkan',ec]);
+ return `<div class="ly-verdict st-${k} tv"><small class="ds-vk">Kesimpulan</small><b>Status: ${s[1]}</b><strong class="tv-j">${TV_JUDUL[f]||''}</strong>
+ <p>Artinya: ${(TV_ARTI[f]||(()=>esc(s[2])))(nf(bat))}</p>
+ <h3 class="tv-h">Pemakaian baterai di hari terjauh</h3>${gauge}
+ <h3 class="tv-h">7 hari catatan: jarak dan tempat bermalam</h3>${hari}
+ <h3 class="tv-h">Kenapa statusnya ${s[1].toLowerCase()}</h3><ol class="ds-al">${al.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ol>
+ <h3 class="tv-h">${f==='ok'?'Bila dijadikan truk listrik':'Bila mau dijadikan truk listrik, pilih salah satu'}</h3><ol class="tv-op">${op.map(([h,j,x])=>`<li><span class="tv-ob">${h}</span><span><b>${j}</b><span>${x}</span></span></li>`).join('')}</ol>
+ <p class="tv-cat">Hitungan memakai konsumsi acuan ${nf(kwhKm,1)} kWh per km dan baterai ${nf(bat)} kWh (± ${nf(rng)} km sekali isi penuh).</p></div>`}
 function insightTruk(t){const {as,rng}=jangkau(),J=t.dy.filter(d=>d.status==='J'),a=(lap()||{P:[]}).P.find(p=>p.pool===t.pool),lewat=J.filter(d=>(d.km||0)>rng).length,A=[];
  const tr=t.dy.flatMap(d=>d.trips),kmM=tr.filter(r=>r.muat&&r.km>0),kos=kmM.filter(r=>r.muat==='K').reduce((s,r)=>s+r.km,0),tot=kmM.reduce((s,r)=>s+r.km,0);
  A.push(lewat?`<b>${nf(lewat)} hari</b> melebihi jangkauan satu kali isi baterai; hari itu truk perlu mengecas di jalan.`:'Tidak ada hari yang melebihi jangkauan satu kali isi baterai.');
