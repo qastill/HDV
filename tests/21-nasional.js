@@ -1,4 +1,4 @@
-// Peta → Depo dan gardu nasional (rekap per provinsi, jarak depo ke gardu, kapasitas dan beban gardu induk) + pola operasi NKLBA.
+// Peta → Depo dan gardu nasional (depo anggota ASDEKI, rekap per provinsi, jarak depo ke gardu, kapasitas dan beban gardu induk) + pola operasi NKLBA.
 // Tiap angka di layar dihitung ulang dari data D; rekap dan daftar tanpa nama depo/perusahaan (nama hanya di profil depo: kartu peta dan Detail depo,
 // kecuali pool tersurvei yang tetap tanpa nama); pola satu pool mengikuti diary.
 const auto=require('./auto.js');const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/',PG=URL.replace(/\/$/,'')+'/pantau_hdv_depo_gardu.html';
@@ -23,7 +23,7 @@ await buka('truk/'+P.id);t=await teks();ok(/Dasar penetapan pola\s*Di rekap berk
 // 2. pintu dari Peta, lalu menu Depo dan gardu nasional
 await buka('peta');await p.$eval('#ly-ring a[href="#jaringan"]',e=>e.click());await p.waitForTimeout(600);
 const M=await p.evaluate(()=>({r:layar.rute(),j:layar.jejak().join('>'),h:[...document.querySelectorAll('#ly-main a.ly-door')].map(a=>a.getAttribute('href')).join(),t:document.getElementById('ly-main').innerText,dp:D.DP.length,gi:D.GI.length}));
-ok(M.r==='jaringan'&&M.j==='beranda>peta'&&M.h==='#daftar,#jaringan/fasilitas,#jaringan/provinsi,#jaringan/jarak,#jaringan/beban,#gardu'&&M.t.includes(M.dp+' depo')&&M.t.includes(M.gi+' gardu induk'),name+`: Peta → "Depo dan gardu nasional" → 6 pilihan (daftar, jenis fasilitas, provinsi, jarak, beban, gardu tumpuan); ${M.dp} depo, ${M.gi} gardu induk`);
+ok(M.r==='jaringan'&&M.j==='beranda>peta'&&M.h==='#daftar,#jaringan/fasilitas,#jaringan/asdeki,#jaringan/provinsi,#jaringan/jarak,#jaringan/beban,#gardu'&&M.t.includes(M.dp+' depo')&&M.t.includes(M.gi+' gardu induk'),name+`: Peta → "Depo dan gardu nasional" → 7 pilihan (daftar, jenis fasilitas, anggota ASDEKI, provinsi, jarak, beban, gardu tumpuan); ${M.dp} depo, ${M.gi} gardu induk`);
 // 3. rekap per provinsi
 await buka('jaringan/provinsi');
 const V=await p.evaluate(()=>{/* kapasitas gardu = g.cap (jumlah trafo dari data beban) bila ada, selain itu g.mva: sama dengan layar Gardu induk dan unduhan */const cap=g=>g.cap||g.mva||0,nf=v=>Number(v).toLocaleString('id-ID',{maximumFractionDigits:0}),nm=s=>s==='DIY'?'DI Yogyakarta':s,W={};D.GI.forEach(g=>{const o=W[nm(g.pr)]=W[nm(g.pr)]||{gi:0,mva:0,dp:[]};o.gi++;o.mva+=cap(g)});D.DP.forEach(d=>{(W[nm(d.provinsi)]=W[nm(d.provinsi)]||{gi:0,mva:0,dp:[]}).dp.push(d.id)});
@@ -143,6 +143,16 @@ const PF=await p.evaluate(async()=>{const lihat=async id=>{location.hash='depo/'
  let c=D.DP.find(d=>svPoolOf(d.id)),tiru=false;const asli=window.svPoolOf;if(!c){c=b;tiru=true;window.svPoolOf=id=>id===b.id?'UJI':asli(id)}let C;try{C=await lihat(c.id)}finally{window.svPoolOf=asli}
  return{a:A.h.length>3&&!/pertamina/i.test(A.t)&&/Distribusi bahan bakar minyak/.test(A.t),b:B.t.includes(b.perusahaan)&&B.h===String(b.nama).replace(/\s+/g,' ').replace(/^[\s.,\-–]+|[\s,\-–]+$/g,'')&&/Bidang usaha/.test(B.t)&&!/belum disurvei/.test(B.t),c:C.h==='Depo '+c.id&&!C.t.includes(c.nama)&&!(c.perusahaan&&C.t.includes(c.perusahaan)),tiru,ids:[a.id,b.id,c.id].join()}});
 ok(PF.a&&PF.b&&PF.c,name+`: profil depo (${PF.ids}): nama tempat, perusahaan, bidang usaha; nama badan usaha migas disamarkan; depo yang jadi pool tersurvei${PF.tiru?' (ditiru)':''} tetap tanpa nama`);
+// 10. depo anggota ASDEKI: tiap anggota tampil sekali; yang punya titik menaut ke Detail depo yang menandainya sebagai anggota; tanpa kontak; kapasitas bawaan formulir tidak tampil
+await buka('jaringan/asdeki');
+const AS=await p.evaluate(()=>{const A=D.ASD||[],by={};D.DP.forEach(d=>by[d.id]=d);const R=[...document.querySelectorAll('#ly-main .ly-row-as')],L=R.filter(e=>e.matches('a')),T=R.filter(e=>e.matches('.ly-row-tt')),P=A.filter(a=>a.dp);
+ return{h:document.querySelector('#ly-main h1').innerText,N:A.length,r:R.length,l:L.length,nt:T.length,P:P.length,tt:T.every(e=>/belum ada titik/.test(e.innerText)),
+  href:L.every(e=>{const id=e.getAttribute('href').replace('#depo/','');return by[id]&&by[id].as&&P.some(a=>a.dp===id)}),
+  tanda:P.every(a=>by[a.dp]&&by[a.dp].as&&a.i.every(i=>by[a.dp].as.i.includes(i))),kontak:/@|\+62|\b0\d{9,}|telepon|whatsapp|email"\s*:/i.test(JSON.stringify(A)),k2500:A.some(a=>a.kap===2500),
+  t:document.getElementById('ly-main').innerText,x:document.getElementById('ly').scrollWidth>innerWidth,cek:D.DP.filter(d=>/^ASDEKI/.test(d.sumber||'')).every(d=>/^[A-EX]$/.test(d.cs||'')&&d.as),id:P[0]&&P[0].dp}});
+ok(AS.h==='Depo anggota ASDEKI'&&AS.N>100&&AS.r===AS.N&&AS.l===AS.P&&AS.nt===AS.N-AS.P&&AS.tt&&AS.href&&AS.tanda&&AS.t.includes(AS.P+'')&&AS.t.includes((AS.N-AS.P)+'')&&!AS.x,name+`: layar Depo anggota ASDEKI: ${AS.N} anggota, ${AS.P} menaut ke Detail depo, ${AS.N-AS.P} belum ada titik`);
+ok(!AS.kontak&&!AS.k2500&&AS.cek&&/Kontak \(telepon, email\) tidak dimuat/.test(AS.t),name+': data ASDEKI tanpa kontak, tanpa kapasitas bawaan 2.500 TEUs; tiap depo baru dari ASDEKI sudah dicek citra satelit');
+await buka('depo/'+AS.id);const ASd=await teks();ok(/Anggota ASDEKI/.test(ASd)&&/DPW /.test(ASd),name+`: Detail depo ${AS.id} menyebut keanggotaan ASDEKI dan DPW-nya`);
 await buka('jaringan/pola');
 ok(!/[Pp]ertamina/.test(t+J.t+B.t+M.t),name+': tanpa nama perusahaan');ok(!errs.length,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
 console.log(`\n${n} lolos, ${f} gagal`);await b.close();process.exit(f?1:0)})();
