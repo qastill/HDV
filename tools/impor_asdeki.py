@@ -40,14 +40,17 @@ PAKAI = ['id_asdeki', 'nama_depo', 'kota', 'provinsi', 'dpw', 'latitude', 'longi
          'jembatan_timbang', 'cctv', 'workshop', 'jenis_kontainer', 'tgl_input']
 FAS = [('reefer_plug', 'reefer plug'), ('jembatan_timbang', 'jembatan timbang'), ('cctv', 'CCTV'), ('workshop', 'workshop')]
 # pusat kota (untuk memastikan titik Overture berada di kota yang sama dengan catatan ASDEKI)
-PUSAT = {'Jakarta Utara': (-6.13, 106.90), 'Surabaya': (-7.25, 112.75), 'Semarang': (-6.97, 110.42), 'Belawan': (-3.78, 98.69),
+PUSAT = {'Jakarta Utara': (-6.13, 106.90), 'Surabaya': (-7.25, 112.75), 'Semarang': (-6.97, 110.42), 'Belawan': (3.78, 98.69),
          'Kuala Tanjung': (3.36, 99.45), 'Palembang': (-2.98, 104.76), 'Bandar Lampung': (-5.43, 105.26), 'Batam': (1.08, 104.03),
          'Samarinda': (-0.50, 117.15), 'Balikpapan': (-1.24, 116.85), 'Berau': (2.15, 117.49)}
 KOTA_PROV = {'Palembang': 'Sumatera Selatan'}        # sumber menulis Sumatera Utara untuk satu depo di Palembang
 # id ASDEKI yang titiknya gagal cek citra satelit (tools/cek_citra.py, hasil D/E): depo tetap tercatat sebagai
 # anggota, tetapi tanpa titik di peta sampai koordinat yang benar didapat
 TOLAK_TITIK = {'72': 'titik jatuh di permukiman padat, tidak ada lahan kontainer', '111': 'titik jatuh di lahan kosong', '29': 'koordinat ASDEKI jatuh di jalan raya',
-               '40': 'titik jatuh di gedung perkantoran tepi tol'}
+               '40': 'titik jatuh di gedung perkantoran tepi tol', '100': 'titik jatuh di pertokoan padat pusat Medan'}
+# tempat Overture yang namanya jelas depo itu tetapi tidak lolos aturan nama/kategori (salah ketik di sumber, kategori
+# Overture keliru); tetap harus lolos cek citra satelit
+TITIK_MANUAL = {'85': ('7e92fe07-d10a-4e4b-8a24-ca1435ecc55c', 'ASDEKI menulis "Arya Manggal Container", Overture "Arya Manggala Contena PT" berkategori bar')}
 BUKAN = re.compile(r'restaurant|bakery|food|cafe|coffee|barber|beauty|salon|store|shop|river|school|church|mosque|hotel', re.I)   # kategori yang jelas bukan depo
 nrm = lambda n: re.sub(r'\b(pt|cv|tbk|persero|ud|depo|depots?|containers?|kontainers?)\b|[^a-z0-9]', '', re.sub(r'\(.*?\)', '', (n or '').lower()))
 nrm2 = lambda n: re.sub(r'\b(pt|cv|tbk|persero|ud)\b|[^a-z0-9]', '', (n or '').lower())
@@ -127,7 +130,8 @@ def main():
         elif titik_peta(g, lama):
             d = titik_peta(g, lama); la, lo, asal = d['lat'], d['lon'], 'peta'
         else:
-            c = titik_overture(g, C, W)
+            man = [TITIK_MANUAL[i][0] for i in g['ids'] if i in TITIK_MANUAL]
+            c = next((c for c in C if c['id'] in man), None) if man else titik_overture(g, C, W)
             la, lo, asal = (c['y'], c['x'], 'overture') if c else (None, None, 'tanpa')
         nt[asal] += 1
         info = {'i': g['ids'], 'w': g['dpw'].replace('DPW ASDEKI ', ''), 'kap': g['kap'], 'f': g['fas'], 'ft': g['tanpa'], 'j': g['jenis']}

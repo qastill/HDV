@@ -151,7 +151,7 @@ const AS=await p.evaluate(()=>{const A=D.ASD||[],by={};D.DP.forEach(d=>by[d.id]=
   tanda:P.every(a=>by[a.dp]&&by[a.dp].as&&a.i.every(i=>by[a.dp].as.i.includes(i))),kontak:/@|\+62|\b0\d{9,}|telepon|whatsapp|email"\s*:/i.test(JSON.stringify(A)),k2500:A.some(a=>a.kap===2500),
   t:document.getElementById('ly-main').innerText,x:document.getElementById('ly').scrollWidth>innerWidth,cek:D.DP.filter(d=>/^ASDEKI/.test(d.sumber||'')).every(d=>/^[A-EX]$/.test(d.cs||'')&&d.as),id:P[0]&&P[0].dp}});
 ok(AS.h==='Depo anggota ASDEKI'&&AS.N>100&&AS.r===AS.N&&AS.l===AS.P&&AS.nt===AS.N-AS.P&&AS.tt&&AS.href&&AS.tanda&&AS.t.includes(AS.P+'')&&AS.t.includes((AS.N-AS.P)+'')&&!AS.x,name+`: layar Depo anggota ASDEKI: ${AS.N} anggota, ${AS.P} menaut ke Detail depo, ${AS.N-AS.P} belum ada titik`);
-ok(!AS.kontak&&!AS.k2500&&AS.cek&&/Kontak \(telepon, email\) tidak dimuat/.test(AS.t),name+': data ASDEKI tanpa kontak, tanpa kapasitas bawaan 2.500 TEUs; tiap depo baru dari ASDEKI sudah dicek citra satelit');
+ok(!AS.kontak&&!AS.k2500&&AS.cek&&/Kontak \(telepon, email\) tidak dimuat/.test(AS.t)&&/Kaitan dengan pemetaan depo dan pool truk/.test(AS.t),name+': kartu kaitan dengan pemetaan depo dan pool truk; data ASDEKI tanpa kontak, tanpa kapasitas bawaan 2.500 TEUs; tiap depo baru dari ASDEKI sudah dicek citra satelit');
 await buka('depo/'+AS.id);const ASd=await teks();ok(/Anggota ASDEKI/.test(ASd)&&/DPW /.test(ASd),name+`: Detail depo ${AS.id} menyebut keanggotaan ASDEKI dan DPW-nya`);
 await buka('jaringan/pola');
 ok(!/[Pp]ertamina/.test(t+J.t+B.t+M.t),name+': tanpa nama perusahaan');ok(!errs.length,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
