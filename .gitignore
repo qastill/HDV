@@ -12,3 +12,5 @@ tests/*.png
 *.jpeg
 *.jpg
 *.docx
+# Kecuali foto dokumentasi pool yang sudah disamarkan (pelat, nomor pintu, nama perusahaan) dan diperkecil, untuk layar profil pool
+!foto/*.jpg

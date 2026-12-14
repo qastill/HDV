@@ -1,0 +1,38 @@
+{
+  "kode_asal": "P01",
+  "kab": "Kabupaten Indramayu",
+  "kawasan": "Losarang, jalur Pantura",
+  "prov": "Jawa Barat",
+  "jenis_usaha": "lain",
+  "pola": "Q",
+  "komoditas": [
+    "8"
+  ],
+  "parkir_unit": 100,
+  "jam_operasi": "07.00–22.30",
+  "pln_va": 7700,
+  "jarak_gardu_m": 30,
+  "ruang_charger": "Y",
+  "rencana_ev": "B",
+  "setuju": "Y",
+  "tgl": "2026-12-14",
+  "enum": "Qashtalani Haramaini",
+  "mdv_rigid": 0,
+  "hdv_rigid": 100,
+  "hdv_tt": 0,
+  "_kap": "26 m³",
+  "foto": [
+    {
+      "f": "foto/NJBRA-1.jpg",
+      "k": "Deretan truk dump FAW JH6 350HP di area parkir pool"
+    },
+    {
+      "f": "foto/NJBRA-2.jpg",
+      "k": "Truk dump 6×4, bak muatan 26 m³ (± 36 ton per rit)"
+    },
+    {
+      "f": "foto/NJBRA-3.jpg",
+      "k": "Area parkir tanah; semua truk kembali ke pool tiap malam"
+    }
+  ]
+}
