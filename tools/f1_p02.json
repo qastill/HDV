@@ -1,0 +1,19 @@
+{
+  "kode_asal": "P02",
+  "kab": "Kabupaten Cirebon",
+  "kawasan": "Gebang, jalur Pantura timur",
+  "prov": "Jawa Barat",
+  "jenis_usaha": "3pl",
+  "pola": "R",
+  "komoditas": ["1", "3", "7", "9"],
+  "parkir_unit": 40,
+  "jam_operasi": "24 jam",
+  "pln_va": 23000,
+  "tgl": "2026-12-16",
+  "mdv_rigid": 0,
+  "hdv_rigid": 342,
+  "hdv_tt": 0,
+  "_merek": "Hino 500 FL 235 JW",
+  "_bbm": "S",
+  "_kom": {"Baja": "10", "Kaleng minuman": "10", "Tepung terigu": "1", "Bahan sabun": "4"}
+}

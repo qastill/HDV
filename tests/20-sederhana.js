@@ -59,11 +59,11 @@ ok(D0.j===`beranda>survei>truk>pola/${kp}`&&D0.v&&/Bila semua truk menjadi listr
    mlm=E.every((e,i)=>got[i]==='loop'?e.querySelectorAll('.rt-pool').length===1&&/Pergi–pulang ke pool/.test(e.textContent):(D[i].parkir&&D[i].parkir!=='A'?/bermalam di/.test(e.textContent)&&/tidak pulang ke pool/.test(e.textContent):true));
    return{id,want:want.join(','),got:got.join(','),ttk,mlm}},id))}
  ok(C.every(Boolean)&&R.length===2&&R.every(r=>r.want===r.got&&r.ttk&&r.mlm),name+`: diary menggambar rute tiap hari: pergi–pulang ke pool berputar kembali ke POOL, hari tanpa pulang satu arah dengan tempat bermalam (${R.map(r=>r.id+' '+r.got).join(' | ')})`)}
-/* pool yang diary-nya direkonstruksi dari log ritase ditandai, dan dokumentasi foto pool tampil dan termuat */
-{const P=await p.evaluate(()=>svLaporan().P.filter(a=>a.est||(a.foto||[]).length).map(a=>({pool:a.pool,est:a.est,nf:(a.foto||[]).length})));const R=[];
+/* pool yang diary-nya direkonstruksi dari log ritase atau disalin dari travel diary sopir ditandai sesuai sumbernya, dan dokumentasi foto pool tampil dan termuat */
+{const P=await p.evaluate(()=>svLaporan().P.filter(a=>a.est||(a.foto||[]).length).map(a=>({pool:a.pool,est:a.est,src:a.estSrc,nf:(a.foto||[]).length})));const R=[];
  for(const x of P){await p.goto(PG+'#pool/'+x.pool);await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>{const e=document.querySelector('#ly-main .ds-ft');if(e)e.scrollIntoView()});await p.waitForTimeout(1200);
-  R.push(await p.evaluate(x=>{const I=[...document.querySelectorAll('#ly-main .ds-fti img')],t=document.getElementById('ly-main').innerText;return{pool:x.pool,est:!x.est||/Rekonstruksi log ritase/.test(t),foto:I.length===x.nf&&I.every(i=>i.complete&&i.naturalWidth>0&&i.alt&&i.closest('a[href]')),samar:!x.nf||/disamarkan/.test(t)}},x))}
- ok(R.every(r=>r.est&&r.foto&&r.samar),name+`: pool dari log ritase ditandai "rekonstruksi", foto dokumentasi tampil dan bisa dibuka (${P.map(x=>x.pool+' '+x.nf+' foto').join(', ')||'tidak ada'})`)}
+  R.push(await p.evaluate(x=>{const I=[...document.querySelectorAll('#ly-main .ds-fti img')],t=document.getElementById('ly-main').innerText;return{pool:x.pool,est:!x.est||(x.src==='diary'?/Travel diary sopir/:/Rekonstruksi log ritase/).test(t),foto:I.length===x.nf&&I.every(i=>i.complete&&i.naturalWidth>0&&i.alt&&i.closest('a[href]')),samar:!x.nf||/disamarkan/.test(t)}},x))}
+ ok(R.every(r=>r.est&&r.foto&&r.samar),name+`: pool dari log ritase ditandai "rekonstruksi", dari travel diary ditandai "travel diary sopir", foto dokumentasi tampil dan bisa dibuka (${P.map(x=>x.pool+' '+x.nf+' foto').join(', ')||'tidak ada'})`)}
 await p.goto(PG+'#pola/semua');await p.reload();await p.waitForTimeout(1200);
 const D2=await p.evaluate(()=>({r:layar.rute(),pola:document.querySelectorAll('#ly-main a.ig-pk').length}));ok(D2.r==='truk'&&D2.pola===3,name+': tautan lama #pola/… dibuka sebagai Truk tersurvei');
 // 4. Pool: jam & daya ngecas sama dengan Laporan Akhir
