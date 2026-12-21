@@ -141,7 +141,7 @@ def main():
     kol = ['id', 'kelas', 'dekat', 'yakin', 'hasil', 'catatan']
     for d in baru:
         c = d.pop('_c')
-        d['cs'], d['csc'] = ('A', 'lahan truk/trailer/kontainer terlihat di titik') if c == 'L' else ('C', 'lahan berisi truk terlihat di dekat titik')
+        d['cs'], d['csc'] = ('A', 'lahan parkir truk, trailer, atau kontainer') if c == 'L' else ('C', 'lahan berisi truk di sebelah titik')
         cit.append(dict(id=d['id'], kelas='L' if c == 'L' else 'K', dekat='0' if c == 'L' else '1', yakin='2', hasil=d['cs'], catatan=d['csc']))
     w = csv.DictWriter(open(CITRA, 'w', encoding='utf-8', newline=''), fieldnames=kol); w.writeheader(); w.writerows(cit)
 
