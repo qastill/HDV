@@ -20,6 +20,9 @@ tanggal berangkatnya; tiba lewat tengah malam ditulis "+1". Hari OFF → tidak j
 berangkat (truk menunggu di jalan) → tidak jalan (lainnya), parkir di tempat tiba terakhir. Hari di luar rentang
 diary → tidak jalan (lainnya), kualitas C, tempat parkir kosong.
 
+Lama singgah tidak tercatat: diisi dari jam berangkat perjalanan berikutnya dikurangi jam tiba (rapikan()).
+Perjalanan di bawah 5 km/jam diberi catatan (durasi sopir mencakup singgah yang tidak dirinci).
+
 Jarak tidak tercatat: tiap perpindahan ditaksir dari titik perkiraan nama tempat (tools/tempat_jawa.json) ×
 faktor jalan 1,3; penyeberangan Merak–Bakauheni = 0 km darat. Odometer diisi dari jarak itu, dijumlahkan sejak 0
 di hari ke-1, dan isian F1 `jarak_est` = 'diary' supaya layar menandai jaraknya sebagai perkiraan dari travel diary.
@@ -39,6 +42,40 @@ from impor_rekap import HTML, HURUF, hav
 FAKTOR_JALAN = 1.3
 FERI = {'Pelabuhan Merak', 'Pelabuhan Bakauheni, Lampung'}
 TEMPAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tempat_jawa.json')
+
+
+def menit(v):
+    """'03.07+1' → 1627 menit sejak 00.00 hari lembar."""
+    if not v:
+        return None
+    m = re.match(r'^(\d{1,2})\.(\d{2})(\+1)?$', v)
+    return int(m.group(1)) * 60 + int(m.group(2)) + (1440 if m.group(3) else 0) if m else None
+
+
+def rapikan(trips, odo0):
+    """Bersihkan satu lembar hari (sumber tidak punya kolom lama singgah):
+    - lama singgah di tujuan = jam berangkat perjalanan berikutnya - jam tiba (dua-duanya tercatat di sumber);
+    - perjalanan yang kecepatan rata-ratanya di bawah 5 km/jam diberi catatan: durasi dari wawancara sopir
+      mencakup singgah/berhenti di jalan yang tidak dirinci (jaraknya perkiraan)."""
+    lo = odo0
+    for i, tr in enumerate(trips):
+        b, t = menit(tr.get('b')), menit(tr.get('t'))
+        if b is not None and t is not None and t < b:
+            t += 1440
+        nb = menit(trips[i + 1].get('b')) if i + 1 < len(trips) else None
+        if nb is not None and t is not None:
+            if nb < t % 1440 and nb < t:
+                nb += 1440
+            if nb - t > 0 and not tr.get('lama'):
+                tr['lama'] = nb - t
+        od = tr.get('odo')
+        if od is not None and lo is not None and b is not None and t is not None and t > b:
+            v = (od - lo) / ((t - b) / 60)
+            if od - lo > 1 and v < 5 and not tr.get('cat'):
+                tr['cat'] = f'Durasi dari sopir ({(t - b) / 60:.0f} jam) termasuk singgah/berhenti yang tidak dirinci'
+        if od is not None:
+            lo = od
+    return trips
 
 
 def lembar(wb, n):
@@ -158,6 +195,7 @@ def main(xlsx, wil, f1json, samar, geser=0):
                           'odo': odo if k is not None else None, 'keg': keg, 'muat': r.get('muatan_kosp')}
                     trips.append({k2: v for k2, v in tr.items() if v not in (None, '')})
                     ns += 1
+                rapikan(trips, o0)
                 kd, lok = parkir(L[-1]['ke'], str(L[-1].get('kode_kegiatan') or ''))
                 pk.append(kd)
                 dd = {'tgl': hr.isoformat(), 'status': 'J', 'odo_awal': o0, 'mulai': trips[0].get('b'), 'odo_akhir': odo,

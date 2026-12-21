@@ -1,0 +1,94 @@
+kode,citra,nama,lat,lon,source_id,asal,wilayah_cari
+G007,L,Pool United Transindo,-6.266852,107.209905,ChIJpeK2jUKDaS4RDZMPraAAN-4,Google Places,bekasi
+G009,L,Pool Truk PT Otowa Abadi,-6.340626,107.1797898,ChIJQXMCiLibaS4RB8JhJ6RNBUw,Google Places,bekasi
+G016,L,Pangkalan Truck Bekasi Barat Pasiran,-6.2516355,106.9901563,ChIJj2-aWwCNaS4RS3DromM3hA4,Google Places,bekasi
+G023,L,Pool ss trans,-6.2604577,107.0472565,ChIJl1Tb9-ePaS4RDjV4foIyVuk,Google Places,bekasi
+G024,L,POOL SEMESTA MANDIRI TRANSPORT,-6.2765881,107.1691293,ChIJTT0aLQCFaS4RQry_avg2dyc,Google Places,bekasi
+G041,L,ARK Truck Pool,-6.3042623,107.1076714,ChIJi6FHjnybaS4RY4GtW3e2A40,Google Places,bekasi
+G048,L,Garasi Rohan SJMA,-6.1259637,106.956689,ChIJyRx73_4hai4RVKlyVWSZbok,Google Places,bekasi
+G053,L,Pool Truck MGB Logistik,-6.2823646,107.0113568,ChIJVabYAgCPaS4RWv2EYE5GyV0,Google Places,bekasi
+G069,L,Thomas Trans Pool,-6.0899422,107.0010437,ChIJ1z9zh5Uhai4Rm5kWiUxDRXY,Google Places,bekasi
+G072,L,Garasi PAN Express,-6.1021809,106.9739222,ChIJiaspPZWKaS4RDldwKt_Zykw,Google Places,bekasi
+G073,L,Garasi Pan Express,-6.0994772,106.9783559,ChIJrb6e9OYgai4RvA2qi955AGw,Google Places,bekasi
+G074,L,LTS RPA - Garasi & Workshop,-6.104864,106.9927985,ChIJr21zknUhai4RPQ6QsXaHgHo,Google Places,bekasi
+G076,L,Pool MTC Logistics / PJP,-6.0975793,106.9810797,ChIJFY20_ZYhai4RD3Kaf6QxQIY,Google Places,bekasi
+G091,L,Graha Trans Pool Bekasi,-6.3286978,107.0405567,ChIJz0Ab3neRaS4Rt_hjNQH26N8,Google Places,bekasi
+G094,L,Garasi Trucking MKMT,-6.2061382,106.9792245,ChIJR-YRIQCLaS4R7WAQiAWF4i0,Google Places,bekasi
+G096,L,Pool truck PT Trangsaka jelajah indonesia,-6.3289516,107.0766525,ChIJH91zRQCRaS4RrGgAqCjtxSw,Google Places,bekasi
+G099,L,Pangkalan team cibatu,-6.3332353,107.16142,ChIJl7Mm6bCbaS4Rx_JqJqeoH2s,Google Places,bekasi
+U01,L,Semen Indonesia Logistik (Tuban),-6.793062,111.897766,TIM-U01,Usulan tim,daftar_user
+U02,L,Graha Trans Deltamas (Bekasi),-6.369687,107.181016,TIM-U02,Usulan tim,daftar_user
+U03,L,KMDI KIIC (Karawang),-6.357138,107.301766,TIM-U03,Usulan tim,daftar_user
+U04,L,KMDI Pondok Ungu (Bekasi),-6.21316,106.976773,TIM-U04,Usulan tim,daftar_user
+U07,L,Armas Pekayon (Bekasi),-6.250597,106.989532,TIM-U07,Usulan tim,daftar_user
+U09,L,Damas Cipta Mandiri (Bekasi),-6.292926,107.00255,TIM-U09,Usulan tim,daftar_user
+U11,L,Sentosa Prima Mandiri (Tangerang),-6.131249,106.68629,TIM-U11,Usulan tim,daftar_user
+H060,L,POOL SIL BALARAJA,-6.2063349,106.4508535,ChIJryT9CG8BQi4R4poB1a3E8m8,Google Places,jabodetabek
+H214,L,PT Valar Truk Solusi - Pool HSN,-6.1367594,106.6867655,ChIJlx6P-VQDai4RqatXi8HCLRI,Google Places,jabodetabek
+H246,L,Garasi Kencana Grup,-6.1355848,106.9418527,ChIJOy4WIJyKaS4RB4RMZWq79eY,Google Places,jabodetabek
+H121,L,Garasi SANTOSO Karawang,-6.2830633,107.3077159,ChIJx-DOUVR3aS4RQwgS-bn9OxQ,Google Places,karawang
+H117,L,Pool PT.SIL GEMPOL,-7.57725,112.696732,ChIJ_V8hFHDf1y0RsQdPdNpdEUs,Google Places,pasuruan
+I080,L,POOL Samarinda PT. Global Borneo Transport,-0.5699592,117.1432774,ChIJy4YNjiyB9i0RXii2ikfvoOU,Google Places,samarinda
+H014,L,GARASI SJF TRUCK,-6.9490444,110.4003551,ChIJe4W3v8D1cC4RnqC2qfmTUS4,Google Places,semarang_kendal
+H155,L,"Pangkalan Truck ""Pak To""",-6.9857363,110.3480168,ChIJsYuarbaKcC4RXVm9DDeV3GA,Google Places,semarang_kendal
+H260,L,Garasi Trailer Baruna,-6.9493722,110.4011671,ChIJc4xRhfr1cC4RbG4tFfPOYmQ,Google Places,semarang_kendal
+H248,L,PT. Sabang Merauke Transindo - Pool Cilegon,-5.9887101,106.0224229,ChIJWT8L3LSRQS4Rqu5fhbd3V2Q,Google Places,serang_cilegon
+H006,L,Garasi,-7.2498658,112.6798006,ChIJMyTTqPL-1y0RiUQ_o2dcjPI,Google Places,surabaya_gresik_sidoarjo
+H068,L,Pangkalan truk Penundan,-7.222446,112.7366549,ChIJ15-Cjlz51y0R_Gtbc9pyH4E,Google Places,surabaya_gresik_sidoarjo
+H073,L,CAHAYA CONTAINER DEPOT (CCD),-7.2300007,112.6796587,ChIJpd46Vkr_1y0RtZXAQtSNo4g,Google Places,surabaya_gresik_sidoarjo
+H097,L,Pangkalan Truck KIG,-7.148817,112.6260989,ChIJ303iIwMB2C0Rj7V7413bUek,Google Places,surabaya_gresik_sidoarjo
+H110,L,Garasi pt.intl,-7.2209595,112.6555031,ChIJ90ROXAD_1y0RBUbVejOWNIg,Google Places,surabaya_gresik_sidoarjo
+H118,L,Garasi Greges,-7.2263139,112.6792834,ChIJudbw-yX_1y0RxHvyJCLk9hI,Google Places,surabaya_gresik_sidoarjo
+H136,L,PT KMM garasi,-7.2020523,112.6566149,ChIJQ3KM03j_1y0RwkDEC0tI8hU,Google Places,surabaya_gresik_sidoarjo
+H156,L,Garasi HIBA surabaya,-7.2549421,112.5866078,ChIJVawjiuYBeC4Rd3-N6npjVPg,Google Places,surabaya_gresik_sidoarjo
+H172,L,Parkiran Truk (Garasi Maru Trans),-7.2270222,112.7040175,ChIJj7vAH1r_1y0Ri5v44Zp__88,Google Places,surabaya_gresik_sidoarjo
+H204,L,Garasi PT Sinma Perak,-7.2134093,112.7243277,ChIJUeEPJ8_41y0R_oqqK8M2FWQ,Google Places,surabaya_gresik_sidoarjo
+H215,L,Garasi PT. SURYA BUANA LINTAS (IBW Group),-7.1387592,112.6215245,ChIJdRfzvJ0A2C0RGW5zzRfI0Ng,Google Places,surabaya_gresik_sidoarjo
+H223,L,PT. Rahayu perdana Trans (Depo Container),-7.227097,112.6624037,ChIJeSqIeTf_1y0R2sBsPXKadgU,Google Places,surabaya_gresik_sidoarjo
+H244,L,Garasi PT. Pranata Mandiri,-7.2218119,112.6579853,ChIJZeT1UQD_1y0Ri0QnhG5D4x0,Google Places,surabaya_gresik_sidoarjo
+H256,L,Garasi PT ABA TRANS,-7.201704,112.6575502,ChIJGQbPxZr_1y0RK46sAEgi_aA,Google Places,surabaya_gresik_sidoarjo
+H275,L,Garasi PUTRA BERSINAR Transindo,-7.2274356,112.7030395,ChIJy_vIyVH_1y0RgjtlTi1SkY0,Google Places,surabaya_gresik_sidoarjo
+H287,L,garasi trailer PT. RIMASA,-7.2492827,112.695985,ChIJRxdVnO3_1y0RuiIyJJeafMs,Google Places,surabaya_gresik_sidoarjo
+H306,L,Depo Temas Surabaya,-7.2381626,112.7035981,ChIJIcaBEyn_1y0Ri8GtcpJ9Cc0,Google Places,surabaya_gresik_sidoarjo
+H309,L,GARASI 2 LNJ GROUP,-7.2455237,112.6691087,ChIJk9H_X_f_1y0RrMUk-WjDLEA,Google Places,surabaya_gresik_sidoarjo
+I088,C,Pool Bro-To Transport,-6.9228138,107.6970854,ChIJQXyLYt_daC4RfgN-gy3kkZM,Google Places,bandung
+G010,C,Pangkalan truck expedisi,-6.3316733,106.9801484,ChIJB9xOQM-TaS4R4FpXPigCSzo,Google Places,bekasi
+G011,C,Pool truk mustika88,-6.4406252,106.9502001,ChIJBUjALQCVaS4R5SwKVcWz-DI,Google Places,bekasi
+G022,C,GARASI DUMP TRUK PT ANTAR NIAGA PERKASA,-6.1953032,106.9552478,ChIJ9wL5EgCLaS4RKf0dV5aniBA,Google Places,bekasi
+G026,C,GARASI PT. HACACA CENTRAL LOGISTICS,-6.1044595,106.9716189,ChIJpZHYG-4gai4Rlyj-tP77B1Q,Google Places,bekasi
+G029,C,Garasi DUMP TRUCK ANP,-6.1894294,106.9591664,ChIJzavWprGLaS4RDtCmJ0Fakis,Google Places,bekasi
+G035,C,pool united Transindo,-6.3108193,107.2742597,ChIJd7GxdwCdaS4Rorma5_ZZjkQ,Google Places,bekasi
+G043,C,"NEW POOL AR/SK - TAMBUN,BEKASI TIMUR",-6.2559267,107.0364273,ChIJzwSyq8CPaS4RV8d9Tq2taKE,Google Places,bekasi
+G049,C,GARASI DEDY TRANS JAYA LOGISTIK,-6.4036968,106.9641971,ChIJdawHZQCVaS4RVskA_qP4t8I,Google Places,bekasi
+G054,C,Pangkalan truk puing perintis,-6.2059574,107.0164404,ChIJW-EacUiJaS4RRf3uwJoaiXM,Google Places,bekasi
+G056,C,Pangkalan Truck Kudus Jaya Mix,-6.2971082,107.111259,ChIJR6aCUhibaS4RNyvHmSLb1gQ,Google Places,bekasi
+G063,C,"Cikarang, Cibitung Truck Pool",-6.2825878,107.0998324,ChIJW94OBACPaS4RI3GEJQbwVw4,Google Places,bekasi
+G081,C,GARASI PT.GATEWAY CONTAINER LINE,-6.1018996,106.9749075,ChIJ6S8OOAAhai4RJtmdG7uArXA,Google Places,bekasi
+G085,C,GARASI CV RAZIQ RONA TRANS,-6.2774705,107.062711,ChIJuSN7XkKPaS4RKbZM0VlfVLI,Google Places,bekasi
+G087,C,Garasi mobil truk losbak,-6.131018,106.954962,ChIJxUTcNhchai4RXaZmNyexbCc,Google Places,bekasi
+U05,C,KMDI Ngoro (Mojokerto),-7.546138,112.620641,TIM-U05,Usulan tim,daftar_user
+U06,C,KMDI Melaya (Jembrana),-8.266763,114.490453,TIM-U06,Usulan tim,daftar_user
+U10,C,MPX Cibinong (Bogor),-6.448534,106.896173,TIM-U10,Usulan tim,daftar_user
+H027,C,DVS Truck Pool & Workshop,-6.3798345,106.6325962,ChIJKz1gPvHlaS4RSFiy4zca814,Google Places,jabodetabek
+H066,C,Pool Buana Antar Nusa,-6.1925679,106.8743117,ChIJP8REERX1aS4Rl8_gNk9RnnU,Google Places,jabodetabek
+H106,C,Pangkalan truck colt diesel,-6.2118828,106.9082524,ChIJ1dv5tO31aS4RBZiu_WyN0yg,Google Places,jabodetabek
+H221,C,Pangkalan truck ateng trans,-6.2010835,106.9089601,ChIJ_a4bCy_1aS4R-ZdIHVKtVu8,Google Places,jabodetabek
+H302,C,Garasi Ss,-6.107916,106.921408,ChIJE-xWYgAhai4Rxt85YDMtUjk,Google Places,jabodetabek
+H077,C,Terminal Truk Pupuk Kujang,-6.3976846,107.4350064,ChIJFbOyRL1zaS4R17vOmE-rdbs,Google Places,karawang
+H259,C,Garasi lintas lima benua karawang,-6.4219131,107.3793069,ChIJaSiRKp91aS4R_Z_nguHzFDs,Google Places,karawang
+I102,C,POOL PT. RAP TRANSPORTAMA INDONESIA,-5.1322526,119.4410242,ChIJ97rWLQD9vi0RdJAqE5W8Dfk,Google Places,makassar
+I011,C,Garasindo pool truck,3.5569702,98.7887349,ChIJ5_ysBQA3MTARzkXA-itMUF8,Google Places,medan_belawan
+I021,C,Pool Sejahtera transindo Amplas medan,3.5412374,98.7158543,ChIJh5HfhO8xMTARyQTwJNOFGkU,Google Places,medan_belawan
+I030,C,PARKIRAN TRUK GUDANG 188 IWAN ASMAN ANGGUN,3.6533503,98.6767601,ChIJf6u6YgAzMTARJSr8IZ6f-UE,Google Places,medan_belawan
+H012,C,Pangkalan Truk Pokar,-7.0948195,110.3336116,ChIJ-WmViGyJcC4RMyv49nL1Cn8,Google Places,semarang_kendal
+H111,C,AGS Pool Semarang,-6.9550167,110.4112142,ChIJg9-jj__1cC4RKU3YmjdXX9o,Google Places,semarang_kendal
+H213,C,Garasi Truck Mandala,-6.9653239,110.271326,ChIJF7L8ZCNfcC4RmmjXSqCW0jU,Google Places,semarang_kendal
+H059,C,Pool PT. Arya,-6.0299282,105.9641749,ChIJxRPqV5uFQS4RTaHGsgg3Bus,Google Places,serang_cilegon
+H105,C,Pool Truck CA (Cahaya Alam),-5.9490206,106.1007323,ChIJX3RLfuCVQS4R-Ujb3uxzrnk,Google Places,serang_cilegon
+H001,C,Garasi Trailer Puma Group,-7.2270856,112.6549708,ChIJ28_rlYD_1y0Ru0-IirfXve0,Google Places,surabaya_gresik_sidoarjo
+H005,C,EXPEDISI BERKAH ABADI MULYA GARASI,-7.4650963,112.6494187,ChIJaQVoM7fh1y0RvQKWuS6h8Ck,Google Places,surabaya_gresik_sidoarjo
+H065,C,Pool HILOG Jatim,-7.254675,112.58599,ChIJraLYHmoBeC4RNKpVdZ6wWZc,Google Places,surabaya_gresik_sidoarjo
+H129,C,garasi truk jaka lestari,-7.1738745,112.661875,ChIJa7YW5OEB2C0R1sKPGpR6NNg,Google Places,surabaya_gresik_sidoarjo
+H154,C,Garasi Tia Sentosa Group,-7.240856,112.7096802,ChIJEaT5h43_1y0RmAGDr1Z136E,Google Places,surabaya_gresik_sidoarjo
+H178,C,Garasi,-7.2433904,112.6934314,ChIJ8UI3KwD_1y0RRkoYIjbWMcw,Google Places,surabaya_gresik_sidoarjo
+H279,C,Garasi Trailer PT. Samudra Raya Jaya,-7.191939,112.6225363,ChIJEUx77BsB2C0RTDhxENW-zME,Google Places,surabaya_gresik_sidoarjo
