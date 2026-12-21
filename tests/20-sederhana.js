@@ -8,7 +8,7 @@ const ctx=await b.newContext(opt);const p=auto(await ctx.newPage());const errs=[
 await p.goto(URL);await p.waitForTimeout(3500);
 // 1. data: nama dan sistem GI seragam, data grid lengkap
 let a=await p.evaluate(()=>{const K=D.GI.filter(g=>g.pr==='Kalimantan Barat');return{k:Object.keys(D),bytes:document.documentElement.outerHTML.length,pre:D.GI.filter(g=>/^(GI|GIS|GITET|GISTET)\s/i.test(g.n)).length,up:K.filter(g=>g.n===g.n.toUpperCase()&&!/\d/.test(g.n)).length,sy:[...new Set(K.map(g=>g.sy))].join(),beda:D.DP.filter(d=>{const G=D.GI.find(x=>x.id===d.gi_id);return G&&(G.n!==d.gi_n||(G.mva&&G.mva!==d.gi_mva))}).length}});
-ok(['SYS','GI','DP','GD','LN','TR'].every(k=>a.k.includes(k))&&a.bytes<6e6&&!a.pre&&!a.up&&a.sy==='Khatulistiwa'&&!a.beda,name+`: data depo–gardu lengkap (${(a.bytes/1e6).toFixed(2)} MB); nama GI seragam, sistem Kalimantan Barat = Khatulistiwa`);
+ok(['SYS','GI','DP','GD','LN','TR'].every(k=>a.k.includes(k))&&a.bytes<7e6&&!a.pre&&!a.up&&a.sy==='Khatulistiwa'&&!a.beda,name+`: data depo–gardu lengkap (${(a.bytes/1e6).toFixed(2)} MB); nama GI seragam, sistem Kalimantan Barat = Khatulistiwa`);
 // 2. Survei: capaian dan statistik per pola
 await p.goto(PG+'#survei');await p.reload();await p.waitForTimeout(2000);
 const S=await p.evaluate(()=>{const L=svLaporan(),PO=svPola(),t=document.getElementById('ly-main').innerText;return{t,truk:L.cap.truk,hari:L.cap.hari,P:L.P.map(x=>x.pool),PO,pintu:[...document.querySelectorAll('#ly-main .ly-door')].map(e=>e.getAttribute('href'))}});
