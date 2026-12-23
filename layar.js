@@ -484,7 +484,7 @@ function gardu(id){const g=D.GI.find(x=>x.id===id);if(!g)return `<h1 class="ly-h
  const baris=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`,stt=x=>x?`${esc(x.status.toLowerCase())}, ${x.cad<0?'kurang '+nf(-x.cad)+' MW':'cadangan '+nf(x.cad)+' MW'}`:'–',pb=bm>=0?Math.min(100,bm):null;
  return `<h1 class="ly-h">Gardu induk ${esc(g.n)}</h1><p class="ly-sub">${esc(g.sy?'Sistem '+g.sy:'')}</p>
  <div class="ly-verdict st-${st}">${st==='a'?'Beban gardu induk ini belum diketahui.':st==='m'?'Beban puncak sudah 80% atau lebih; ruang untuk tambahan daya sempit.':'Beban puncak di bawah 80%; masih ada ruang untuk tambahan daya.'}</div>
- ${pb!=null?`<div class="ly-gauge st-${st}" role="img" aria-label="Beban puncak ${nf(pb,1)}% dari kapasitas"><span style="width:${pb}%"></span><i style="left:80%"></i></div>`:''}
+ ${pb!=null?`<div class="ly-gauge st-${st}" role="img" aria-label="Beban puncak ${nf(pb,1)}% dari kapasitas"><span style="width:${pb}%"></span><b style="left:80%"></b></div>`:''}
  <section class="ly-card"><dl class="ly-dl">${baris('Tegangan',g.v?esc(g.v)+' kV':'–')}${baris('Kapasitas',cap?nf(cap)+' MVA'+(g.ntr||g.tr?` · ${nf(g.ntr||g.tr)} trafo${Array.isArray(g.trf)&&g.trf.length?' ('+g.trf.map(v=>nf(v)).join(' + ')+' MVA)':''}`:''):'–')}
  ${baris('Beban puncak siang',g.ps!=null?nf(g.ps,1)+'%':'belum ada data')}${baris('Beban puncak malam',g.pm!=null?nf(g.pm,1)+'%':'belum ada data')}${baris('Sisa sampai 80%',sisa!=null?nf(Math.max(0,sisa),1)+' MVA':'belum ada data')}
  ${S?baris('Pasokan sistem '+esc(S.sistem),`malam ${stt(S.malam)}${rb?`; rencana berikutnya ${stt(rb.malam)}`:''}`):''}
@@ -696,10 +696,13 @@ function petaBuat(){if(MAP||!window.L)return;MAP=L.map('ly-map',{zoomControl:tru
    .bindPopup(()=>popGI(g),{maxWidth:300}).on('popupopen',()=>laba(g)).on('popupclose',()=>GARIS.clearLayers())});
  depoPeta().forEach(d=>{const k=kelasD(d);MK[d.id]=L.marker([d.lat,d.lon],{icon:ikonD(k),title:'Depo '+d.id,keyboard:false,zIndexOffset:500})
    .bindPopup(m=>{/* tinggi kartu mengikuti tinggi peta (ponsel): isinya bisa digulir, kepalanya tidak tertutup ringkasan */const o=m.getPopup().options,hp=matchMedia('(max-width:640px)').matches;o.maxHeight=Math.max(200,MAP.getSize().y-(hp?132:40));o.autoPanPaddingTopLeft=L.point(8,hp?58:8);return popDP(d)},{maxWidth:300,minWidth:250}).on('popupopen',()=>garisDP(d)).on('popupclose',()=>GARIS.clearLayers());MK[d.id]._k=k});
- petaPool();MAP.fitBounds(semua(),{padding:[10,10]});MAP.on('moveend',()=>{MAP.getContainer().classList.toggle('jauh',MAP.getZoom()<8);legenda();ringkas()})}
-function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap(),tmp=[];(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;/* pool yang gardu induknya sama atau berdekatan (dalam setengah derajat) disusun ke bawah, tidak bertumpuk */const i=tmp.filter(o=>Math.abs(o.lat-g.lat)<.5&&Math.abs(o.lon-g.lon)<.5).length+1;tmp.push(g);
+ petaPool();MAP.fitBounds(semua(),{padding:[10,10]});MAP.on('zoomend',tataPool);MAP.on('moveend',()=>{MAP.getContainer().classList.toggle('jauh',MAP.getZoom()<8);legenda();ringkas()})}
+function petaPool(){if(!MAP)return;PLM.forEach(([m])=>MAP.removeLayer(m));PLM=[];const Lp=lap();(Lp?Lp.P:[]).forEach(a=>{const g=giDari(a.gi,a.prov);if(!g)return;
  /* koordinat pool tidak dimuat (rahasia): logo diletakkan di samping gardu induk terdekatnya */
- PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null,iconAnchor:[0,-(i-1)*30]}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
+ PLM.push([L.marker([g.lat+.012,g.lon+.012],{icon:L.divIcon({className:'ly-pl st-'+poolSt(a.pool),html:`<span>${ic('pool')}${esc(a.pool)}</span>`,iconSize:null,iconAnchor:[0,0]}),title:'Pool '+a.pool,zIndexOffset:1000}).on('click',()=>{location.hash='#pool/'+a.pool}),g])})}
+/* label pool yang bertumpuk pada perbesaran sekarang disusun ke bawah, supaya tiap label terbaca dan bisa diketuk */
+function tataPool(){if(!MAP)return;const S=[];PLM.filter(([m])=>MAP.hasLayer(m)).map(([m])=>({m,p:MAP.latLngToLayerPoint(m.getLatLng())})).sort((a,b)=>a.p.y-b.p.y||a.p.x-b.p.x).forEach(({m,p})=>{let y=p.y,t;while(t=S.find(o=>Math.abs(o.x-p.x)<84&&Math.abs(o.y-y)<30))y=t.y+30;S.push({x:p.x,y});
+ m.options.icon.options.iconAnchor=[0,p.y-y];const e=m.getElement();if(e)e.style.marginTop=(y-p.y)+'px'})}
 /* menyamakan isi peta dengan saringan: lapisan, kelas yang dimatikan di keterangan, wilayah, dan warna depo */
 function segar(){if(!MAP)return;const T=new Set(WILAYAH||KOTA?D.DP.filter(d=>diWil(d)).map(d=>d.gi_id):[]);
  depoPeta().forEach(d=>{const m=MK[d.id];if(!m)return;const k=kelasD(d);if(m._k!==k){m._k=k;m.setIcon(ikonD(k))}sak(m,!!LAPIS.depo&&!MATI['d'+k]&&diWil(d))});
@@ -707,7 +710,7 @@ function segar(){if(!MAP)return;const T=new Set(WILAYAH||KOTA?D.DP.filter(d=>diW
  D.GI.forEach(g=>{const m=MK[g.id];if(m)sak(m,!!LAPIS.grid&&!MATI['g'+qg(g)]&&(diWil(g)||T.has(g.id)))});
  /* transmisi: hanya ruas yang menyentuh wilayah terpilih */
  if(LN_W!==kunciW()){LN_W=kunciW();const B=WILAYAH||KOTA?batasWil(WILAYAH):null;LG.ln.clearLayers();LNS.forEach(([pl,bb])=>{if(!B||B.intersects(bb))LG.ln.addLayer(pl)})}
- PLM.forEach(([m,g])=>sak(m,!!LAPIS.depo&&!MATI.p&&diWil(g)));sak(LG.ln,!!LAPIS.grid&&!MATI.ln);sak(LG.gd,!!LAPIS.grid&&!MATI.gd);
+ PLM.forEach(([m,g])=>sak(m,!!LAPIS.depo&&!MATI.p&&diWil(g)));tataPool();sak(LG.ln,!!LAPIS.grid&&!MATI.ln);sak(LG.gd,!!LAPIS.grid&&!MATI.gd);
  MAP.getContainer().classList.toggle('jauh',MAP.getZoom()<8);legenda();ringkas()}
 const bukaAwal=el=>{const b=el.dataset.b?!!(el.querySelector('details')||{}).open:!matchMedia('(max-width:640px)').matches;el.dataset.b=1;return b};
 function saring(){const el=$('ly-saring');if(!el)return;const tb=(attr,k,on,isi)=>`<button type="button" class="${on?'on':''}" ${attr}="${k}" aria-pressed="${!!on}">${isi}</button>`;
