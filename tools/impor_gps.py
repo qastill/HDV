@@ -10,15 +10,22 @@ apa adanya. Yang diolah:
 - pola: Pelabuhan bila truk ke pelabuhan peti kemas di >= 2 hari; Quasi-shuttle bila >= 60% perjalanan antarkecamatan
   (> 5 km) hanya di antara satu pasang tempat; selain itu Regional. Truk yang sudah punya pola tidak diubah.
 
+- --lengkapi=<tanggal sesudah --sampai>: hari yang laporannya terpotong dilengkapi sebagai PERKIRAAN (kualitas C). Perjalanan
+  yang terekam dipakai apa adanya; truk yang jalan ditambah perjalanan pulang ke pool (jarak dan lama dari rute terpendek
+  di antara semua perjalanan yang terekam di laporan yang sama), dan yang tidak jalan dicatat off. Bila pool tidak terkejar
+  sebelum pukul 24.00, truk dicatat berhenti di jalan pulang pukul 22.00. Tempat malamnya masuk "kira", bukan "parkir",
+  supaya porsi malam di pool tetap dari GPS. Hari ini tidak ikut menentukan truk yang dimuat dan polanya;
+- km per liter dan komoditas (bila belum ada) diperkirakan menurut jenis truk (KML, KOMODITAS) dan ditandai di "kira".
+
 Pelat, sopir, alamat, dan nama klien tidak dimuat: tempat ditulis sampai kecamatan. Padanannya di berkas JSON di luar repo
 (--peta=…): {"lama": {"<pelat>": "NJBRC-010"}, "pool": {"NJBRC": ["<geofence pool>", …]}, "basis": {"NJBRC": ["<geofence>", …]},
              "umum": {"<geofence>": "<nama umum>"}, "pelabuhan": ["<nama umum>"]}
 
 Pakai:  python3 -I tools/impor_gps.py "CDD=a.xls" "CDD Long=b.xls" … --peta=gps.json --f1=NJBRC:tools/f1_bekasi.json,NJTMA:tools/f1_mojokerto.json \\
-            --titik="NJTMA:-7.47,112.45" --sampai=2026-12-22
+            --titik="NJTMA:-7.47,112.45" --sampai=2026-12-22 --lengkapi=2026-12-23
         (Aman dijalankan ulang: truk bernomor di atas truk lama diganti.)
 """
-import collections, datetime as dt, json, os, re, sys
+import collections, datetime as dt, heapq, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xlrd
 from impor_rekap import HTML, hav
@@ -29,6 +36,11 @@ H = dt.timedelta(hours=1)
 # (trailer tertulis sebagai truk ringan), jadi yang dipakai pengelompokan berkas laporannya; huruf pelatnya cocok dengan itu.
 TIPE = {'CDD': ('M', 'R', 'box', '4x2', 'Isuzu', '4,5 t'), 'CDD Long': ('M', 'R', 'box', '4x2', 'Isuzu', '5,5 t'),
         'Wingbox': ('H', 'R', 'wingbox', '6x2', 'Isuzu FVM 34', '16 t'), 'Big Mama': ('H', 'T', 'wingbox', '6x4', 'Hino FM8J', '35 t')}
+# Perkiraan km per liter solar menurut jenis. Acuan: uji Isuzu Elf 5,4-6,7 km/L dan klaim 8,6 km/L pada berat total 5,4 t (truk
+# ringan); 2-3 km/L untuk truk besar (klaim UD Quester 3, pesaingnya 2-2,5). Muatan penuh dan macet membuatnya di sisi bawah.
+KML = {'CDD': 5.5, 'CDD Long': 5.0, 'Wingbox': 3.0, 'Big Mama': 2.5}
+# truk box kota untuk distribusi barang konsumsi; wingbox dan trailer untuk kargo umum. Truk pelabuhan: kargo umum/kontainer
+KOMODITAS = {'CDD': '9', 'CDD Long': '9', 'Wingbox': '3', 'Big Mama': '3'}
 JALAN = re.compile(r'^(Jalan|Jl|Gang|Jorr|Tol|Kampung|Komplek|Perumahan|Ruko)\b|\bBlok\b|\bToll\b|Bypass', re.I)
 CAT_MESIN = 'Mesin tidak dimatikan lebih dari 20 jam; jarak dibagi menurut waktu'
 CAT_LAMBAT = 'Durasi GPS termasuk mesin hidup saat antre atau berhenti'
@@ -67,7 +79,36 @@ def rapi_kab(k):
     return ('Kab. ' if m.group(2) == 'Kabupaten' else 'Kota ') + m.group(1) if m else k
 
 
-def main(lap, peta, f1, titik, sampai):
+simpul = lambda z: re.sub(r'^(Gudang pelanggan|Kawasan industri|Pool lain|Rest area|DC), ', '', z)
+
+
+def jalur(R):
+    """Jarak dan jam terpendek dari tiap tempat ke pool, dari median perjalanan terekam antara dua tempat."""
+    E = collections.defaultdict(list)
+    for a, b, km, j in R:
+        if a != b and 'Di jalan' not in (a, b) and km >= 1 and j > 0 and 8 <= km / j <= 80:
+            E[tuple(sorted((a, b)))].append((km, j))
+    N = collections.defaultdict(list)
+    for (a, b), x in E.items():
+        w = statistics.median(k for k, _ in x), statistics.median(j for _, j in x)
+        N[a].append((b, *w))
+        N[b].append((a, *w))
+
+    def ke(pool):
+        D, Q = {}, [(0., 0., pool)]
+        while Q:
+            km, j, a = heapq.heappop(Q)
+            if a in D:
+                continue
+            D[a] = km, j
+            for b, k, t in N[a]:
+                if b not in D:
+                    heapq.heappush(Q, (km + k, j + t, b))
+        return D
+    return ke
+
+
+def main(lap, peta, f1, titik, sampai, lengkapi=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -127,8 +168,16 @@ def main(lap, peta, f1, titik, sampai):
         urut[v['pid']].append(v)
     awal = dt.datetime.combine(min(t['a'] for v in V for t in v['T']).date(), dt.time())
     hari = [awal + dt.timedelta(k) for k in range((sampai - awal.date()).days + 1)]
+    if lengkapi:
+        if lengkapi != sampai + dt.timedelta(1):
+            sys.exit('--lengkapi harus tepat sehari sesudah --sampai.')
+        hari.append(dt.datetime.combine(lengkapi, dt.time()))
+        ujung = max(t['b'] for v in V for t in v['T'])
+        rute = jalur([(*(pid if z == 'Pool' else simpul(z) for z in (tempat(t['da'], pid), tempat(t['ke'], pid))), t['km'], (t['b'] - t['a']) / H)
+                      for pid, X in urut.items() for v in X for t in v['T']])
     for pid, X in urut.items():
         no = batas[pid]
+        pulang = rute(pid) if lengkapi else {}
         for v in X:
             # hari kerja ke-k: [03.00 hari k, 03.00 hari k+1); perjalanan sebelum 03.00 di hari pertama milik hari sebelumnya, tidak dimuat
             hk = lambda a: (a - awal - 3 * H).days
@@ -156,7 +205,7 @@ def main(lap, peta, f1, titik, sampai):
             for g in G:
                 per[hk(g[0])].append(g)
             km_h = [sum(g[4] for g in per[k]) for k in range(len(hari))]
-            if sum(x >= 5 for x in km_h) < 3:
+            if sum(x >= 5 for x in km_h[:(sampai - awal.date()).days + 1]) < 3:
                 st['kurang dari 3 hari jalan'] += 1
                 continue
             if v['pl'] in lama:
@@ -172,13 +221,28 @@ def main(lap, peta, f1, titik, sampai):
                     st['sebelum catatan pertama'] += 1
                     continue
                 besok = min((g[0] for g in G if hk(g[0]) >= h), default=None)
-                tgl, o0, TR, kosong = hr.date(), round(odo, 1), [], []
+                tgl, o0, TR, kr = hr.date(), round(odo, 1), [], hr.date() == lengkapi
                 f = lambda t: t.strftime('%H.%M') + ('+1' if t.date() > tgl else '')
                 for g in per[h - 1]:
                     odo += g[4]
                     if g[4] < 1.5 and g[2] == g[3]:
                         continue
                     TR.append((g, round(odo, 1)))
+                if kr and km_h[h - 1] >= 5 and TR and TR[-1][0][3] != 'Pool':
+                    z = TR[-1][0]
+                    brk = max(ujung, z[1]) + 15 * M
+                    if simpul(z[3]) not in pulang:
+                        sys.exit(f'Tidak ada rute terekam dari {z[3]} ke pool.')
+                    km, j = pulang[simpul(z[3])]
+                    if brk + j * H <= hr + 24 * H:
+                        g = [brk, brk + j * H, z[3], 'Pool', km, None]
+                    else:
+                        jj = max(0, (hr + 22 * H - brk) / H)
+                        g = [brk, brk + jj * H, z[3], 'Di jalan', km * jj / j, None]
+                    g[1] = g[1].replace(second=0, microsecond=0)
+                    odo += g[4]
+                    TR.append((g, round(odo, 1)))
+                    st['pulang: sampai pool' if g[3] == 'Pool' else 'pulang: masih di jalan'] += 1
                 if km_h[h - 1] < 5 or not TR:
                     if per[h - 1]:
                         pos = per[h - 1][-1][3]
@@ -197,6 +261,8 @@ def main(lap, peta, f1, titik, sampai):
                         if not x['cat'] and dk > 1 and dk / ((g[1] - g[0]) / H) < 5:
                             x['cat'] = CAT_LAMBAT
                         R.append({a: b for a, b in x.items() if b is not None})
+                        if kr:
+                            continue
                         kunj[g[3]] += dk > 10
                         if g[3].startswith(tuple(P['pelabuhan'])):
                             plb.add(h)
@@ -211,9 +277,13 @@ def main(lap, peta, f1, titik, sampai):
                     d['parkir'] = 'A'
                 elif pos:
                     d['parkir'], d['lokasi_parkir'] = 'B' if re.match('Gudang|DC|Pelabuhan', pos) else 'C' if pos.startswith('Rest') else 'E', pos
-                d['kualitas'] = 'A'
-                malam[d.get('parkir')] += 1
-                st['malam ' + pid + ' ' + str(d.get('parkir'))] += 1
+                d['kualitas'] = 'C' if kr else 'A'
+                if kr:
+                    d['kira'] = d.pop('parkir', None) or 'E'
+                    st[f"hari perkiraan {pid} {d['status']} {d['kira']}"] += 1
+                else:
+                    malam[d.get('parkir')] += 1
+                    st['malam ' + pid + ' ' + str(d.get('parkir'))] += 1
                 st['jalan' if d['status'] == 'J' else 'diam'] += 1
                 SV[f'f3:{tid}:{h}'] = {'k': 'f3', 'pool': pid, 'id': f'{tid}:{h}', 'ts': ts, 'data': d}
             kl, jn, bd, sb, mk, kp = TIPE[v['tipe']]
@@ -221,9 +291,11 @@ def main(lap, peta, f1, titik, sampai):
             F = dict(SV['f2:' + tid]['data']) if v['pl'] in lama else {}
             tuj = next((z for z, _ in kunj.most_common() if z not in ('Pool', 'Di jalan') and F1[pid]['kawasan'] not in z), None)
             baru = dict(kode_asal=F.get('kode_asal') or f"{F1[pid]['kode_asal']}-{no:03d}", kelas=kl, status='U', jenis=jn, bodi=bd, sumbu=sb, bbm='S', merek=mk, kap=kp,
-                        pola=F.get('pola') or ('P' if len(plb) >= 2 else 'Q' if q >= .6 else 'R'), komoditas=F.get('komoditas') or '3',
+                        pola=F.get('pola') or ('P' if len(plb) >= 2 else 'Q' if q >= .6 else 'R'), komoditas=F.get('komoditas'), kml=KML[v['tipe']], kira=['kml'],
                         rute_asal=F.get('rute_asal') or F1[pid]['kawasan'] + ', ' + F1[pid]['kab'].replace('Kabupaten', 'Kab.'),
                         rute_tujuan=F.get('rute_tujuan') or tuj, parkir=malam.most_common(1)[0][0], sumber='gps')
+            if not baru['komoditas']:
+                baru.update(komoditas='3' if baru['pola'] == 'P' else KOMODITAS[v['tipe']], kira=['kml', 'komoditas'])
             SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': {a: b for a, b in baru.items() if b not in (None, '')}}
             st[pid + ' ' + baru['pola'] + ' ' + kl] += 1
             kira[tid] = [round(x) for x in km_h]
@@ -232,13 +304,15 @@ def main(lap, peta, f1, titik, sampai):
     for pl, tid in lama.items():
         if tid not in kira and pl in tipe:
             kl, jn, bd, sb, mk, kp = TIPE[tipe[pl]]
-            SV['f2:' + tid]['data'].update(kelas=kl, jenis=jn, bodi=bd, sumbu=sb, merek=mk, kap=kp)
+            SV['f2:' + tid]['data'].update(kelas=kl, jenis=jn, bodi=bd, sumbu=sb, merek=mk, kap=kp, kml=KML[tipe[pl]], kira=['kml'])
     for pid, F in F1.items():
         T2 = [v['data'] for v in SV.values() if v['k'] == 'f2' and v['pool'] == pid]
         for x in T2:
             if x.get('sumber') != 'gps':
                 x['sumber'] = 'kirim'
                 x['merek'] = F['_merek'] if x['kelas'] == 'M' else x['merek']
+                if not x.get('kml'):  # tidak ada di laporan GPS: tipe dari kapasitasnya
+                    x['kml'], x['kira'] = KML['CDD Long' if x.get('kap') == '5,5 t' else 'CDD' if x['kelas'] == 'M' else 'Big Mama' if x['jenis'] == 'T' else 'Wingbox'], ['kml']
         old = SV.get('f1:' + pid, {}).get('data', {})
         gi = {k: old[k] for k in ('gi_n', 'gi_km', 'gi_mva', 'gi_ld') if k in old}
         if pid in titik:
@@ -265,4 +339,5 @@ if __name__ == '__main__':
     for x in filter(None, op.get('titik', '').split(';')):
         a, b = x.split(':')
         ttk[a] = tuple(float(z) for z in b.split(','))
-    main(lap, op['peta'], pas_('f1'), ttk, dt.date.fromisoformat(op['sampai']))
+    main(lap, op['peta'], pas_('f1'), ttk, dt.date.fromisoformat(op['sampai']),
+         dt.date.fromisoformat(op['lengkapi']) if 'lengkapi' in op else None)
