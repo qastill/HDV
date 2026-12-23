@@ -2,8 +2,8 @@
 ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil Survei.
 
 - Lembar "F1 Pool", "F2 Truk", "F3 Harian", "F3 Singgah" diubah ke format entri web (f1/f2/f3).
-- Kode pool di rekap (P01 … P10) diberi kode web yang sah untuk server survei: N + 3 huruf wilayah +
-  huruf urut (mis. Kalimantan Barat P01 → NKLBA). Kode asal disimpan di isian `kode_asal`.
+- Kode pool di rekap (P01 … P10) diberi kode web yang sah untuk server survei: 3 huruf kota/kabupaten +
+  nomor pool (mis. Pontianak P01 → PTK1). Kode asal disimpan di isian `kode_asal`.
 - Identitas rahasia F1 (perusahaan, nama pool, alamat, koordinat, narasumber, HP) TIDAK ikut dimuat;
   koordinat hanya dipakai untuk menghitung gardu induk 20 kV terdekat. Nama perusahaan yang terbawa ke
   diary (kolom Dari/Ke, lokasi parkir, rute utama) diganti "Pool". Plat nomor tidak dimuat.
@@ -17,15 +17,15 @@ ke data yang tertanam di halaman (D.SV), supaya langsung dihitung di menu Hasil 
   rekap tanpa kolom itu tetap bisa diimpor (tol = belum dicatat).
 
 - Rekap susulan yang kode pool-nya mulai lagi dari P01 padahal pool-nya lain: pakai --geser=N. Kode pool
-  digeser N urutan (--geser=1: P01 → huruf B, P02 → huruf C) dan hanya pool di berkas itu yang diganti;
+  digeser N urutan (--geser=1: P01 → PTK2, P02 → PTK3) dan hanya pool di berkas itu yang diganti;
   pool lain di wilayah yang sama tidak disentuh.
 - --kawasan="Ambawang, ruas Siantan–Tayan": kawasan (setingkat kecamatan/ruas jalan, bukan alamat) untuk semua pool
   di berkas itu; bagian sebelum koma ditambahkan ke nama pool di layar, mis. "Pool Pontianak (Ambawang)".
 - Urutan kolom bebas (dibaca menurut judul). Judul yang berubah antarversi rekap dicocokkan dari awalannya
   ("Lama bongkar/muat…", "Muatan…").
 
-Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" KLB [--op-besar=P01,P02] [--geser=N] [--kawasan="…"]
-        (argumen kedua = 3 huruf wilayah tanpa I/O; bawaan KLB = Kalimantan Barat.
+Pakai:  python3 -I tools/impor_rekap.py "Rekap Survei … Regional Kalimantan.xlsx" PTK [--op-besar=P01,P02] [--geser=N] [--kawasan="…"]
+        (argumen kedua = 3 huruf kota/kabupaten; bawaan PTK = Pontianak.
          --op-besar = kode pool di rekap yang milik operator logistik/forwarder besar; rekap belum punya
          kolomnya. Bila lembar F1 punya kolom "Operator besar" (Ya/Tidak), kolom itu yang dipakai.)
 """
@@ -33,7 +33,10 @@ import datetime, json, math, re, sys, warnings
 import openpyxl
 
 HTML = 'pantau_hdv_depo_gardu.html'
-HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+def kode_pool(wil, kp, geser=0):
+    """Kode web pool: 3 huruf kota/kabupaten + nomor pool di sana (P02 di PTK → PTK2)."""
+    return f"{wil}{int(re.sub(r'\D', '', str(kp)) or 1) + geser}"
+
 
 
 def hm(v):
@@ -146,7 +149,7 @@ def tetapkan_pola(SV, awal):
     return n
 
 
-def main(xlsx, wil='KLB', op_besar=(), geser=0, kawasan=None):
+def main(xlsx, wil='PTK', op_besar=(), geser=0, kawasan=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -155,9 +158,9 @@ def main(xlsx, wil='KLB', op_besar=(), geser=0, kawasan=None):
     wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
     ts = int(datetime.datetime.now().timestamp() * 1000)
     F1 = [f for f in baris(wb['F1 Pool']) if f.get('Nama pool') or f.get('Truk terdaftar (F2)')]
-    peta = {f['Kode pool']: 'N' + wil + HURUF[int(re.sub(r'\D', '', f['Kode pool']) or 0) - 1 + geser] for f in F1}
+    peta = {f['Kode pool']: kode_pool(wil, f['Kode pool'], geser) for f in F1}
     # tanpa --geser: seluruh entri wilayah diganti; dengan --geser: hanya pool yang ada di berkas ini
-    SV = {k: v for k, v in (D.get('SV') or {}).items() if (v['pool'] not in peta.values() if geser else not v['pool'].startswith('N' + wil))}
+    SV = {k: v for k, v in (D.get('SV') or {}).items() if (v['pool'] not in peta.values() if geser else not v['pool'].startswith(wil))}
     samar = penyamar(F1)
     for f in F1:
         pid = peta[f['Kode pool']]
@@ -231,7 +234,7 @@ def main(xlsx, wil='KLB', op_besar=(), geser=0, kawasan=None):
              'kualitas': h.get('Kualitas (A/B/C)'), 'trips': [x[1] for x in sorted(trip.get((tid, hr), []), key=lambda x: x[0])]}
         SV[f'f3:{tid}:{hr}'] = {'k': 'f3', 'pool': tid.split('-')[0], 'id': f'{tid}:{hr}', 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
         nh += 1
-    npola = tetapkan_pola(SV, 'N' + wil)
+    npola = tetapkan_pola(SV, wil)
     D['SV'] = SV
     s = s[:m.start(2)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
     open(HTML, 'w', encoding='utf-8').write(s)
@@ -245,4 +248,4 @@ if __name__ == '__main__':
     ob = [x.strip() for a in sys.argv[1:] if a.startswith('--op-besar=') for x in a.split('=', 1)[1].split(',') if x.strip()]
     if len(arg) not in (1, 2):
         sys.exit(__doc__)
-    main(arg[0], *(arg[1:2] or ['KLB']), op_besar=ob, geser=gs[0] if gs else 0, kawasan=kw[0] if kw else None)
+    main(arg[0], *(arg[1:2] or ['PTK']), op_besar=ob, geser=gs[0] if gs else 0, kawasan=kw[0] if kw else None)

@@ -1,6 +1,6 @@
 """Buat dokumen Word "Analisa akhir pool" dari JSON hasil tools/ekspor_analisa.js.
 
-    python3 -I tools/laporan_pool.py analisa.json "Analisa akhir NKLBA.docx"
+    python3 -I tools/laporan_pool.py analisa.json "Analisa akhir PTK1.docx"
 
 Isi dan angkanya sama dengan tab 📑 Analisa akhir di Hasil Survei, ditulis dengan bahasa sehari-hari:
 pertanyaan → jawaban singkat → saran → rincian, tiap bagian ditutup "Artinya". Nama perusahaan tidak

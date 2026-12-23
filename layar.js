@@ -39,8 +39,9 @@ const trukSt=t=>{const f=t.ak&&(FIT[t.ak.fit]||FIT.ok);return f?[f[0],f[1],f[2].
 function sig(){const L=lap();return L?[L.cap.truk,L.cap.hari,L.P.length,L.P.map(a=>a.E).join()].join('|'):''}
 
 /* ---------- rute ---------- */
+const KODE_LAMA={NKLBA:'PTK1',NKLBB:'PTK2',NKLBC:'PTK3',NJBRA:'IDM1',NJBRB:'CRB1',NJBRC:'BKS1',NJTMA:'MJK1'};
 const LAMA={hasil:'survei',rek:'survei',detail:'survei',simpul:'survei',mon:'peta',grid:'peta',dash:'peta',rfp:'peta',info:'peta','detail-s':'peta'};
-function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];if(/^pola(\/|$)/.test(h)&&!/^pola\/[PQR]$/.test(h))h='truk';if(/^komoditas\/(?!\d+$)/.test(h))h='komoditas';h=h.replace(/^(pool\/[^/]+)\/truk$/,'$1');if(h==='analisa')h='beranda';return h||'beranda'}
+function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];/* tautan dengan kode pool lama; nomor truk di pool Bekasi sudah berubah, jadi diarahkan ke poolnya */h=h.replace(/^truk\/NJBRC-\d+.*/,'pool/BKS1').replace(/\b(NKLB[ABC]|NJBR[ABC]|NJTMA)\b/g,k=>KODE_LAMA[k]);if(/^pola(\/|$)/.test(h)&&!/^pola\/[PQR]$/.test(h))h='truk';if(/^komoditas\/(?!\d+$)/.test(h))h='komoditas';h=h.replace(/^(pool\/[^/]+)\/truk$/,'$1');if(h==='analisa')h='beranda';return h||'beranda'}
 const LABEL=r=>{const [a,b,c]=r.split('/');if(a==='beranda')return 'Beranda';if(a==='unduh')return 'Unduh';if(a==='survei')return 'Survei';
  if(a==='peta')return 'Peta';if(a==='pool')return namaPool(b);if(a==='truk')return b||'Truk tersurvei';if(a==='pola')return POLA4N(b);if(a==='komoditas')return b?komN(b):'Kelompok komoditas';if(a==='gardu')return 'Gardu tumpuan depo';if(a==='daftar')return 'Daftar depo dan gardu';if(a==='jaringan')return b==='provinsi'?'Rekap per provinsi':b==='jarak'?'Jarak depo ke gardu':b==='beban'?'Kapasitas dan beban gardu':b==='fasilitas'||b==='pola'?'Jenis fasilitas depo':b==='asdeki'?'Depo anggota ASDEKI':'Depo dan gardu nasional';if(a==='depo')return 'Depo '+b;if(a==='gi'){const g=D.GI.find(x=>x.id===b);return g?'GI '+g.n:'Gardu induk'}return r};
 function jejakAsal(r){const [a,b,c]=r.split('/');

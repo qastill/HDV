@@ -24,7 +24,7 @@ JSON (--peta=…) yang disimpan di luar repo:
   {"shuttle_asal": "Pabrik makanan, Cibitung", "shuttle": {"<channel>": "<tempat>"}, "impor_asal": "Pelabuhan …",
    "asal": {"<shipper>": "<tempat>"}, "tujuan": {"<gudang>": "<tempat>"}, "ekspor": ["<gudang>", …]}
 
-Pakai:  python3 -I tools/impor_laporan_kirim.py ekspor_impor.xlsx shuttle.xlsm JBR --f1=tools/f1_….json \\
+Pakai:  python3 -I tools/impor_laporan_kirim.py ekspor_impor.xlsx shuttle.xlsm BKS --f1=tools/f1_….json \\
             --peta=peta.json --titik=lat,lon [--tahun=2026] [--geser=N]
         --titik = koordinat pool; hanya untuk menghitung jarak dan gardu induk terdekat, tidak disimpan.
         --tahun = tahun laporan ekspor-impor bila tahun di berkasnya salah ketik.
@@ -33,7 +33,7 @@ Pakai:  python3 -I tools/impor_laporan_kirim.py ekspor_impor.xlsx shuttle.xlsm J
 import collections, datetime as dt, json, os, re, sys, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openpyxl
-from impor_rekap import HTML, HURUF, hav
+from impor_rekap import HTML, kode_pool, hav
 from impor_rantai import FAKTOR_JALAN, TEMPAT, rapikan
 
 M = dt.timedelta(minutes=1)
@@ -128,7 +128,7 @@ def main(fe, fs, wil, f1json, peta, titik, geser=0, tahun=None):
     for k in ('perusahaan', 'nama_pool', 'alamat', 'lat', 'lon', 'narasumber', 'hp', 'depo_id'):
         if k in F1:
             sys.exit(f'Isian rahasia "{k}" tidak boleh ada di {f1json}.')
-    pid = 'N' + wil + HURUF[int(re.sub(r'\D', '', F1['kode_asal'])) - 1 + geser]
+    pid = kode_pool(wil, F1['kode_asal'], geser)
     SV = {k: v for k, v in D['SV'].items() if v['pool'] != pid}
     ts = int(dt.datetime.now().timestamp() * 1000)
     km = lambda a, b: round(hav(*TT[a], *TT[b]) * FAKTOR_JALAN)

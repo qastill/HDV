@@ -23,7 +23,7 @@ antarhari), dan isian F1 `jarak_est` = 'log' supaya layar menandai jaraknya seba
 
 --samar="Teks asli=>Pengganti;…": nama di kolom Dari/Ke yang diganti (mis. nama perusahaan di nama pool, nama klien).
 
-Pakai:  python3 -I tools/impor_log_ritase.py "Data Survei HDV - Pool … P01.xlsx" JBR --f1=f1.json \
+Pakai:  python3 -I tools/impor_log_ritase.py "Data Survei HDV - Pool … P01.xlsx" IDM --f1=f1.json \
             --hari=2026-12-03,2026-12-04,2026-12-07,2026-12-08,2026-12-09,2026-12-10,2026-12-11 \
             --samar="Pool PT Contoh=>Pool;Proyek Klien X=>Proyek pabrik semen" [--geser=N]
         (argumen kedua = 3 huruf wilayah tanpa I/O. Aman dijalankan ulang: pool yang sama diganti.)
@@ -31,7 +31,7 @@ Pakai:  python3 -I tools/impor_log_ritase.py "Data Survei HDV - Pool … P01.xls
 import datetime, json, os, re, sys, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openpyxl
-from impor_rekap import HTML, HURUF, hm, num, kode, hav, baris, pola, YA
+from impor_rekap import HTML, kode_pool, hm, num, kode, hav, baris, pola, YA
 
 
 def kegiatan(v):
@@ -54,7 +54,7 @@ def main(xlsx, wil, f1json, hari, samar, geser=0):
         if k in F1:
             sys.exit(f'Isian rahasia "{k}" tidak boleh ada di {f1json}.')
     kp = F1.get('kode_asal', 'P01')
-    pid = 'N' + wil + HURUF[int(re.sub(r'\D', '', kp) or 1) - 1 + geser]
+    pid = kode_pool(wil, kp, geser)
     SV = {k: v for k, v in (D.get('SV') or {}).items() if v['pool'] != pid}
     ganti = lambda t: samar.get(str(t).strip(), t) if isinstance(t, str) else t
 

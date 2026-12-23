@@ -18,12 +18,12 @@ apa adanya. Yang diolah:
 - km per liter dan komoditas (bila belum ada) diperkirakan menurut jenis truk (KML, KOMODITAS) dan ditandai di "kira".
 
 Pelat, sopir, alamat, dan nama klien tidak dimuat: tempat ditulis sampai kecamatan. Padanannya di berkas JSON di luar repo
-(--peta=…): {"lama": {"<pelat>": "NJBRC-010"}, "pool": {"NJBRC": ["<geofence pool>", …]}, "basis": {"NJBRC": ["<geofence>", …]},
+(--peta=…): {"lama": {"<pelat>": "BKS1-010"}, "pool": {"BKS1": ["<geofence pool>", …]}, "basis": {"BKS1": ["<geofence>", …]},
              "umum": {"<geofence>": "<nama umum>"}, "pelabuhan": ["<nama umum>"],
-             "pecah": {"<geofence pool>": {"CDD Long": "NJBRD", "": "NJBRE"}}}   (pecah: satu pangkalan dengan beberapa pool)
+             "pecah": {"<geofence pool>": {"CDD Long": "BKS2", "": "BKS3"}}}   (pecah: satu pangkalan dengan beberapa pool)
 
-Pakai:  python3 -I tools/impor_gps.py "CDD=a.xls" "CDD Long=b.xls" … --peta=gps.json --f1=NJBRC:tools/f1_bekasi.json,NJTMA:tools/f1_mojokerto.json \\
-            --titik="NJTMA:-7.47,112.45" --sampai=2026-12-22 --lengkapi=2026-12-23
+Pakai:  python3 -I tools/impor_gps.py "CDD=a.xls" "CDD Long=b.xls" … --peta=gps.json --f1=BKS1:tools/f1_bekasi.json,MJK1:tools/f1_mojokerto.json \\
+            --titik="MJK1:-7.47,112.45" --sampai=2026-12-22 --lengkapi=2026-12-23
         (Aman dijalankan ulang: truk bernomor di atas truk lama diganti.)
 """
 import collections, datetime as dt, heapq, json, os, re, statistics, sys
@@ -122,7 +122,7 @@ def main(lap, peta, f1, titik, sampai, lengkapi=None):
             if k in F1[pid]:
                 sys.exit(f'Isian rahasia "{k}" tidak boleh ada di {p}.')
     SV, ts = D['SV'], int(dt.datetime.now().timestamp() * 1000)
-    batas = {pid: max([int(v[-3:]) for v in lama.values() if v.startswith(pid)] or [0]) for pid in F1}
+    batas = {pid: max([int(v[-3:]) for v in lama.values() if v.startswith(pid + '-')] or [0]) for pid in F1}
     for k in [k for k, v in SV.items() if v['pool'] in F1 and v['k'] != 'f1' and int(v['id'].split(':')[0][-3:]) > batas[v['pool']]]:
         del SV[k]
 
@@ -163,7 +163,7 @@ def main(lap, peta, f1, titik, sampai, lengkapi=None):
     urut = collections.defaultdict(list)
     for v in V:
         c = collections.Counter(q for t in v['T'] for _, g in (t['da'], t['ke']) for q, b in P['basis'].items() if g in b)
-        v['pid'] = lama[v['pl']][:5] if v['pl'] in lama else c.most_common(1)[0][0] if c else None
+        v['pid'] = lama[v['pl']].split('-')[0] if v['pl'] in lama else c.most_common(1)[0][0] if c else None
         if not v['pid']:
             st['tanpa pangkalan'] += 1
             continue

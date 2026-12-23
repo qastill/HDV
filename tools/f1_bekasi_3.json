@@ -8,13 +8,14 @@
  "komoditas": [
   "9"
  ],
+ "pln_va": 2200,
  "luas_m2": 900,
- "luas_dgn": "NJBRD",
+ "luas_dgn": "BKS2",
  "lokasi": 3,
  "_merek": "Isuzu",
  "foto": [
   {
-   "f": "foto/NJBRD-1.jpg",
+   "f": "foto/BKS2-1.jpg",
    "k": "Area parkir pool, dipakai bersama lokasi 2 dan 3"
   }
  ]
