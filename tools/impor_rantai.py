@@ -31,13 +31,13 @@ di hari ke-1, dan isian F1 `jarak_est` = 'diary' supaya layar menandai jaraknya 
 tempatnya). Daftar ini diberikan saat impor dan tidak disimpan di repo. Nama hasil samaran harus ada di
 tempat_jawa.json; pengimpor berhenti bila ada nama tempat tanpa titik.
 
-Pakai:  python3 -I tools/impor_rantai.py HDV_P02_database_upload.xlsx JBR --f1=f1.json --samar="…" [--geser=N]
+Pakai:  python3 -I tools/impor_rantai.py HDV_P02_database_upload.xlsx CRB --f1=f1.json --samar="…" [--geser=N]
         (argumen kedua = 3 huruf wilayah tanpa I/O. Aman dijalankan ulang: pool yang sama diganti.)
 """
 import collections, datetime as dt, json, os, re, sys, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import openpyxl
-from impor_rekap import HTML, HURUF, hav
+from impor_rekap import HTML, kode_pool, hav
 
 FAKTOR_JALAN = 1.3
 FERI = {'Pelabuhan Merak', 'Pelabuhan Bakauheni, Lampung'}
@@ -122,7 +122,7 @@ def main(xlsx, wil, f1json, samar, geser=0):
         if k in F1:
             sys.exit(f'Isian rahasia "{k}" tidak boleh ada di {f1json}.')
     kp = F1.get('kode_asal', 'P01')
-    pid = 'N' + wil + HURUF[int(re.sub(r'\D', '', kp) or 1) - 1 + geser]
+    pid = kode_pool(wil, kp, geser)
     SV = {k: v for k, v in (D.get('SV') or {}).items() if v['pool'] != pid}
     ganti = lambda t: samar.get(str(t).strip(), str(t).strip()) if t else None
 

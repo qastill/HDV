@@ -39,8 +39,9 @@ const trukSt=t=>{const f=t.ak&&(FIT[t.ak.fit]||FIT.ok);return f?[f[0],f[1],f[2].
 function sig(){const L=lap();return L?[L.cap.truk,L.cap.hari,L.P.length,L.P.map(a=>a.E).join()].join('|'):''}
 
 /* ---------- rute ---------- */
+const KODE_LAMA={NKLBA:'PTK1',NKLBB:'PTK2',NKLBC:'PTK3',NJBRA:'IDM1',NJBRB:'CRB1',NJBRC:'BKS1',NJTMA:'MJK1'};
 const LAMA={hasil:'survei',rek:'survei',detail:'survei',simpul:'survei',mon:'peta',grid:'peta',dash:'peta',rfp:'peta',info:'peta','detail-s':'peta'};
-function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];if(/^pola(\/|$)/.test(h)&&!/^pola\/[PQR]$/.test(h))h='truk';if(/^komoditas\/(?!\d+$)/.test(h))h='komoditas';h=h.replace(/^(pool\/[^/]+)\/truk$/,'$1');if(h==='analisa')h='beranda';return h||'beranda'}
+function rute(){let h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(LAMA[h])h=LAMA[h];/* tautan dengan kode pool lama; nomor truk di pool Bekasi sudah berubah, jadi diarahkan ke poolnya */h=h.replace(/^truk\/NJBRC-\d+.*/,'pool/BKS1').replace(/\b(NKLB[ABC]|NJBR[ABC]|NJTMA)\b/g,k=>KODE_LAMA[k]);if(/^pola(\/|$)/.test(h)&&!/^pola\/[PQR]$/.test(h))h='truk';if(/^komoditas\/(?!\d+$)/.test(h))h='komoditas';h=h.replace(/^(pool\/[^/]+)\/truk$/,'$1');if(h==='analisa')h='beranda';return h||'beranda'}
 const LABEL=r=>{const [a,b,c]=r.split('/');if(a==='beranda')return 'Beranda';if(a==='unduh')return 'Unduh';if(a==='survei')return 'Survei';
  if(a==='peta')return 'Peta';if(a==='pool')return namaPool(b);if(a==='truk')return b||'Truk tersurvei';if(a==='pola')return POLA4N(b);if(a==='komoditas')return b?komN(b):'Kelompok komoditas';if(a==='gardu')return 'Gardu tumpuan depo';if(a==='daftar')return 'Daftar depo dan gardu';if(a==='jaringan')return b==='provinsi'?'Rekap per provinsi':b==='jarak'?'Jarak depo ke gardu':b==='beban'?'Kapasitas dan beban gardu':b==='fasilitas'||b==='pola'?'Jenis fasilitas depo':b==='asdeki'?'Depo anggota ASDEKI':'Depo dan gardu nasional';if(a==='depo')return 'Depo '+b;if(a==='gi'){const g=D.GI.find(x=>x.id===b);return g?'GI '+g.n:'Gardu induk'}return r};
 function jejakAsal(r){const [a,b,c]=r.split('/');
@@ -110,10 +111,18 @@ const KMI=['km1','km2','km3','km4','km5','km6','km7','km8'];
 function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target,TT=truk();
  const jalur=(v,t)=>{const p=Math.min(100,t?100*v/t:0);return `<span class="ly-cpt"><span style="width:${Math.max(p,1.5).toFixed(1)}%"></span></span><em>${nf(p)}%</em>`};
  const nk=C.kom.filter(k=>k[1]>0).length,kd=C.kom.map(([n,c])=>`<span class="${c?'ok':''}" title="${esc(n)}"></span>`).join('');
+ /* provinsi pool tersurvei dan kelas truk: dihitung dari F1 (provinsi) dan F2 (kelas); nama provinsi = data lokasi (data-lok) */
+ const PV={};L.P.forEach(a=>{const o=PV[a.prov||'Belum diisi']=PV[a.prov||'Belum diisi']||{n:0,M:0,H:0,p:0};o.p++;TT.filter(t=>t.pool===a.pool).forEach(t=>{o.n++;if(klsT(t))o[klsT(t)]++})});
+ const pv=Object.entries(PV).sort((a,b)=>b[1].n-a[1].n),nP=pv.filter(x=>x[0]!=='Belum diisi').length,nM=TT.filter(t=>klsT(t)==='M').length,nH=TT.filter(t=>klsT(t)==='H').length,nMH=nM+nH||1,
+  seg=x=>`<span class="ly-capb" aria-hidden="true">${x.map((v,i)=>`<span style="flex:${v};--o:${(1-.72*i/Math.max(1,x.length-1)).toFixed(2)}"></span>`).join('')}</span>`;
  return `<h1 class="ly-h">Survei</h1><p class="ly-sub">Capaian terhadap sasaran survei.</p>
  <section class="ly-card ly-cap">
  <a class="ly-capr c1" href="#truk"><span class="ly-capi">${ic('truk')}</span><span class="ly-capx"><b>Truk tersurvei</b><span class="ly-capv"><strong>${nf(C.truk)}</strong> dari ${nf(T.truk)} truk</span>${jalur(C.truk,T.truk)}</span><span class="ly-go" aria-hidden="true">›</span></a>
  <a class="ly-capr c2" href="#komoditas"><span class="ly-capi">${ic('kom')}</span><span class="ly-capx"><b>Kelompok komoditas</b><span class="ly-capv"><strong>${nf(nk)}</strong> dari ${nf(T.kom)} kelompok</span><span class="ig-kmbar kecil">${kd}</span><em>${nf(100*nk/T.kom)}%</em></span><span class="ly-go" aria-hidden="true">›</span></a>
+ ${pv.length?`<div class="ly-capr c3"><a class="ly-capi" href="#truk" aria-label="Truk tersurvei">${ic('pin')}</a><span class="ly-capx"><b>Provinsi tersurvei</b><span class="ly-capv"><strong>${nf(nP)}</strong> provinsi</span>${seg(pv.map(x=>x[1].n))}
+ <span class="ly-capl">${pv.map(([n,o])=>`<span><b data-lok>${esc(n)}</b><span><strong>${nf(o.n)}</strong> truk · ${nf(o.p)} pool</span><small>MDV ${nf(o.M)} · HDV ${nf(o.H)}</small></span>`).join('')}</span></span></div>
+ <div class="ly-capr c4"><a class="ly-capi" href="#truk" aria-label="Truk tersurvei">${ic('ukur')}</a><span class="ly-capx"><b>Kelas truk</b><span class="ly-capv"><strong>${nf(nM+nH)}</strong> truk</span>${seg([nM,nH])}
+ <span class="ly-capl dua"><span><b>MDV</b><span><strong>${nf(nM)}</strong> truk · ${nf(100*nM/nMH)}%</span><small>Truk sedang, JBB 3,5–12 ton</small></span><span><b>HDV</b><span><strong>${nf(nH)}</strong> truk · ${nf(100*nH/nMH)}%</span><small>Truk besar, JBB di atas 12 ton</small></span></span></span></div>`:''}
  </section>`}
 /* profil pool: kesimpulan, profil dari formulir F1 dan data truk F2, kelistrikan, temuan kunci hasil survei, saran, dan yang belum diketahui */
 const USAHA={pemilik:'Pemilik barang','3pl':'Angkutan/3PL',forwarder:'Forwarder',lain:'Lainnya'},SHIFT={'1':'1 sopir per truk','2':'2 shift','K':'Sopir + kenek bergantian'};
@@ -177,7 +186,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  const kendala=v&&v.isi?String(v.isi).split(/(?<=\.)\s+/).filter(s=>/ketat|kendala|dijaga|harus|perlu/i.test(s)):[];
  const pil=(k,t)=>`<span class="ly-pill st-${k}">${t}</span>`;
  const jw=kE==='ok'?(rasio!=null&&rasio>1?['k','Bisa, dengan syarat tambah daya']:['h',rasio==null?'Bisa, setelah daya PLN dipastikan':'Bisa, tanpa tambah daya']):kE==='warn'?['k','Sebagian truk bisa, dengan syarat']:kE==='bad'?['m','Belum bisa menjadi satu-satunya tempat mengecas']:['a','Belum dapat disimpulkan'];
- const syarat=[rasio!=null&&rasio>1?`<b>Tambah daya PLN</b> dari ${kv(a.pln)} kVA menjadi paling sedikit <b>${kv(kVA)} kVA</b> bila truk dicas bergiliran, atau ${kv(a.kvaS)} kVA bila semua dicas bersamaan.`:a.pln?`Daya tersambung ${kv(a.pln)} kVA cukup untuk ${kv(kVA)} kVA bila truk dicas bergiliran; pastikan sisa daya malam hari benar-benar tersedia.`:`<b>Pastikan daya PLN</b> pool: kebutuhan mengecas ${kv(kVA)} kVA bila bergiliran.`,
+ const syarat=[rasio!=null&&rasio>1?`<b>Tambah daya PLN</b> dari ${kv(a.pln)} kVA menjadi paling sedikit <b>${kv(kVA)} kVA</b> bila truk dicas bergiliran, atau ${kv(Math.round(a.kvaS/10)*10)} kVA bila semua dicas bersamaan.`:a.pln?`Daya tersambung ${kv(a.pln)} kVA cukup untuk ${kv(kVA)} kVA bila truk dicas bergiliran; pastikan sisa daya malam hari benar-benar tersedia.`:`<b>Pastikan daya PLN</b> pool: kebutuhan mengecas ${kv(kVA)} kVA bila bergiliran.`,
   `<b>Mengecas di luar beban puncak</b>: mulai 22.00 sampai jam berangkat pagi ${jam10(a.depM)}; jangan mengecas pukul 17.00–22.00.`,
   a.mix&&a.mix.length?`<b>Pasang pengisi daya</b>: ${a.mix.map(([c,n])=>`${nf(n)} unit ${nf(c)} kW`).join(', ')}.`:'',
   a.ruang?'Lahan untuk pengisi daya sudah ada (F1).':'<b>Sediakan lahan</b> untuk pengisi daya; formulir pool belum mencatat ruang khusus.',
@@ -199,7 +208,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  <h3 class="ds-gh">Bila semua truk menjadi listrik</h3><p class="ly-sub">Kapasitas yang dibutuhkan. Ketuk poin untuk cara hitungnya.</p>
  ${daftarPoin([['',[['malam','Jam mengecas efektif','22.00–'+jam10(a.depM)+' <small>(di luar beban puncak 17.00–22.00)</small>','Mulai pukul 22.00, setelah jam beban puncak listrik, sampai jam berangkat pagi yang umum bagi truk pool ini.'],
   ['baterai','Energi per malam',nf(a.E/1000,1)+' MWh <small>untuk '+nf(a.nT)+' truk</small>',`Jarak harian tiap truk dikali ${nf(as.kwh,1)} kWh/km (acuan truk listrik), lalu dijumlah untuk seluruh truk pool pada malam rata-rata.`],
-  ['colokan','Daya bergilir',kv(kVA)+' kVA <small>serentak '+kv(a.kvaS)+' kVA</small>','Energi malam tersibuk dibagi lama jendela mengecas dan efisiensi 95%, bila truk dicas bergantian. Angka serentak berlaku bila semua pengisi daya menyala bersamaan.'],
+  ['colokan','Daya bergilir',kv(kVA)+' kVA <small>serentak '+kv(Math.round(a.kvaS/10)*10)+' kVA</small>','Energi malam tersibuk dibagi lama jendela mengecas dan efisiensi 95%, bila truk dicas bergantian. Angka serentak berlaku bila semua pengisi daya menyala bersamaan.'],
   p==null?null:['ukur','Porsi kapasitas GI terdekat',nf(p,1)+'%','Daya bergilir dibandingkan dengan kapasitas gardu induk terdekat. Makin kecil, makin ringan tambahan beban bagi gardu.']]]])}
  ${a.mix&&a.mix.length?`<p class="ly-pk">Pengisi daya yang cukup per truk</p><div class="ly-chg">${a.mix.map(([c,n])=>`<span style="flex:${n}"><b>${nf(n)}</b><small>${nf(c)} kW</small></span>`).join('')}</div>`:''}
  ${g&&g.lat!=null?`<h3 class="ds-gh">Lokasi</h3><div class="ds-peta" id="ds-peta" data-pool="${esc(id)}" role="img" aria-label="Peta lokasi pool dan gardu induk terdekat"></div><p class="ds-ket">Logo pool diletakkan di samping gardu induk ${esc(g.n)}, bukan di lokasi sebenarnya (koordinat pool dirahasiakan); jarak pool ke gardu ± ${jarak(a.giKm)}. Titik abu-abu: depo lain yang bertumpu ke gardu ini. Ketuk gardu atau depo untuk membuka profilnya.</p><div class="ly-doors">${pintu('peta/'+g.id,'Buka di peta besar','gardu induk '+g.n+' dan depo sekitarnya',null,'pin')}</div>`:''}</section>
@@ -213,7 +222,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  ${a.pln||a.kvaMx?`<div class="ly-cmps">${bar('Daya tersambung PLN sekarang',a.pln,'pln','kVA')}${bar('Beban puncak eksisting',a.bebanKw,'eks','kW')}${bar('Kebutuhan mengecas, malam tersibuk',a.kvaMx,'cas','kVA',1)}</div>`:''}
  ${daftarPoin([['',[['colokan','Daya tersambung PLN',a.pln?kv(a.pln)+' kVA':isiA(),'Daya langganan PLN pool sekarang (F1 bagian C).'],['ukur','Beban puncak eksisting',a.bebanKw!=null?nf(a.bebanKw)+' kW':isiA(),'Beban listrik tertinggi pool sekarang (F1 bagian C).'],
   ['tiang','Jarak ke tiang/gardu PLN terdekat',a.jarakTiang!=null?nf(a.jarakTiang)+' m':isiA(),'Makin dekat, makin murah menyambung daya tambahan.'],
-  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.nT?' · ± '+nf(a.luas/(a.armadaF1||a.nT))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
+  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.luasDgn?' (gabungan dengan '+esc(a.luasDgn)+')':'')+(a.nT?' · ± '+nf(a.luas/((a.armadaF1||a.nT)+(a.luasDgn?truk().filter(t=>t.pool===a.luasDgn).length:0)))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
   ['baterai','Ruang untuk charger',a.ruang?'Ada':'Belum ada','Apakah pool punya lahan untuk memasang pengisi daya (F1).'],
   ['bendera','Rencana truk listrik',a.rencana?'Sudah ada':'Belum','Apakah perusahaan sudah merencanakan truk listrik (F1).']]]])}</section>
  ${R.length?`<section class="ly-card"><h2>Yang kami sarankan</h2><div class="ly-sars">${R.map((r,i)=>`<details class="ly-sar" style="--i:${i}"${i?'':' open'}><summary><span class="ly-sari">${ic(REKI[r[0]]||'bendera')}</span><b>${nf(i+1)}. ${esc(r[1])}</b></summary><p>${esc(r[2])}</p></details>`).join('')}</div></section>`:''}
@@ -235,7 +244,7 @@ const BISNIS={pemilik:'Pemilik barang, mengangkut muatannya sendiri','3pl':'Jasa
 const namaPool=id=>{const Lp=lap(),a=Lp&&Lp.P.find(x=>x.pool===id),n={};let tot=0;truk().forEach(t=>{if(t.pool!==id)return;const r=String((t.x||{}).rute_asal||'').trim();/* asal rute di tempat klien bukan nama pool */if(r&&!/^(pabrik|gudang|dc|pelabuhan)\b/i.test(r)){n[r]=(n[r]||0)+1;tot++}});
  const [r,c]=Object.entries(n).sort((x,y)=>y[1]-x[1])[0]||[],lab=a&&a.lab&&!/^Pool (di|baru)\b/i.test(a.lab)?a.lab:'';
  let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();
- /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;return /^pool\b/i.test(s)?s:'Pool '+s};
+ /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;/* beberapa pool di kecamatan yang sama */if(a&&a.lokasi)s+=` · lokasi ${a.lokasi}`;return /^pool\b/i.test(s)?s:'Pool '+s};
 const inisial=s=>{const w=String(s).replace(/^Pool\s+/i,'').replace(/^di\s+/i,'').split(/[\s/(),–-]+/).filter(x=>/^[A-Za-z0-9]/.test(x));return ((w[0]||'P')[0]+((w[1]||'')[0]||'')).toUpperCase()};
 const urutTruk=pid=>truk().filter(t=>t.pool===pid).sort((a,b)=>(b.kmMax??-1)-(a.kmMax??-1)||a.id.localeCompare(b.id,'id',{numeric:true}));
 /* saringan klasifikasi truk di layar Pool dan Detail truk: mengikuti layar asal (pola/K atau komoditas/N di jejak), bisa diganti pengguna.

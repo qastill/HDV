@@ -17,20 +17,25 @@
  "_merek": "Isuzu",
  "foto": [
   {
-   "f": "foto/NJBRC-1.jpg",
+   "f": "foto/BKS1-1.jpg",
    "k": "Contoh truk box CDD (MDV, muatan 4,5 ton)"
   },
   {
-   "f": "foto/NJBRC-2.jpg",
+   "f": "foto/BKS1-2.jpg",
    "k": "Contoh truk box CDD Long (MDV, muatan 5,5 ton)"
   },
   {
-   "f": "foto/NJBRC-3.jpg",
+   "f": "foto/BKS1-3.jpg",
    "k": "Contoh tronton wingbox 6×2 (HDV, muatan 16 ton)"
   },
   {
-   "f": "foto/NJBRC-4.jpg",
+   "f": "foto/BKS1-4.jpg",
    "k": "Contoh trailer wingbox 40 kaki (HDV, muatan 35 ton)"
+  },
+  {
+   "f": "foto/BKS1-5.jpg",
+   "k": "Deretan truk box CDD di area pool"
   }
- ]
+ ],
+ "lokasi": 1
 }

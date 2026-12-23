@@ -1,0 +1,22 @@
+{
+ "kode_asal": "P06",
+ "kab": "Kabupaten Bekasi",
+ "kawasan": "Cikarang Selatan",
+ "prov": "Jawa Barat",
+ "jenis_usaha": "3pl",
+ "pola": "R",
+ "komoditas": [
+  "9"
+ ],
+ "pln_va": 2200,
+ "luas_m2": 900,
+ "luas_dgn": "BKS2",
+ "lokasi": 3,
+ "_merek": "Isuzu",
+ "foto": [
+  {
+   "f": "foto/BKS2-1.jpg",
+   "k": "Area parkir pool, dipakai bersama lokasi 2 dan 3"
+  }
+ ]
+}

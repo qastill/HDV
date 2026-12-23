@@ -1,8 +1,8 @@
 // Ambil angka "📑 Analisa akhir" satu pool dari halaman (angka yang sama dengan di web) ke JSON,
 // lalu buat dokumen Word dengan tools/laporan_pool.py.
 //   node tests/server.js &            (atau URL=https://… untuk situs yang sudah terbit)
-//   node tools/ekspor_analisa.js NKLBA analisa.json
-//   python3 -I tools/laporan_pool.py analisa.json "Analisa akhir NKLBA.docx"
+//   node tools/ekspor_analisa.js PTK1 analisa.json
+//   python3 -I tools/laporan_pool.py analisa.json "Analisa akhir PTK1.docx"
 const auto = require('../tests/auto.js'); const { chromium } = require('playwright'); const fs = require('fs');
 const [pool, out] = process.argv.slice(2); const URL = process.env.URL || 'http://localhost:8765/';
 if (!pool || !out) { console.error('pakai: node tools/ekspor_analisa.js <KODE_POOL> <keluaran.json>'); process.exit(1) }

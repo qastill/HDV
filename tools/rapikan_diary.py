@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Terapkan pembersihan diary travel-diary sopir (tools/impor_rantai.py: rapikan) ke data yang sudah tertanam.
 
-    python3 -I tools/rapikan_diary.py NJBRB
+    python3 -I tools/rapikan_diary.py CRB1
 
 Untuk tiap lembar F3 pool itu: lama singgah di tujuan diisi dari jam berangkat berikutnya dikurangi jam tiba
 (sumber tidak punya kolom lama singgah, sehingga cek logika membacanya sebagai celah waktu), dan perjalanan di

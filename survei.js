@@ -16,13 +16,13 @@ function poolsAll(){const ids=new Set(POOLS.map(p=>p[0]));Object.values(all()).f
  return [...ids].sort(poolCmp).map(id=>{const p=POOLS.find(z=>z[0]===id);if(p)return{id,nm:p[1],pola:p[2],kom:p[3],plan:true};const f=rec('f1',id)||{};
   return{id,nm:poolLabel(id),pola:POLA_L[f.pola]||'–',kom:Array.isArray(f.komoditas)&&f.komoditas.length?f.komoditas.map(i=>KOM[+i-1]).filter(Boolean).join(', '):'–',plan:false}})}
 function poolBaru(){const ada=new Set(poolsAll().map(p=>p.id)),r=new Uint32Array(4);let id;do{crypto.getRandomValues(r);id='N'+[...r].map(x=>ALF[x%ALF.length]).join('')}while(ada.has(id));return id}
-/* arti kode pool: N + 3 huruf wilayah + huruf urut (impor rekap lapangan), P1–P10 (daftar rencana), atau N + 4 huruf acak (dibuat di formulir) */
-const WIL={KLB:'Kalimantan Barat',JBR:'Jawa Barat',JTM:'Jawa Timur'},URUT='ABCDEFGHJKLMNPQRSTUVWXYZ';
-window.svKode=function(id){const s=String(id||''),m=s.match(/^N([A-Z]{3})([A-Z])$/),w=m&&WIL[m[1]],n=m?URUT.indexOf(m[2])+1:0,rh='Kode dipakai sebagai pengganti nama, karena nama dan alamat perusahaan dirahasiakan.';
- return w&&n?{pendek:`pool ke-${n} di provinsinya`,teks:`${rh} N = pool hasil survei lapangan, ${m[1]} = singkatan provinsinya (lihat Lokasi di profil pool), ${m[2]} = pool ke-${n} dari provinsi itu. Nomor truk = kode pool + nomor urut, misalnya ${s}-001 adalah truk nomor 1 di pool ini.`}
+/* arti kode pool: 3 huruf kota/kabupaten + nomor pool di sana, P1–P10 (daftar rencana), atau N + 4 huruf acak (dibuat di formulir) */
+const WIL={PTK:'Pontianak',IDM:'Indramayu',CRB:'Cirebon',BKS:'Bekasi',MJK:'Mojokerto'};
+window.svKode=function(id){const s=String(id||''),m=s.match(/^([A-Z]{3})(\d{1,2})$/),w=m&&(WIL[m[1]]||m[1]),rh='Kode dipakai sebagai pengganti nama, karena nama dan alamat perusahaan dirahasiakan.';
+ return m?{pendek:`pool ke-${m[2]} di ${w}`,teks:`${rh} ${m[1]} = ${w}, ${m[2]} = pool ke-${m[2]} di sana. Nomor truk = kode pool + nomor urut, misalnya ${s}-001 adalah truk nomor 1 di pool ini.`}
  :/^P\d+$/.test(s)?{pendek:'pool rencana',teks:`${rh} P = pool dari daftar rencana survei, diikuti nomor urutnya. Nomor truk = kode pool + nomor urut, misalnya ${s}-001.`}
  :{pendek:'',teks:`${rh} Kode ini dibuat otomatis oleh formulir (N diikuti empat huruf atau angka acak). Nomor truk = kode pool + nomor urut, misalnya ${s}-001.`}};
-const KODE_T='Kode pool = N (pool hasil survei lapangan) + 3 huruf provinsi (KLB = Kalimantan Barat, JBR = Jawa Barat, JTM = Jawa Timur) + huruf urut pool di provinsi itu (A = pertama, B = kedua, C = ketiga). Contoh: NJBRC = pool ke-3 di Jawa Barat. Dipakai sebagai pengganti nama karena identitas perusahaan dirahasiakan.',KODE_K='Kode truk = kode pool + nomor urut, pengganti nomor polisi. Contoh: NJBRC-001 = truk nomor 1 di pool NJBRC.';
+const KODE_T='Kode pool = 3 huruf kota/kabupaten + nomor pool di sana. '+Object.entries(WIL).map(([k,v])=>k+' = '+v).join(', ')+'. Contoh: BKS2 = pool ke-2 di Bekasi. Dipakai sebagai pengganti nama karena identitas perusahaan dirahasiakan.',KODE_K='Kode truk = kode pool + nomor urut, pengganti nomor polisi. Contoh: BKS2-001 = truk nomor 1 di pool BKS2.';
 window.svKodeTeks=[KODE_T,KODE_K];
 window.svPools=()=>poolsAll().filter(p=>!p.plan).map(p=>[p.id,p.nm,p.pola,p.kom]);
 
@@ -251,7 +251,7 @@ function akData(A,pool){const P=A.filter(d=>d.pool===pool);if(!P.length)return n
   F=sysArmada(A,new Set([pool])),win=F?F.win:7.5,depM=F?F.dep:330,S=SYS(),sy=S&&String(f.prov||'').toLowerCase().includes(String(S.prov||'').toLowerCase())?S:null,rb=sy&&(sy.rencana||[]).find(r=>r&&r.malam);
  const bt={};P.forEach(d=>{const b=bt[d.truk]||(bt[d.truk]={km:0,l:0});b.km+=d.c.km||0;b.l+=d.c.liters||0});const ob=Object.values(bt).filter(b=>b.l>0&&b.km>0),kml=ob.length?sum(ob.map(b=>b.km))/sum(ob.map(b=>b.l)):null,
   /* tanpa catatan liter: km/L per truk menurut jenisnya (F2), ditimbang jarak tempuhnya */
-  kE=T2.filter(t=>num(t.kml)>0&&bt[t.id]&&bt[t.id].km>0),kmlK=kml||!kE.length?null:sum(kE.map(t=>bt[t.id].km))/sum(kE.map(t=>bt[t.id].km/num(t.kml))),kmlJ=[...new Set(kE.map(t=>num(t.kml)))].sort((x,y)=>x-y);
+  kE=T2.filter(t=>num(t.kml)>0&&bt[t.id]&&bt[t.id].km>0),kmlK=kml||!kE.length?null:+(sum(kE.map(t=>bt[t.id].km))/sum(kE.map(t=>bt[t.id].km/num(t.kml)))).toFixed(4),kmlJ=[...new Set(kE.map(t=>num(t.kml)))].sort((x,y)=>x-y);
  const BY={};J.forEach(d=>(BY[d.truk]=BY[d.truk]||[]).push(d));const PK={};pk.forEach(d=>{const x=PK[d.truk]||(PK[d.truk]={a:0,n:0});x.n++;if(d.x.parkir==='A')x.a++});const F2={};T2.forEach(t=>F2[t.id]=t);
  const truk=Object.keys(BY).map(id=>{const k=BY[id].map(d=>d.c.km),mx=Math.max(...k),pp=PK[id]?PK[id].a/PK[id].n:null,x=F2[id]||{},bat=batK(x.kelas),kwh=mx*kwhK(x.kelas),kw=kwh/.9/win;
   return{id,med:med(k),mx,far:k.filter(v=>v*kwhK(x.kelas)>bat).length,pp,kwh,kw,cls:[22,30,60,120,180].find(c=>c>=kw)||350,jenis:x.jenis||'',kap:x.kap||'',tujuan:x.rute_tujuan||'',kelas:x.kelas||'',bat,kec:kecK(x.kelas),kwhKm:kwhK(x.kelas),fit:kwh>bat?'bad':pp!=null&&pp<1?'warn':kwh>.8*bat?'mepet':'ok'}}).sort((a,b)=>b.mx-a.mx);
@@ -269,7 +269,7 @@ function akData(A,pool){const P=A.filter(d=>d.pool===pool);if(!P.length)return n
   bins:[[0,100],[100,150],[150,200],[200,250],[250,300],[300,400],[400,1e9]].map(([a,b])=>[b>1e8?'>400 km':`${a}–${b} km`,km.filter(v=>v>a&&v<=b||a===0&&v<=b).length]),
   kwhD:km.length?med(need):null,kwhP90:q(need,.9),E:F?F.kwh:null,Emx:F?F.mx:null,kwJ:F?F.avg:null,kwPk:F?F.pk:null,kvaJ:F?F.avg/.95:null,kvaMx:F?F.mx/win/.95:null,kvaS,pln,mix,truk,fit,jauh,
   b300:truk.filter(t=>t.kwh<=t.kec).length,nPendek:truk.filter(t=>t.mx<=150).length,mal:akMalam(P,J,kls),kwhKm:kwhK(kls),bat:batK(kls),kec:kecK(kls),kls,E15:F?F.kwh*1.25:null,
-  gi:f.gi_n||'',giKm:num(f.gi_km),giMva:num(f.gi_mva),giLd:num(f.gi_ld),jarakTiang:num(f.jarak_gardu_m),luas:num(f.luas_m2),sys:sy?{sistem:sy.sistem,prov:sy.prov,tgl:sy.tgl,malam:sy.malam,siang:sy.siang,rb:rb||null,sumber:sy.sumber,tidak_siap:sy.tidak_siap,catatan:sy.catatan}:null}}
+  gi:f.gi_n||'',giKm:num(f.gi_km),giMva:num(f.gi_mva),giLd:num(f.gi_ld),jarakTiang:num(f.jarak_gardu_m),luas:num(f.luas_m2),luasDgn:f.luas_dgn||'',lokasi:num(f.lokasi),sys:sy?{sistem:sy.sistem,prov:sy.prov,tgl:sy.tgl,malam:sy.malam,siang:sy.siang,rb:rb||null,sumber:sy.sumber,tidak_siap:sy.tidak_siap,catatan:sy.catatan}:null}}
 const akMix=a=>a.mix.map(([c,n])=>`${n} truk cukup charger ${c} kW`).join(', ');
 /* jawaban singkat: bisa / sebagian / belum */
 function akVerdict(a){const k=a.pA==null?'n':a.pA>=.8&&!a.fit.bad?'ok':a.pA>=.6?'warn':'bad';

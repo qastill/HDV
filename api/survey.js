@@ -10,8 +10,8 @@ const KEY = `survei/${process.env.VERCEL_ENV || 'lokal'}/data.json`;
 const PIN = process.env.SURVEY_PIN || '1234';
 const PRIV_F1 = ['perusahaan', 'nama_pool', 'alamat', 'lat', 'lon', 'narasumber', 'hp', 'depo_id']; // rahasia per F1 bagian E
 const MAX_REC = 24 * 1024, MAX_BATCH = 600, TTL = 30000;
-// Pool: P1–P10 (rencana) atau N + 4 huruf/angka (pool yang dibuat di lapangan).
-const POOL = '(?:P(?:[1-9]|10)|N[2-9A-HJ-NP-Z]{4})';
+// Pool: P1–P10 (rencana), 3 huruf kota/kabupaten + nomor (pool tersurvei, mis. BKS1), atau N + 4 huruf/angka (dibuat di formulir).
+const POOL = '(?:P(?:[1-9]|10)|[A-Z]{3}[1-9]\\d?|N[2-9A-HJ-NP-Z]{4})';
 // cfg:pool = daftar pool yang menjadi target survei (5–15 pool), diatur dari Tracker.
 const ID = { f1: new RegExp(`^${POOL}$`), f2: new RegExp(`^${POOL}-\\d{3}$`), f3: new RegExp(`^${POOL}-\\d{3}:[1-7]$`), cfg: /^pool$/ };
 const empty = () => ({ v: 1, recs: {} });
