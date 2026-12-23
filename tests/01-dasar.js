@@ -53,4 +53,10 @@ await p.click('#ly-main a[href^="#peta/DEPO"]');await p.waitForFunction(()=>laya
 ok(await p.evaluate(()=>layar.peta().getZoom()>=14&&/Detail depo/.test((document.querySelector('.ly-pop')||{}).innerText||'')),name+': "Lihat di peta" dari depo → peta diperbesar dan kartu depo terbuka');
 await p.screenshot({path:'final-'+name+'.png'});
 ok(errs.length===0,name+': tanpa galat JS '+errs.join(' | '));await ctx.close()}
+/* huruf dari Google Fonts tidak boleh menahan halaman: bila macet, halaman tetap tampil; bila terkirim, hurufnya terpasang */
+{const c=await b.newContext(),p=auto(await c.newPage());let minta=0;await p.route(/fonts\.googleapis\.com/,()=>{minta++});p.goto(URL).catch(()=>{});
+let siap=false;for(const t=Date.now();Date.now()-t<12000&&!siap;){await p.waitForTimeout(250);siap=await Promise.race([p.evaluate(()=>typeof layar==='object'&&document.querySelectorAll('#ly-main .ly-door').length===2).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),800))])}
+ok(siap&&minta>0,'berkas huruf Google Fonts macet → halaman tetap tampil lengkap');await c.close();
+const c2=await b.newContext(),q=auto(await c2.newPage());await q.route(/fonts\.googleapis\.com/,r=>r.fulfill({contentType:'text/css',body:'#ly{--uji-huruf:ya}'}));await q.goto(URL);await q.waitForTimeout(2500);
+ok(await q.evaluate(()=>getComputedStyle(document.getElementById('ly')).getPropertyValue('--uji-huruf').trim()==='ya'),'berkas huruf terkirim → gaya hurufnya terpasang');await c2.close()}
 await b.close();process.exit(fail?1:0)})();
