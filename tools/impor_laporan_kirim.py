@@ -99,6 +99,23 @@ def baca_shuttle(path, P):
     return O, semua
 
 
+def rute_jauh(O, tempuh, km):
+    """Order yang tempat muatnya > LUAR_KOTA dari pool: jumlah, truk yang dipakai, dan truk paling sedikit yang cukup menurut jadwalnya."""
+    J = [o for o in O if o['asal'] and o['tujuan'] and km(o['asal'], 'Pool') > LUAR_KOTA]
+    iv = sorted(((o['a'] - tempuh('Pool', o['asal']), o['d'] + tempuh(o['tujuan'], 'Pool')) for o in J), key=lambda x: x[1])
+
+    def layan(n):
+        bebas, ok = [dt.datetime.min] * n, 0
+        for a, b in iv:
+            k = [i for i in range(n) if bebas[i] <= a]
+            if k:
+                bebas[max(k, key=lambda i: bebas[i])] = b
+                ok += 1
+        return ok
+    n = next((n for n in range(1, len(J) + 1) if layan(n) == len(J)), 0)
+    return dict(order=len(J), dipakai=len({o['truk'] for o in J}), truk=n, kurang=layan(n - 1) if n > 1 else 0) if J else None
+
+
 def main(fe, fs, wil, f1json, peta, titik, geser=0, tahun=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
@@ -200,12 +217,13 @@ def main(fe, fs, wil, f1json, peta, titik, geser=0, tahun=None):
         print(tid, SV['f2:' + tid]['data']['pola'], mulai, 'jalan', sum(h in jl for h in jendela(mulai)), 'km', odo, ''.join(pk), 'bermasalah', sum(h in buruk for h in jendela(mulai)))
     lat, lon = titik
     g = min((g for g in D['GI'] if re.search(r'/20$', g.get('v') or '')), key=lambda g: hav(lat, lon, g['lat'], g['lon']))
-    d = dict(F1, mdv_rigid=len(pelat | set(G)), hdv_rigid=0, hdv_tt=0, jarak_est='kirim', gi_n=re.sub(r'^GI\s+', '', g['n']),
+    d = dict(F1, rute_jauh=rute_jauh(ekspor, tempuh, km), mdv_rigid=len(pelat | set(G)), hdv_rigid=0, hdv_tt=0, jarak_est='kirim', gi_n=re.sub(r'^GI\s+', '', g['n']),
              gi_km=round(hav(lat, lon, g['lat'], g['lon']), 2), gi_mva=g.get('cap') or g.get('mva'), gi_ld=g.get('ld'))
     SV['f1:' + pid] = {'k': 'f1', 'pool': pid, 'id': pid, 'ts': ts, 'data': {k: v for k, v in d.items() if not k.startswith('_') and v not in (None, '', [])}}
     D['SV'] = SV
     s = s[:m.start(2)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + s[m.end(2):]
     open(HTML, 'w', encoding='utf-8').write(s)
+    print('Rute jauh:', d['rute_jauh'])
     print(f'Pool {pid}: {len(G)} truk, {7 * len(G)} lembar diary; {dict(st)}; GI {d["gi_n"]} {d["gi_km"]} km; armada {d["mdv_rigid"]}')
 
 

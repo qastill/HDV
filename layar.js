@@ -117,7 +117,7 @@ function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target,T
  </section>`}
 /* profil pool: kesimpulan, profil dari formulir F1 dan data truk F2, kelistrikan, temuan kunci hasil survei, saran, dan yang belum diketahui */
 const USAHA={pemilik:'Pemilik barang','3pl':'Angkutan/3PL',forwarder:'Forwarder',lain:'Lainnya'},SHIFT={'1':'1 sopir per truk','2':'2 shift','K':'Sopir + kenek bergantian'};
-const REKI={'🌙':'malam','🔌':'colokan','🏭':'tiang','🔋':'baterai','⚡':'gi','🚦':'bendera'};
+const REKI={'🚚':'truk','🌙':'malam','🔌':'colokan','🏭':'tiang','🔋':'baterai','⚡':'gi','🚦':'bendera'};
 const ya=v=>v===true||v==='Y'?'Ya':v===false||v==='T'?'Tidak':'belum diisi',isiA=v=>v==null||v===''?'<span class="ly-kosong">belum diisi</span>':v;
 function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool===id);if(!a)return `<h1 class="ly-h">Pool ${esc(id)}</h1><p class="ly-note">Pool ini belum memiliki catatan perjalanan.</p>`;
  let T=null;try{T=window.svAnalisaTeks(id)}catch(e){}const v=T&&T.v,st=v?(v.k==='ok'?'h':v.k==='bad'?'m':'k'):'a',g=giDari(a.gi,a.prov),f=a.fit,ter=f.mepet+f.warn+f.bad,p=porsi(a),as={kwh:a.kwhKm},baris=(l,x)=>`<dt>${l}</dt><dd>${x}</dd>`;
