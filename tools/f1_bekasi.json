@@ -1,0 +1,14 @@
+{
+ "kode_asal": "P03",
+ "kab": "Kabupaten Bekasi",
+ "kawasan": "Cikarang Selatan",
+ "prov": "Jawa Barat",
+ "jenis_usaha": "3pl",
+ "pola": "Q",
+ "komoditas": [
+  "1",
+  "3"
+ ],
+ "pln_va": 3500,
+ "tgl": "2026-12-22"
+}
