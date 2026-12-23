@@ -8,5 +8,12 @@
  "komoditas": [
   "9"
  ],
- "_merek": "Isuzu"
+ "_merek": "Isuzu",
+ "luas_m2": 650,
+ "foto": [
+  {
+   "f": "foto/NJTMA-1.jpg",
+   "k": "Area parkir pool, truk box CDD"
+  }
+ ]
 }

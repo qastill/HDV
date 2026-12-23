@@ -213,7 +213,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  ${a.pln||a.kvaMx?`<div class="ly-cmps">${bar('Daya tersambung PLN sekarang',a.pln,'pln','kVA')}${bar('Beban puncak eksisting',a.bebanKw,'eks','kW')}${bar('Kebutuhan mengecas, malam tersibuk',a.kvaMx,'cas','kVA',1)}</div>`:''}
  ${daftarPoin([['',[['colokan','Daya tersambung PLN',a.pln?kv(a.pln)+' kVA':isiA(),'Daya langganan PLN pool sekarang (F1 bagian C).'],['ukur','Beban puncak eksisting',a.bebanKw!=null?nf(a.bebanKw)+' kW':isiA(),'Beban listrik tertinggi pool sekarang (F1 bagian C).'],
   ['tiang','Jarak ke tiang/gardu PLN terdekat',a.jarakTiang!=null?nf(a.jarakTiang)+' m':isiA(),'Makin dekat, makin murah menyambung daya tambahan.'],
-  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.nT?' · ± '+nf(a.luas/(a.armadaF1||a.nT))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
+  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.luasDgn?' (gabungan dengan '+esc(a.luasDgn)+')':'')+(a.nT?' · ± '+nf(a.luas/((a.armadaF1||a.nT)+(a.luasDgn?truk().filter(t=>t.pool===a.luasDgn).length:0)))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
   ['baterai','Ruang untuk charger',a.ruang?'Ada':'Belum ada','Apakah pool punya lahan untuk memasang pengisi daya (F1).'],
   ['bendera','Rencana truk listrik',a.rencana?'Sudah ada':'Belum','Apakah perusahaan sudah merencanakan truk listrik (F1).']]]])}</section>
  ${R.length?`<section class="ly-card"><h2>Yang kami sarankan</h2><div class="ly-sars">${R.map((r,i)=>`<details class="ly-sar" style="--i:${i}"${i?'':' open'}><summary><span class="ly-sari">${ic(REKI[r[0]]||'bendera')}</span><b>${nf(i+1)}. ${esc(r[1])}</b></summary><p>${esc(r[2])}</p></details>`).join('')}</div></section>`:''}
@@ -235,7 +235,7 @@ const BISNIS={pemilik:'Pemilik barang, mengangkut muatannya sendiri','3pl':'Jasa
 const namaPool=id=>{const Lp=lap(),a=Lp&&Lp.P.find(x=>x.pool===id),n={};let tot=0;truk().forEach(t=>{if(t.pool!==id)return;const r=String((t.x||{}).rute_asal||'').trim();/* asal rute di tempat klien bukan nama pool */if(r&&!/^(pabrik|gudang|dc|pelabuhan)\b/i.test(r)){n[r]=(n[r]||0)+1;tot++}});
  const [r,c]=Object.entries(n).sort((x,y)=>y[1]-x[1])[0]||[],lab=a&&a.lab&&!/^Pool (di|baru)\b/i.test(a.lab)?a.lab:'';
  let s=String(lab||(r&&c*2>=tot?r:'')||(a&&a.kab?'di '+a.kab:id)).replace(NKL,' ').replace(/\s+/g,' ').trim();
- /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;return /^pool\b/i.test(s)?s:'Pool '+s};
+ /* kawasan pool (bukan alamat) membedakan pool yang asal rutenya sama */const kw=a&&a.kw?String(a.kw).split(',')[0].trim():'';if(kw&&!s.toLowerCase().includes(kw.toLowerCase()))s+=` (${kw})`;/* beberapa pool di kecamatan yang sama */if(a&&a.lokasi)s+=` · lokasi ${a.lokasi}`;return /^pool\b/i.test(s)?s:'Pool '+s};
 const inisial=s=>{const w=String(s).replace(/^Pool\s+/i,'').replace(/^di\s+/i,'').split(/[\s/(),–-]+/).filter(x=>/^[A-Za-z0-9]/.test(x));return ((w[0]||'P')[0]+((w[1]||'')[0]||'')).toUpperCase()};
 const urutTruk=pid=>truk().filter(t=>t.pool===pid).sort((a,b)=>(b.kmMax??-1)-(a.kmMax??-1)||a.id.localeCompare(b.id,'id',{numeric:true}));
 /* saringan klasifikasi truk di layar Pool dan Detail truk: mengikuti layar asal (pola/K atau komoditas/N di jejak), bisa diganti pengguna.

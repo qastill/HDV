@@ -19,7 +19,8 @@ apa adanya. Yang diolah:
 
 Pelat, sopir, alamat, dan nama klien tidak dimuat: tempat ditulis sampai kecamatan. Padanannya di berkas JSON di luar repo
 (--peta=…): {"lama": {"<pelat>": "NJBRC-010"}, "pool": {"NJBRC": ["<geofence pool>", …]}, "basis": {"NJBRC": ["<geofence>", …]},
-             "umum": {"<geofence>": "<nama umum>"}, "pelabuhan": ["<nama umum>"]}
+             "umum": {"<geofence>": "<nama umum>"}, "pelabuhan": ["<nama umum>"],
+             "pecah": {"<geofence pool>": {"CDD Long": "NJBRD", "": "NJBRE"}}}   (pecah: satu pangkalan dengan beberapa pool)
 
 Pakai:  python3 -I tools/impor_gps.py "CDD=a.xls" "CDD Long=b.xls" … --peta=gps.json --f1=NJBRC:tools/f1_bekasi.json,NJTMA:tools/f1_mojokerto.json \\
             --titik="NJTMA:-7.47,112.45" --sampai=2026-12-22 --lengkapi=2026-12-23
@@ -149,9 +150,10 @@ def main(lap, peta, f1, titik, sampai, lengkapi=None):
 
     def tempat(x, pid):
         al, g = x
-        for q, daftar in P['pool'].items():
-            if g in daftar:
-                return 'Pool' if q == pid else 'Pool lain, ' + kec(al)
+        if g in P['pool'][pid]:
+            return 'Pool'
+        if any(g in daftar for daftar in P['pool'].values()):
+            return 'Pool lain, ' + kec(al)
         if g in P['umum']:
             u = P['umum'][g]
             return u if u.startswith('Pelabuhan') else f'{u}, {kec(al)}'
@@ -165,6 +167,14 @@ def main(lap, peta, f1, titik, sampai, lengkapi=None):
         if not v['pid']:
             st['tanpa pangkalan'] += 1
             continue
+        if v['pl'] not in lama:  # satu pangkalan, beberapa pool: ikut geofence pool yang paling lama ditempati, lalu jenis truknya
+            sg = collections.Counter()
+            for t, n in zip(v['T'], v['T'][1:]):
+                if t['ke'][1] in P['basis'][v['pid']] and any(t['ke'][1] in b for b in P['pool'].values()):
+                    sg[t['ke'][1]] += (n['a'] - t['b']) / H
+            r = P.get('pecah', {}).get(sg.most_common(1)[0][0]) if sg else None
+            if r:
+                v['pid'] = r.get(v['tipe']) or r['']
         urut[v['pid']].append(v)
     awal = dt.datetime.combine(min(t['a'] for v in V for t in v['T']).date(), dt.time())
     hari = [awal + dt.timedelta(k) for k in range((sampai - awal.date()).days + 1)]
@@ -320,7 +330,7 @@ def main(lap, peta, f1, titik, sampai, lengkapi=None):
             g = min((g for g in D['GI'] if re.search(r'/20$', g.get('v') or '')), key=lambda g: hav(lat, lon, g['lat'], g['lon']))
             gi = dict(gi_n=re.sub(r'^GI\s+', '', g['n']), gi_km=round(hav(lat, lon, g['lat'], g['lon']), 1), gi_mva=g.get('cap') or g.get('mva'), gi_ld=g.get('ld'))
         d = dict(F, mdv_rigid=sum(x['kelas'] == 'M' for x in T2), hdv_rigid=sum(x['kelas'] == 'H' and x['jenis'] == 'R' for x in T2),
-                 hdv_tt=sum(x['jenis'] == 'T' for x in T2), jarak_est='gps', rute_jauh=old.get('rute_jauh'), **gi)
+                 hdv_tt=sum(x['jenis'] == 'T' for x in T2), jarak_est='gps', rute_jauh=None if P.get('pecah') else old.get('rute_jauh'), **gi)
         SV['f1:' + pid] = {'k': 'f1', 'pool': pid, 'id': pid, 'ts': ts, 'data': {k: v for k, v in d.items() if not k.startswith('_') and v not in (None, '', [])}}
         print(pid, {k: v for k, v in SV['f1:' + pid]['data'].items()})
     s = s[:m.start(2)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + s[m.end(2):]

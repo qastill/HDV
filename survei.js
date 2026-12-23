@@ -269,7 +269,7 @@ function akData(A,pool){const P=A.filter(d=>d.pool===pool);if(!P.length)return n
   bins:[[0,100],[100,150],[150,200],[200,250],[250,300],[300,400],[400,1e9]].map(([a,b])=>[b>1e8?'>400 km':`${a}–${b} km`,km.filter(v=>v>a&&v<=b||a===0&&v<=b).length]),
   kwhD:km.length?med(need):null,kwhP90:q(need,.9),E:F?F.kwh:null,Emx:F?F.mx:null,kwJ:F?F.avg:null,kwPk:F?F.pk:null,kvaJ:F?F.avg/.95:null,kvaMx:F?F.mx/win/.95:null,kvaS,pln,mix,truk,fit,jauh,
   b300:truk.filter(t=>t.kwh<=t.kec).length,nPendek:truk.filter(t=>t.mx<=150).length,mal:akMalam(P,J,kls),kwhKm:kwhK(kls),bat:batK(kls),kec:kecK(kls),kls,E15:F?F.kwh*1.25:null,
-  gi:f.gi_n||'',giKm:num(f.gi_km),giMva:num(f.gi_mva),giLd:num(f.gi_ld),jarakTiang:num(f.jarak_gardu_m),luas:num(f.luas_m2),sys:sy?{sistem:sy.sistem,prov:sy.prov,tgl:sy.tgl,malam:sy.malam,siang:sy.siang,rb:rb||null,sumber:sy.sumber,tidak_siap:sy.tidak_siap,catatan:sy.catatan}:null}}
+  gi:f.gi_n||'',giKm:num(f.gi_km),giMva:num(f.gi_mva),giLd:num(f.gi_ld),jarakTiang:num(f.jarak_gardu_m),luas:num(f.luas_m2),luasDgn:f.luas_dgn||'',lokasi:num(f.lokasi),sys:sy?{sistem:sy.sistem,prov:sy.prov,tgl:sy.tgl,malam:sy.malam,siang:sy.siang,rb:rb||null,sumber:sy.sumber,tidak_siap:sy.tidak_siap,catatan:sy.catatan}:null}}
 const akMix=a=>a.mix.map(([c,n])=>`${n} truk cukup charger ${c} kW`).join(', ');
 /* jawaban singkat: bisa / sebagian / belum */
 function akVerdict(a){const k=a.pA==null?'n':a.pA>=.8&&!a.fit.bad?'ok':a.pA>=.6?'warn':'bad';
