@@ -9,9 +9,27 @@
   "1",
   "3"
  ],
- "pln_va": 3500,
+ "pln_va": 1300,
  "jarak_gardu_m": 100,
  "luas_m2": 600,
  "tgl": "2026-12-22",
- "_merek": "Hino Dutro"
+ "_merek": "Isuzu",
+ "foto": [
+  {
+   "f": "foto/NJBRC-1.jpg",
+   "k": "Contoh truk box CDD (MDV, muatan 4,5 ton)"
+  },
+  {
+   "f": "foto/NJBRC-2.jpg",
+   "k": "Contoh truk box CDD Long (MDV, muatan 5,5 ton)"
+  },
+  {
+   "f": "foto/NJBRC-3.jpg",
+   "k": "Contoh tronton wingbox 6×2 (HDV, muatan 16 ton)"
+  },
+  {
+   "f": "foto/NJBRC-4.jpg",
+   "k": "Contoh trailer wingbox 40 kaki (HDV, muatan 35 ton)"
+  }
+ ]
 }
