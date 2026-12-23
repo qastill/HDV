@@ -37,7 +37,7 @@ Situs dibuat sesederhana mungkin dan mengikuti empat pertanyaan RFP. Tiap pertan
 
 ```
 [Unduh laporan] di kanan atas ── Unduh (Laporan akhir · Database · Presentasi · Peta)
-Beranda ─┬─ Survei diary truk ─┬─ Truk tersurvei (3 kartu pola) ── Pola (#pola/Q) ── Pool pola itu ─┬─ baris truk ── Detail truk
+Beranda ─┬─ Survei diary truk ─┬─ Truk tersurvei (3 kartu pola) ── Pola (#pola/Q) ── Provinsi (#pola/Q/jawa-barat) ── Pool pola itu ─┬─ baris truk ── Detail truk
          │                     │                                                                  └─ Gardu induk ── Lihat di peta
          │                     └─ Kelompok komoditas (8 kotak) ── Komoditas (#komoditas/1) ── Pool yang mengangkutnya
          └─ Peta depo dan gardu induk ─┬─ logo pool → Pool
@@ -122,6 +122,7 @@ Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir 
 - **Pola ditetapkan per truk, bukan per pool.** Satu pool bisa punya truk quasi-shuttle dan truk regional sekaligus. Kode pola truk diambil dari rekap (F2). Pengimpor lalu mengubah regional → quasi-shuttle bila diary truk itu menunjukkan semua malam parkir di pool dan hanya satu tujuan bongkar selama seminggu; truk tanpa diary mengikuti truk lain dengan tujuan rute yang sama. Kode asal disimpan di `pola_asal`. Aturan ini hanya satu arah (quasi-shuttle dari rekap tidak diubah). Di profil pool, baris **Pola operasi** menampilkan campurannya per truk, dan pernyataan pengelola di F1 ditulis di sampingnya.
 - **Daftar truk di layar Pool mengikuti klasifikasi asal.** Bila Pool dibuka dari layar pola (mis. *Regional multi-tujuan*), panel *Profil per truk* hanya menampilkan truk berpola itu (PTK2: 44 dari 75 truk), dengan catatan "Hanya truk … : N dari M truk pool ini". Bila dibuka dari layar komoditas, hanya truk komoditas itu. Tombol di atas daftar (*Semua · 75*, *Regional multi-tujuan · 44*, *Quasi-shuttle · 31*) bisa mengganti saringan. Navigasi truk sebelum/sesudah di Detail truk tetap di dalam saringan itu ("1 dari 31 truk quasi-shuttle"). Panel Insight (kesimpulan dan kebutuhan listrik) tetap dihitung untuk seluruh pool, karena pengisi daya dipasang per pool. Pool yang dibuka langsung atau dari peta menampilkan semua truk.
 - **Komoditas juga per truk**: satu komoditas utama per truk (F2). Diary perjalanan tidak mencatat muatan per perjalanan. Pool bisa mengangkut beberapa komoditas; capaian 8 kelompok dihitung dari truk.
+- Daftar pool di layar pola dikelompokkan per provinsi (dari isian F1): kartu provinsi memuat jumlah pool dan truk berpola itu; diketuk → `#pola/R/jawa-barat`, daftar pool di provinsi itu, dengan pintu ke provinsi lain.
 - Layar tiap pola (`#pola/P`, `#pola/Q`, `#pola/R`) menampilkan porsi perjalanan dan jarak yang lewat tol, dihitung hanya dari perjalanan yang isian tolnya terisi. Bila belum ada yang terisi, tertulis "belum dicatat".
 - Rekap 187 truk yang sudah masuk (3 pool Kalimantan Barat) belum memakai kolom ini, jadi perjalanannya terhitung belum dicatat, bukan "tidak lewat tol".
 
