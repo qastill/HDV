@@ -170,6 +170,7 @@ for(const id of ['BKS1','MJK1']){await buka('pool/'+id);const G=await p.evaluate
  for(const [a,b] of Object.entries(L)){await buka('pool/'+a);X.push(await p.evaluate(b=>document.getElementById('ly-main').innerText.includes(b+' '+svKode(b).pendek),b))}
  await buka('truk/NKLBA-001');X.push(/PTK1-001/.test(await teks()));
  const G=await p.evaluate(()=>['BKS2','BKS3'].map(k=>svLaporan().P.find(a=>a.pool===k)).every((a,i,P)=>a.luas===900&&a.luasDgn===P[1-i].pool));
+ /* daya PLN keempat pool GPS menurut pengelola */const V=await p.evaluate(()=>['BKS1','BKS2','BKS3','MJK1'].map(k=>svLaporan().P.find(a=>a.pool===k).pln).join());ok(V==='1.3,2.2,2.2,1.3',name+': daya PLN BKS1, BKS2, BKS3, MJK1 = '+V+' kVA');
  ok(T&&X.every(Boolean)&&G,name+': kode pool seragam (3 huruf kota/kabupaten + nomor), tautan kode lama tetap terbuka, luas gabungan BKS2 dan BKS3 diberi keterangan')}
 /* label pool di peta nasional tidak saling menutupi: titik tengah tiap label adalah label itu sendiri */
 await buka('peta');await p.waitForTimeout(1200);{const Q=await p.evaluate(()=>[...document.querySelectorAll('#ly-map .ly-pl')].map(e=>{const r=e.getBoundingClientRect();return{n:e.title,x:r.x,y:r.y,w:r.width,h:r.height}})),tb=Q.flatMap((a,i)=>Q.slice(i+1).filter(b=>Math.abs(a.x-b.x)<Math.min(a.w,b.w)-2&&Math.abs(a.y-b.y)<Math.min(a.h,b.h)-2).map(b=>a.n+' × '+b.n));
