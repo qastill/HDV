@@ -114,14 +114,14 @@ function survei(){const L=lap();if(!L)return memuat();const C=L.cap,T=L.target,T
  /* provinsi pool tersurvei dan kelas truk: dihitung dari F1 (provinsi) dan F2 (kelas); nama provinsi = data lokasi (data-lok) */
  const PV={};L.P.forEach(a=>{const o=PV[a.prov||'Belum diisi']=PV[a.prov||'Belum diisi']||{n:0,M:0,H:0,p:0};o.p++;TT.filter(t=>t.pool===a.pool).forEach(t=>{o.n++;if(klsT(t))o[klsT(t)]++})});
  const pv=Object.entries(PV).sort((a,b)=>b[1].n-a[1].n),nP=pv.filter(x=>x[0]!=='Belum diisi').length,nM=TT.filter(t=>klsT(t)==='M').length,nH=TT.filter(t=>klsT(t)==='H').length,nMH=nM+nH||1,
-  seg=x=>`<span class="ly-capb" aria-hidden="true">${x.map((v,i)=>`<i style="flex:${v};--o:${(1-.72*i/Math.max(1,x.length-1)).toFixed(2)}"></i>`).join('')}</span>`;
+  seg=x=>`<span class="ly-capb" aria-hidden="true">${x.map((v,i)=>`<span style="flex:${v};--o:${(1-.72*i/Math.max(1,x.length-1)).toFixed(2)}"></span>`).join('')}</span>`;
  return `<h1 class="ly-h">Survei</h1><p class="ly-sub">Capaian terhadap sasaran survei.</p>
  <section class="ly-card ly-cap">
  <a class="ly-capr c1" href="#truk"><span class="ly-capi">${ic('truk')}</span><span class="ly-capx"><b>Truk tersurvei</b><span class="ly-capv"><strong>${nf(C.truk)}</strong> dari ${nf(T.truk)} truk</span>${jalur(C.truk,T.truk)}</span><span class="ly-go" aria-hidden="true">›</span></a>
  <a class="ly-capr c2" href="#komoditas"><span class="ly-capi">${ic('kom')}</span><span class="ly-capx"><b>Kelompok komoditas</b><span class="ly-capv"><strong>${nf(nk)}</strong> dari ${nf(T.kom)} kelompok</span><span class="ig-kmbar kecil">${kd}</span><em>${nf(100*nk/T.kom)}%</em></span><span class="ly-go" aria-hidden="true">›</span></a>
- ${pv.length?`<div class="ly-capr c3"><span class="ly-capi">${ic('pin')}</span><span class="ly-capx"><b>Provinsi tersurvei</b><span class="ly-capv"><strong>${nf(nP)}</strong> provinsi</span>${seg(pv.map(x=>x[1].n))}
+ ${pv.length?`<div class="ly-capr c3"><a class="ly-capi" href="#truk" aria-label="Truk tersurvei">${ic('pin')}</a><span class="ly-capx"><b>Provinsi tersurvei</b><span class="ly-capv"><strong>${nf(nP)}</strong> provinsi</span>${seg(pv.map(x=>x[1].n))}
  <span class="ly-capl">${pv.map(([n,o])=>`<span><b data-lok>${esc(n)}</b><span><strong>${nf(o.n)}</strong> truk · ${nf(o.p)} pool</span><small>MDV ${nf(o.M)} · HDV ${nf(o.H)}</small></span>`).join('')}</span></span></div>
- <div class="ly-capr c4"><span class="ly-capi">${ic('ukur')}</span><span class="ly-capx"><b>Kelas truk</b><span class="ly-capv"><strong>${nf(nM+nH)}</strong> truk</span>${seg([nM,nH])}
+ <div class="ly-capr c4"><a class="ly-capi" href="#truk" aria-label="Truk tersurvei">${ic('ukur')}</a><span class="ly-capx"><b>Kelas truk</b><span class="ly-capv"><strong>${nf(nM+nH)}</strong> truk</span>${seg([nM,nH])}
  <span class="ly-capl dua"><span><b>MDV</b><span><strong>${nf(nM)}</strong> truk · ${nf(100*nM/nMH)}%</span><small>Truk sedang, JBB 3,5–12 ton</small></span><span><b>HDV</b><span><strong>${nf(nH)}</strong> truk · ${nf(100*nH/nMH)}%</span><small>Truk besar, JBB di atas 12 ton</small></span></span></span></div>`:''}
  </section>`}
 /* profil pool: kesimpulan, profil dari formulir F1 dan data truk F2, kelistrikan, temuan kunci hasil survei, saran, dan yang belum diketahui */

@@ -13,8 +13,8 @@ ok(['SYS','GI','DP','GD','LN','TR'].every(k=>a.k.includes(k))&&a.bytes<7e6&&!a.p
 await p.goto(PG+'#survei');await p.reload();await p.waitForTimeout(2000);
 const S=await p.evaluate(()=>{const L=svLaporan(),PO=svPola(),t=document.getElementById('ly-main').innerText;return{t,truk:L.cap.truk,hari:L.cap.hari,P:L.P.map(x=>x.pool),PO,pintu:[...document.querySelectorAll('#ly-main .ly-door')].map(e=>e.getAttribute('href'))}});
 const idn=v=>new Intl.NumberFormat('id-ID').format(v);
-/* provinsi dan kelas truk di layar Survei dihitung ulang dari data F1 dan F2 mentah */
-{const V=await p.evaluate(()=>{const E=Object.values(D.SV),pr={},W={},K={M:0,H:0};E.filter(e=>e.k==='f1').forEach(e=>pr[e.pool]=e.data.prov);E.filter(e=>e.k==='f2').forEach(e=>{const o=W[pr[e.pool]]=W[pr[e.pool]]||{n:0,M:0,H:0};o.n++;o[e.data.kelas]++;K[e.data.kelas]++});
+/* provinsi dan kelas truk di layar Survei dihitung ulang dari data F1 dan F2 mentah (halaman + server) */
+{const V=await p.evaluate(()=>{const E=Object.values({...D.SV,...surveiDebug.state().S}).filter(e=>e.data),pr={},W={},K={M:0,H:0};E.filter(e=>e.k==='f1').forEach(e=>pr[e.pool]=e.data.prov);E.filter(e=>e.k==='f2').forEach(e=>{const o=W[pr[e.pool]]=W[pr[e.pool]]||{n:0,M:0,H:0};o.n++;o[e.data.kelas]++;K[e.data.kelas]++});
  const k=c=>document.querySelector('#ly-main .ly-capr.'+c).innerText.replace(/\s+/g,' ');return{W,K,a:k('c3'),b:k('c4'),lebar:document.documentElement.scrollWidth<=innerWidth+1}});
  ok(V.a.includes(Object.keys(V.W).length+' provinsi')&&Object.entries(V.W).every(([n,o])=>new RegExp(n+' '+idn(o.n)+' truk · \\d+ pool MDV '+idn(o.M)+' · HDV '+idn(o.H)).test(V.a))&&V.b.includes('MDV '+idn(V.K.M)+' truk')&&V.b.includes('HDV '+idn(V.K.H)+' truk')&&V.lebar,name+`: Survei: ${V.a} | ${V.b}`)}
 ok(S.t.includes(idn(S.truk)+' dari 500')&&/Kelompok komoditas\s*\d+ dari 8/.test(S.t)&&!/3\.500|[Ll]embar catatan|Operator/.test(S.t),name+`: Survei: capaian ${S.truk}/500 truk dan komoditas; lembar catatan dan operator besar dihapus`);
