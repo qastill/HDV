@@ -127,7 +127,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  const armada=nAr?`<div class="ly-stack" role="img" aria-label="${esc(AR.map(x=>a[x[0]]+' '+x[1]).join(', '))}">${AR.map(x=>`<span class="${x[2]}" style="flex:${a[x[0]]}"><b>${nf(a[x[0]])}</b></span>`).join('')}</div><div class="ly-kl">${AR.map(x=>`<span><span class="ly-sw ${x[2]}"></span>${x[1]} · ${nf(a[x[0]])}</span>`).join('')}</div>`:'';
  const cnt=x=>x.map(y=>`${esc(y[0])} (${nf(y[1])})`).join(' · ');
  /* kelistrikan: sambungan sekarang dibanding kebutuhan mengecas */
- const kv=x=>x<100?nf(Math.round(x*10)/10,Math.round(x*10)%10?1:0):nf(Math.round(x/10)*10),mxE=Math.max(a.pln||0,a.kvaMx||0,a.bebanKw||0)||1,bar=(l,x,c,u,r)=>x==null?'':`<div class="ly-cmp"><span>${l}</span><span class="ly-cmpb"><span class="${c}" style="width:${(100*x/mxE).toFixed(1)}%"></span></span><b>${r?kv(x):nf(x)} ${u}</b></div>`;
+ const kv=x=>x<100?nf(Math.round(x*10)/10,Math.round(x*10)%10?1:0):nf(Math.round(x/10)*10),mxE=Math.max(a.pln||0,a.kvaMx||0,a.bebanKw||0)||1,bar=(l,x,c,u,r)=>x==null?'':`<div class="ly-cmp"><span>${l}</span><span class="ly-cmpb"><span class="${c}" style="width:${(100*x/mxE).toFixed(1)}%"></span></span><b>${r||x<100?kv(x):nf(x)} ${u}</b></div>`;
  const rasio=a.pln&&a.kvaMx?a.kvaMx/a.pln:null;
  /* temuan kunci */
  const tem=[a.pA!=null?angka('pool',nf(100*a.pA)+'%','Malam di pool',a.dw?'parkir ± '+nf(a.dw,1)+' jam':'','Porsi malam yang dihabiskan truk di pool dari semua malam yang tempat parkirnya tercatat. Makin tinggi, makin bisa mengandalkan pengisian di pool.'):'',
@@ -136,7 +136,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
   a.arrM!=null?angka('malam',jam(a.arrM),'Jam tiba umum',a.arrPk!=null?nf(100*a.arrPk)+'% tiba 17.00–22.00':'','Nilai tengah jam tiba di pool. Truk yang tiba pada jam beban puncak sebaiknya tidak langsung dicas.'):'',
   a.kosong!=null?angka('kg1',nf(100*a.kosong)+'%','Jarak tanpa muatan','','Porsi jarak tempuh dengan muatan kosong dari perjalanan yang muatannya tercatat.'):'',
   a.kml?angka('kg3',nf(a.kml,1)+' km/L','Konsumsi solar sekarang','','Jumlah jarak dibagi jumlah liter BBM yang dicatat di diary. Biasanya 2,5–3,5 km/L untuk truk besar.'):'',
-  angka('baterai',`${nf(f.ok)} dari ${nf(a.truk.length)}`,'Truk cocok baterai '+nf(a.bat)+' kWh',ter?nf(ter)+' terbatas':'','Truk yang hari terjauhnya memakai paling banyak 80% baterai dan selalu bermalam di pool.')].filter(Boolean);
+  angka('baterai',`${nf(f.ok)} dari ${nf(a.truk.length)}`,'Truk cocok baterai '+nf(a.bat)+' kWh',ter?nf(f.mepet+f.warn)+' terbatas · '+nf(f.bad)+' belum cocok':'','Truk yang hari terjauhnya memakai paling banyak 80% baterai dan selalu bermalam di pool.')].filter(Boolean);
  const hh=a.hh||[],hm=Math.max(...hh,1),d0=Math.floor(a.depM/60);
  const tiba=hh.some(x=>x)?`<p class="ly-pk">Kapan truk tiba di pool</p><div class="ly-hh" role="img" aria-label="Jumlah truk tiba di pool per jam">${hh.map((x,i)=>`<span class="${i>=17&&i<22?'bph':i>=22||i<d0?'jcs':''}" style="--h:${(100*x/hm).toFixed(0)}%;--i:${i}" title="${String(i).padStart(2,'0')}.00: ${x} kedatangan"></span>`).join('')}</div><div class="ly-hx"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="ly-kl"><span><span class="ly-sw tb"></span>Truk tiba</span><span><span class="ly-sw bph"></span>Beban puncak 17.00–22.00</span><span><span class="ly-sw jcs"></span>Jendela mengecas 22.00–${jam10(a.depM)}</span></div>`:'';
  const R=T?T.rek:[],B=T?T.belum:[],TK=urutTruk(id),campur=(()=>{const o={};urutTruk(id).forEach(t=>(t.polas||[]).forEach(k=>o[k]=(o[k]||0)+1));return Object.entries(o).sort((x,y)=>y[1]-x[1])})(),pk=polaD({pola_operasi_iesr:a.pola}),nm=namaPool(id),rng=a.bat/a.kwhKm,bad=f.bad||0;
@@ -181,7 +181,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
   `<b>Mengecas di luar beban puncak</b>: mulai 22.00 sampai jam berangkat pagi ${jam10(a.depM)}; jangan mengecas pukul 17.00–22.00.`,
   a.mix&&a.mix.length?`<b>Pasang pengisi daya</b>: ${a.mix.map(([c,n])=>`${nf(n)} unit ${nf(c)} kW`).join(', ')}.`:'',
   a.ruang?'Lahan untuk pengisi daya sudah ada (F1).':'<b>Sediakan lahan</b> untuk pengisi daya; formulir pool belum mencatat ruang khusus.',
-  ter?`<b>${nf(ter)} truk berstatus terbatas</b> perlu baterai lebih besar, atau tempat mengecas di rute/tujuan.`:'',
+  f.mepet+f.warn?`<b>${nf(f.mepet+f.warn)} truk berstatus terbatas</b> perlu baterai lebih besar, atau tempat mengecas di rute/tujuan.`:'',
   bad?`<b>${nf(bad)} truk belum cocok</b>: jarak harinya melebihi satu kali isi baterai.`:'',
   g&&p!=null?`<b>Ajukan tambahan beban ke PLN</b>: ${kv(kVA)} kVA ≈ ${nf(p,1)}% kapasitas gardu induk ${esc(g.n)}${gk==='m'?', yang bebannya sudah 80% atau lebih (perlu kajian PLN)':''}.`:'',
   ...kendala.map(s=>esc(s))].filter(Boolean);
@@ -213,6 +213,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  ${a.pln||a.kvaMx?`<div class="ly-cmps">${bar('Daya tersambung PLN sekarang',a.pln,'pln','kVA')}${bar('Beban puncak eksisting',a.bebanKw,'eks','kW')}${bar('Kebutuhan mengecas, malam tersibuk',a.kvaMx,'cas','kVA',1)}</div>`:''}
  ${daftarPoin([['',[['colokan','Daya tersambung PLN',a.pln?kv(a.pln)+' kVA':isiA(),'Daya langganan PLN pool sekarang (F1 bagian C).'],['ukur','Beban puncak eksisting',a.bebanKw!=null?nf(a.bebanKw)+' kW':isiA(),'Beban listrik tertinggi pool sekarang (F1 bagian C).'],
   ['tiang','Jarak ke tiang/gardu PLN terdekat',a.jarakTiang!=null?nf(a.jarakTiang)+' m':isiA(),'Makin dekat, makin murah menyambung daya tambahan.'],
+  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.nT?' · ± '+nf(a.luas/(a.armadaF1||a.nT))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
   ['baterai','Ruang untuk charger',a.ruang?'Ada':'Belum ada','Apakah pool punya lahan untuk memasang pengisi daya (F1).'],
   ['bendera','Rencana truk listrik',a.rencana?'Sudah ada':'Belum','Apakah perusahaan sudah merencanakan truk listrik (F1).']]]])}</section>
  ${R.length?`<section class="ly-card"><h2>Yang kami sarankan</h2><div class="ly-sars">${R.map((r,i)=>`<details class="ly-sar" style="--i:${i}"${i?'':' open'}><summary><span class="ly-sari">${ic(REKI[r[0]]||'bendera')}</span><b>${nf(i+1)}. ${esc(r[1])}</b></summary><p>${esc(r[2])}</p></details>`).join('')}</div></section>`:''}
@@ -259,7 +260,7 @@ const barisTruk=(t,i,mx)=>{const {rng}=jangkau(klsT(t)),s=trukSt(t),k=s?s[0]:'a'
  <span class="ds-sp" style="--r:${(100*rng/mx).toFixed(1)}%" aria-hidden="true">${bt}</span>
  <span class="ds-tks"><span><b>${t.kmMed==null?'–':nf(t.kmMed)}</b> km median</span><span><b>${t.kmMax==null?'–':nf(t.kmMax)}</b> km terjauh</span><span><b>${nf(nP)}/${nf(nM||t.dy.length)}</b> malam di pool</span></span>
  <span class="ds-ts"><span class="ly-pill st-${k}">${s?s[1]:'Belum ada catatan'}</span><span class="ly-go" aria-hidden="true">›</span></span></a>`};
-const kepalaTruk=(id,TK,f,ter)=>{const K=klsAktif(id);if(!K.v)return `${nf(TK.length)} truk · ${nf(f.ok)} cocok · ${nf(ter)} terbatas`;const T=trukKls(id),n={h:0,k:0,m:0};T.forEach(t=>{const x=trukSt(t);if(x)n[x[0]]++});return `${nf(T.length)} truk ${esc(klsNama(K.d,K.v))} · ${nf(n.h)} cocok · ${nf(n.k+n.m)} terbatas`};
+const kepalaTruk=(id,TK,f,ter)=>{const K=klsAktif(id);if(!K.v)return `${nf(TK.length)} truk · ${nf(f.ok)} cocok · ${nf(f.mepet+f.warn)} terbatas · ${nf(f.bad)} belum cocok`;const T=trukKls(id),n={h:0,k:0,m:0};T.forEach(t=>{const x=trukSt(t);if(x)n[x[0]]++});return `${nf(T.length)} truk ${esc(klsNama(K.d,K.v))} · ${nf(n.h)} cocok · ${nf(n.k)} terbatas · ${nf(n.m)} belum cocok`};
 function trukPanel(pid){const K=klsAktif(pid),T=trukKls(pid);if(!T.length)return '<p class="ly-note">Belum ada truk dengan catatan perjalanan.</p>';
  const {as,rng}=jangkau(T.every(t=>klsT(t)==='M')?'M':'H'),mx=Math.max(rng,...T.flatMap(t=>t.dy.map(d=>d.km||0)))*1.08,n={h:0,k:0,m:0,a:0};T.forEach(t=>{const s=trukSt(t);n[s?s[0]:'a']++});
  const L=ARTI.filter(x=>n[x[0]]);if(FLT&&!n[FLT])FLT='';const V=T.filter(t=>{const s=trukSt(t);return !FLT||(s?s[0]:'a')===FLT});

@@ -2,7 +2,7 @@
 
 Dua berkas sumber, satu pool:
 - "Rekap Delivery Export Import": satu baris per order, dengan jam masuk/keluar di tempat muat (shipper) dan di gudang
-  tujuan. Tahun diambil dari jamnya (judul kolom tanggal di berkas asli salah tahun).
+  tujuan. Tahun yang salah ketik di berkas bisa dibetulkan dengan --tahun=.
 - "Report On Time Delivery Shuttle": lembar OTL (jam muat), OTD (jam berangkat), OTA (jam tiba di DC), satu baris per
   truk per rute, satu kolom per tanggal.
 
@@ -11,9 +11,10 @@ Jam yang tercatat dipakai apa adanya. Yang TIDAK tercatat diperkirakan dan diber
 - perjalanan pool ↔ tempat muat/bongkar: jamnya dihitung mundur/maju dari jam yang tercatat, dengan 30 km/jam untuk
   jarak sampai 60 km dan 45 km/jam di atasnya;
 - lama bongkar di DC shuttle: 60 menit;
-- truk pulang ke pool tiap malam (jawaban pengelola). Order yang melewati tengah malam dan waktunya longgar minimal
-  4 jam dibanding waktu tempuh dibagi dua: tempat muat → pool (bermalam) → gudang. Bila waktunya tidak cukup, atau truk
-  tercatat masih di gudang/tempat muat saat tengah malam, malam itu dicatat di luar pool sesuai jam laporannya.
+- tempat bermalam (jawaban pengelola: mayoritas pulang ke pool, sebagian parkir di luar). Order dalam kota yang melewati
+  tengah malam dan waktunya longgar minimal 4 jam dibanding waktu tempuh dibagi dua: tempat muat → pool (bermalam) →
+  gudang. Order luar kota (tempat muat atau gudang lebih dari 100 km dari pool) yang melewati tengah malam selalu dicatat
+  bermalam di luar pool, begitu juga truk yang saat tengah malam masih di gudang atau tempat muat.
 
 Hari diary: 7 tanggal berturut-turut per truk dengan hari jalan terbanyak, menghindari order yang tempatnya tidak
 diketahui atau yang waktunya bertabrakan dengan order lain. Tanggal tanpa order → tidak jalan (tak ada order), kualitas C.
@@ -24,8 +25,9 @@ JSON (--peta=…) yang disimpan di luar repo:
    "asal": {"<shipper>": "<tempat>"}, "tujuan": {"<gudang>": "<tempat>"}, "ekspor": ["<gudang>", …]}
 
 Pakai:  python3 -I tools/impor_laporan_kirim.py ekspor_impor.xlsx shuttle.xlsm JBR --f1=tools/f1_….json \\
-            --peta=peta.json --titik=lat,lon [--geser=N]
+            --peta=peta.json --titik=lat,lon [--tahun=2026] [--geser=N]
         --titik = koordinat pool; hanya untuk menghitung jarak dan gardu induk terdekat, tidak disimpan.
+        --tahun = tahun laporan ekspor-impor bila tahun di berkasnya salah ketik.
         (Aman dijalankan ulang: pool yang sama diganti.)
 """
 import collections, datetime as dt, json, os, re, sys, warnings
@@ -35,19 +37,20 @@ from impor_rekap import HTML, HURUF, hav
 from impor_rantai import FAKTOR_JALAN, TEMPAT, rapikan
 
 M = dt.timedelta(minutes=1)
+LUAR_KOTA = 100  # km dari pool
 CAT_POOL = 'Jam perkiraan: perjalanan dari/ke pool tidak tercatat di laporan'
 CAT_BAGI = 'Jam di pool perkiraan: laporan hanya mencatat jam keluar tempat muat dan jam tiba di gudang'
 
 
-def waktu(v):
+def waktu(v, tahun=None):
     m = re.match(r'^\s*(\d{1,2})/(\d{1,2})/(\d{2})\s*(\d{1,2})\s*[:.;]+\s*(\d{1,2})', str(v or ''))
     if not m:
         return None
     d, b, y, h, n = map(int, m.groups())
-    return dt.datetime(2000 + y, b, d, h, n)
+    return dt.datetime(tahun or 2000 + y, b, d, h, n)
 
 
-def baca_ekspor(path, P):
+def baca_ekspor(path, P, tahun=None):
     """Order: truk, bodi, asal, tujuan, masuk/keluar tempat muat, masuk/keluar gudang, ok."""
     ws = openpyxl.load_workbook(path, data_only=True).worksheets[0]
     O = []
@@ -55,7 +58,7 @@ def baca_ekspor(path, P):
         if not r[1]:
             continue
         s, w = str(r[1]).strip().upper(), str(r[2]).strip().upper()
-        t = [waktu(x) for x in r[7:15]]
+        t = [waktu(x, tahun) for x in r[7:15]]
         a, b, c, d = t[0], t[3], t[4], max(x for x in t[4:] if x)
         if None in (a, b, c):
             sys.exit(f'Jam tidak terbaca: {r[7:15]}')
@@ -96,7 +99,7 @@ def baca_shuttle(path, P):
     return O, semua
 
 
-def main(fe, fs, wil, f1json, peta, titik, geser=0):
+def main(fe, fs, wil, f1json, peta, titik, geser=0, tahun=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -115,7 +118,7 @@ def main(fe, fs, wil, f1json, peta, titik, geser=0):
     tempuh = lambda a, b: round(km(a, b) / (30 if km(a, b) <= 60 else 45) * 60) * M
 
     shuttle, pelat = baca_shuttle(fs, P)
-    ekspor = baca_ekspor(fe, P)
+    ekspor = baca_ekspor(fe, P, tahun)
     hilang = {o[k] for o in shuttle + ekspor if o['ok'] for k in ('asal', 'tujuan')} - set(TT)
     if hilang:
         sys.exit('Nama tempat tanpa titik di tempat_jawa.json: ' + '; '.join(sorted(hilang)))
@@ -143,7 +146,8 @@ def main(fe, fs, wil, f1json, peta, titik, geser=0):
             else:
                 L.append((o['a'] - tempuh('Pool', o['asal']), o['a'], 'Pool', o['asal'], '1', 'K', CAT_POOL))
             longgar = (o['c'] - o['b']) - tempuh(o['asal'], 'Pool') - tempuh('Pool', o['tujuan'])
-            if o['b'].date() < o['c'].date() and longgar >= 240 * M:
+            luar = max(km(o['asal'], 'Pool'), km('Pool', o['tujuan'])) > LUAR_KOTA
+            if o['b'].date() < o['c'].date() and longgar >= 240 * M and not luar:
                 L.append((o['b'], o['b'] + tempuh(o['asal'], 'Pool'), o['asal'], 'Pool', '6', 'P', CAT_BAGI))
                 L.append((o['c'] - tempuh('Pool', o['tujuan']), o['c'], 'Pool', o['tujuan'], '2', 'P', CAT_BAGI))
                 st['singgah pool'] += 1
@@ -210,4 +214,4 @@ if __name__ == '__main__':
     op = {a.split('=', 1)[0][2:]: a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--') and '=' in a}
     if len(arg) != 3 or not {'f1', 'peta', 'titik'} <= set(op):
         sys.exit(__doc__)
-    main(*arg, op['f1'], op['peta'], tuple(float(x) for x in op['titik'].split(',')), int(op.get('geser', 0)))
+    main(*arg, op['f1'], op['peta'], tuple(float(x) for x in op['titik'].split(',')), int(op.get('geser', 0)), int(op['tahun']) if op.get('tahun') else None)
