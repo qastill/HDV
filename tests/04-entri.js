@@ -64,6 +64,6 @@ await ctx.unroute('**/api/survey');await p.reload();await p.waitForTimeout(4000)
 ok(/4 \/ 3\.500/.test(await T('hs')),'hasil sekarang 4 truk-hari');
 // CSV
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=trip]')]);const csv=fs.readFileSync(await dl.path(),'utf8');ok(csv.split('\n').length===6&&/Pelabuhan Patimban/.test(csv),'unduh CSV perjalanan: '+(csv.split('\n').length-1)+' baris');
-const [dk]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=kamus]')]);ok(fs.readFileSync(await dk.path(),'utf8').split('\n').length>60,'unduh kamus data');
+const [dk]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=kamus]')]);{const B=fs.readFileSync(await dk.path(),'utf8').split('\n').map(b=>b.split(',').slice(0,2).join(':')),K=await p.evaluate(()=>{const S=svSkema(),k=(f,L)=>L.map(x=>f+':'+x.k);return[...k('F1',S.F1.flatMap(s=>s[1])),...k('F2',S.F2),...k('F3',S.F3H.concat(S.F3F)),...k('F3-perjalanan',S.F3T)]}),H=K.filter(k=>!B.includes(k));ok(K.length>35&&!H.length,'unduh kamus data: menjelaskan seluruh '+K.length+' isian formulir '+H.join())}
 await p.locator('#en').screenshot({path:'e-matrix.png'});
 ok(errs.length===0,'tanpa galat JS '+errs.join(' | '));await b.close();process.exit(fail?1:0)})();
