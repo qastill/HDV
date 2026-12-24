@@ -28,6 +28,8 @@ sama); selain itu merek dan tahunnya dikosongkan, bukan ditebak.
 
 Pakai:  python3 tools/impor_ekspor_tugas.py ekspor.xlsx gudang.json [--armada=armada.xlsx] [--mulai=2026-11-01]
         (Aman diulang: pool bersumber ekspor tugas diganti seluruhnya, nomornya tetap.)
+
+Sesudahnya jalankan tools/lengkapi_truk.py (tahun, JBB, km/L, daya PLN) dan tools/beban_gardu_pool.py (beban gardu PLN).
 """
 import collections, datetime as dt, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
