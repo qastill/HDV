@@ -1,7 +1,8 @@
 """Beban gardu distribusi dan penyulang 20 kV PLN di sekitar pool tersurvei di Jawa Barat dan sekitarnya. Aman diulang.
 
 Sumber: "Gardu_Beban_Lokasi_JABAR.xlsx" lembar DATA_GARDU (kapasitas, beban siang dan malam hasil ukur, koordinat) dan
-D.PY (beban penyulang per gardu induk) yang sudah ada di halaman. Gardu di wilayah kerja PLN Jakarta tidak ada di berkas.
+D.PY (beban penyulang per gardu induk) yang sudah ada di halaman. Gardu di wilayah kerja PLN Jakarta tidak ada di berkas,
+sehingga pool di DKI Jakarta tidak dinilai dengan berkas ini.
 
 Pembersihan: koordinat lapangan dipakai bila paling jauh 25 km dari gardu induk pemasoknya (atau masih di dalam wilayah
 UP3-nya bila gardu induknya tidak dikenal), kalau tidak koordinat aset; bila keduanya tidak wajar, gardunya dibuang. Gardu tanpa
@@ -85,10 +86,9 @@ def main(xlsx, titik):
         for k in ('gd_n', 'gd_kva', 'gd_beban', 'gd_sisa', 'gd_ket', 'py_gi', 'py_n', 'py_sisa'):
             d.pop(k, None)
         X = [g for g in G if km(la, lo, g[0], g[1]) <= RADIUS]
-        if len(X) >= MIN_GARDU:
+        # Pool di DKI Jakarta dilayani PLN Jakarta, yang gardunya tidak ada di berkas: dinilai dengan acuan kapasitas saja.
+        if len(X) >= MIN_GARDU and d['prov'] != 'DKI Jakarta':
             d.update(gd_n=len(X), gd_kva=round(st.mean(g[2] for g in X)), gd_beban=round(st.median(g[4] for g in X)), gd_sisa=sebelas([g[6] for g in X]))
-            if d['prov'] == 'DKI Jakarta':
-                d['gd_ket'] = 'Gardu di sisi ' + ' dan '.join(u for u, _ in collections.Counter(g[5] for g in X).most_common(2)) + ', yang berbatasan dengan Jakarta'
         dekat = min((km(la, lo, GI[i]['lat'], GI[i]['lon']), i) for i in PY)
         sendiri = next((i for i in PY if re.sub(r'^GI\s+', '', GI[i]['n']) == d.get('gi_n')), None)
         i = sendiri or (dekat[1] if dekat[0] <= d.get('gi_km', 0) + 8 and d['prov'] != 'DKI Jakarta' else None)
