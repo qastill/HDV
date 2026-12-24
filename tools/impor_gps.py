@@ -25,6 +25,8 @@ Pelat, sopir, alamat, dan nama klien tidak dimuat: tempat ditulis sampai kecamat
 Pakai:  python3 -I tools/impor_gps.py "CDD=a.xls" "CDD Long=b.xls" … --peta=gps.json --f1=BKS1:tools/f1_bekasi.json,MJK1:tools/f1_mojokerto.json \\
             --titik="MJK1:-7.47,112.45" --sampai=2026-12-22 --lengkapi=2026-12-23
         (Aman dijalankan ulang: truk bernomor di atas truk lama diganti.)
+
+Sesudahnya jalankan tools/lengkapi_truk.py (tahun, JBB, km/L).
 """
 import collections, datetime as dt, heapq, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
