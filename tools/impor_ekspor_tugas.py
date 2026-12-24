@@ -23,7 +23,7 @@ menghitung gardu induk terdekat, tidak disimpan. Kode pool = wil + nomor berikut
 
 Daftar armada (pilihan, --armada=armada.xlsx, satu baris per kendaraan) melengkapi truk yang pelatnya sama: merek, tahun produksi,
 jenis (CDD/CDE, menggantikan jenis di ekspor), dan ada tidaknya GPS. Jumlah armada pool = CDD dan CDE yang terdaftar di gudang itu
-dan beroperasi. Pelat yang tidak ada di daftar dicocokkan lagi bila salah satu pelat hanya kurang huruf (angka, jenis, dan gudangnya
+dan beroperasi. Kendaraan di bawah 3,5 ton (L300 dan sejenisnya) hanya dihitung per jenis (kendaraan_kecil) sebagai keterangan di laporan. Pelat yang tidak ada di daftar dicocokkan lagi bila salah satu pelat hanya kurang huruf (angka, jenis, dan gudangnya
 sama); selain itu merek dan tahunnya dikosongkan, bukan ditebak.
 
 Pakai:  python3 tools/impor_ekspor_tugas.py ekspor.xlsx gudang.json [--armada=armada.xlsx] [--mulai=2026-11-01]
@@ -38,6 +38,8 @@ from impor_rekap import HTML, hav
 
 M, H = dt.timedelta(minutes=1), 60
 TIPE = {'CDD': dict(kap='19,2 m³', kml=5.3, muat=1344000), 'CDE': dict(kap='9 m³', kml=6.5, muat=912000)}
+# di bawah 3,5 ton: di luar objek survei, hanya dihitung per pool sebagai keterangan (F1 kendaraan_kecil)
+KECIL = {'L300': 'L300', 'GMAX': 'Gran Max', 'BLINDVAN EV': 'Blind van listrik', 'TRITON': 'Triton'}
 KOLOM = {'loc': 'LOCATION ID', 'mulai': 'SLOT START', 'eta': 'CURRENT ETA', 'sel': 'COMPLETED AT', 'vol': 'VOLUME', 'tur': 'TOUR ID', 'tim': 'TEAM NAME',
          'rid': 'RIDER ID', 'tgl': 'DISPATCH DATE', 'tr': 'TRAVELLED DISTANCE (KMS)', 'pl': 'PLANNED DISTANCE (KMS)', 'kota': 'CITY'}
 
@@ -155,7 +157,7 @@ def daftar_armada(path):
 
 
 def cocokkan(isi, U):
-    """{pelat ekspor: baris armada}, {gudang: jumlah CDD dan CDE terdaftar yang beroperasi}."""
+    """{pelat ekspor: baris armada}, {gudang: jumlah CDD dan CDE terdaftar yang beroperasi}, {gudang: kendaraan kecil yang beroperasi per jenis}."""
     A, sub = {}, {}
     for tim, L in isi.items():
         c = collections.Counter(U[p]['sub'] for p, *_ in L if p in U)
@@ -174,7 +176,11 @@ def cocokkan(isi, U):
                 if len(k) == 1:
                     A[p] = U[k[0]]
     N = collections.Counter(u['sub'] for u in U.values() if u['jenis'] in TIPE and u['jalan'])
-    return A, {t: max(N[s], len(isi[t])) for t, s in sub.items()}
+    K = collections.defaultdict(collections.Counter)
+    for u in U.values():
+        if u['jenis'] in KECIL and u['jalan']:
+            K[u['sub']][KECIL[u['jenis']]] += 1
+    return A, {t: max(N[s], len(isi[t])) for t, s in sub.items()}, {t: dict(K[s]) for t, s in sub.items()}
 
 
 def main(path, gudang, mulai, armada=None):
@@ -226,7 +232,7 @@ def main(path, gudang, mulai, armada=None):
             nomor[k[3:6]] = max(nomor[k[3:6]], int(k[6:]))
     if set(isi) - {g['tim'] for g in G}:
         sys.exit(f"Gudang tidak ada di {gudang}: {sorted(set(isi) - {g['tim'] for g in G})}")
-    A, N = cocokkan(isi, U)
+    A, N, K = cocokkan(isi, U)
     st['cocok daftar armada'] = len(A)
     GI = [g for g in D['GI'] if re.search(r'/20$', g.get('v') or '')]
     for g in G:
@@ -272,7 +278,7 @@ def main(path, gudang, mulai, armada=None):
         lat, lon = g['titik']
         gi = min(GI, key=lambda q: hav(lat, lon, q['lat'], q['lon']))
         d = dict(kab=g['kab'], kawasan=g['kawasan'], prov=g['prov'], jenis_usaha='3pl', pola='R', komoditas=['9'], pln_va=g.get('pln_va'), luas_m2=g.get('luas_m2'),
-                 mdv_rigid=N.get(g['tim'], len(isi[g['tim']])), hdv_rigid=0, hdv_tt=0, jarak_est='tugas', alamat_maps=g.get('alamat'), alamat_ket=g.get('alamat_ket'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
+                 mdv_rigid=N.get(g['tim'], len(isi[g['tim']])), hdv_rigid=0, hdv_tt=0, kendaraan_kecil=K.get(g['tim']), jarak_est='tugas', alamat_maps=g.get('alamat'), alamat_ket=g.get('alamat_ket'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
                  gi_km=round(hav(lat, lon, gi['lat'], gi['lon']), 1), gi_mva=gi.get('cap') or gi.get('mva'), gi_ld=gi.get('ld'))
         # rekap gardu distribusi PLN pada sel ±2,8 km tempat pool berada (hanya ada untuk Jawa Barat dan sekitarnya)
         sel = next((q for q in D.get('GD', []) if q[3] and abs(q[0] - lon) <= .0125 and abs(q[1] - lat) <= .0125), None)
