@@ -21,7 +21,12 @@ disimpan di luar repo, JSON: [{"tim","wil","kab","kawasan","prov","titik":[lat,l
 perusahaan) dimuat sebagai alamat_maps karena pengelola data mengizinkannya terbuka; "alamat_ket" menandai alamat perkiraan. Titik hanya untuk
 menghitung gardu induk terdekat, tidak disimpan. Kode pool = wil + nomor berikutnya di wilayah itu.
 
-Pakai:  python3 tools/impor_ekspor_tugas.py ekspor.xlsx gudang.json [--mulai=2026-11-01]
+Daftar armada (pilihan, --armada=armada.xlsx, satu baris per kendaraan) melengkapi truk yang pelatnya sama: merek, tahun produksi,
+jenis (CDD/CDE, menggantikan jenis di ekspor), dan ada tidaknya GPS. Jumlah armada pool = CDD dan CDE yang terdaftar di gudang itu
+dan beroperasi. Pelat yang tidak ada di daftar dicocokkan lagi bila salah satu pelat hanya kurang huruf (angka, jenis, dan gudangnya
+sama); selain itu merek dan tahunnya dikosongkan, bukan ditebak.
+
+Pakai:  python3 tools/impor_ekspor_tugas.py ekspor.xlsx gudang.json [--armada=armada.xlsx] [--mulai=2026-11-01]
         (Aman diulang: pool bersumber ekspor tugas diganti seluruhnya, nomornya tetap.)
 """
 import collections, datetime as dt, json, math, os, re, sys
@@ -30,7 +35,6 @@ import openpyxl
 from impor_rekap import HTML, hav
 
 M, H = dt.timedelta(minutes=1), 60
-ARMADA = dict(merek='Mitsubishi', tahun=2020)
 TIPE = {'CDD': dict(kap='19,2 m³', kml=5.3, muat=1344000), 'CDE': dict(kap='9 m³', kml=6.5, muat=912000)}
 KOLOM = {'loc': 'LOCATION ID', 'mulai': 'SLOT START', 'eta': 'CURRENT ETA', 'sel': 'COMPLETED AT', 'vol': 'VOLUME', 'tur': 'TOUR ID', 'tim': 'TEAM NAME',
          'rid': 'RIDER ID', 'tgl': 'DISPATCH DATE', 'tr': 'TRAVELLED DISTANCE (KMS)', 'pl': 'PLANNED DISTANCE (KMS)', 'kota': 'CITY'}
@@ -133,7 +137,45 @@ def hari(T, jenis, hr):
     return dict(L=L, mulai=min(awal, L[0][0]), tiba=bebas) if bebas < hr + dt.timedelta(1, 4 * 3600) and L[0][0] >= hr else None
 
 
-def main(path, gudang, mulai):
+def daftar_armada(path):
+    """{pelat: {jenis, merek, tahun, gps, sub, jalan}} dari lembar pertama daftar armada."""
+    it = openpyxl.load_workbook(path, data_only=True, read_only=True).worksheets[0].iter_rows(values_only=True)
+    h = [str(x or '').strip() for x in next(it)]
+    U = {}
+    for r in it:
+        b = {k: '' if v is None else str(v).strip() for k, v in zip(h, r)}
+        pel = re.sub(r'[^A-Z0-9]', '', b['Fleet Id'].upper())
+        if pel:
+            gps = b['GPS'].lower()
+            U[pel] = dict(jenis=b['Fleet Type Code'], merek=b['Merk Kendaraan'].title(), tahun=int(b['Tahun Produksi Kendaraan'] or 0), sub=b['Sub Division'],
+                          gps='T' if gps == 'non gps' else '' if not gps or gps.startswith('tidak ada') else 'Y', jalan=b['Check Utilisasi Kendaraan'] == 'Operation')
+    return U
+
+
+def cocokkan(isi, U):
+    """{pelat ekspor: baris armada}, {gudang: jumlah CDD dan CDE terdaftar yang beroperasi}."""
+    A, sub = {}, {}
+    for tim, L in isi.items():
+        c = collections.Counter(U[p]['sub'] for p, *_ in L if p in U)
+        if c:
+            sub[tim] = c.most_common(1)[0][0]
+        for p, *_ in L:
+            if p in U:
+                A[p] = U[p]
+    urut = lambda a, b: all(x in i for i in [iter(b)] for x in a)
+    pisah = lambda p: re.match(r'([A-Z]+)(\d+)([A-Z]*)', p).groups()
+    for tim, L in isi.items():
+        for p, jn, *_ in L:
+            if p not in A:
+                a, n, z = pisah(p)
+                k = [q for q, u in U.items() if q not in A and u['sub'] == sub.get(tim) and u['jenis'] == jn and pisah(q)[:2] == (a, n) and (urut(z, pisah(q)[2]) or urut(pisah(q)[2], z))]
+                if len(k) == 1:
+                    A[p] = U[k[0]]
+    N = collections.Counter(u['sub'] for u in U.values() if u['jenis'] in TIPE and u['jalan'])
+    return A, {t: max(N[s], len(isi[t])) for t, s in sub.items()}
+
+
+def main(path, gudang, mulai, armada=None):
     s = open(HTML, encoding='utf-8').read()
     m = re.search(r'(<script type="application/json" id="d-core">)(.*?)(</script>)', s, re.S)
     D = json.loads(m.group(2))
@@ -154,6 +196,8 @@ def main(path, gudang, mulai):
     SV = {k: v for k, v in D['SV'].items() if v['pool'] not in buang}
     ts = int(dt.datetime.now().timestamp() * 1000)
     P = baca(path)
+    U = daftar_armada(armada) if armada else {}
+    P = {p: (U[p]['jenis'] if p in U and U[p]['jenis'] in TIPE else jn, T) for p, (jn, T) in P.items()}
     st, isi = collections.Counter(), collections.defaultdict(list)
     for pel, (jn, T) in sorted(P.items()):
         st['pelat'] += 1
@@ -180,6 +224,8 @@ def main(path, gudang, mulai):
             nomor[k[3:6]] = max(nomor[k[3:6]], int(k[6:]))
     if set(isi) - {g['tim'] for g in G}:
         sys.exit(f"Gudang tidak ada di {gudang}: {sorted(set(isi) - {g['tim'] for g in G})}")
+    A, N = cocokkan(isi, U)
+    st['cocok daftar armada'] = len(A)
     GI = [g for g in D['GI'] if re.search(r'/20$', g.get('v') or '')]
     for g in G:
         if g['tim'] not in isi:
@@ -218,14 +264,18 @@ def main(path, gudang, mulai):
             pola['R'] += 1
             st[jn] += 1
             st['satu toko tiap hari'] += not satu[False]
-            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'], **ARMADA,
+            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'], **{k: A[pel][k] for k in ('merek', 'tahun', 'gps') if A.get(pel, {}).get(k)},
                      rute_asal=f"{g['kawasan']}, {g['kab'].replace('Kabupaten', 'Kab.')}", rute_tujuan=kota.most_common(1)[0][0] if kota else 'Toko', parkir='A', sumber='tugas')
             SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': d}
         lat, lon = g['titik']
         gi = min(GI, key=lambda q: hav(lat, lon, q['lat'], q['lon']))
         d = dict(kab=g['kab'], kawasan=g['kawasan'], prov=g['prov'], jenis_usaha='3pl', pola='R', komoditas=['9'], pln_va=g.get('pln_va'), luas_m2=g.get('luas_m2'),
-                 mdv_rigid=len(isi[g['tim']]), hdv_rigid=0, hdv_tt=0, jarak_est='tugas', alamat_maps=g.get('alamat'), alamat_ket=g.get('alamat_ket'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
+                 mdv_rigid=N.get(g['tim'], len(isi[g['tim']])), hdv_rigid=0, hdv_tt=0, jarak_est='tugas', alamat_maps=g.get('alamat'), alamat_ket=g.get('alamat_ket'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
                  gi_km=round(hav(lat, lon, gi['lat'], gi['lon']), 1), gi_mva=gi.get('cap') or gi.get('mva'), gi_ld=gi.get('ld'))
+        # rekap gardu distribusi PLN pada sel ±2,8 km tempat pool berada (hanya ada untuk Jawa Barat dan sekitarnya)
+        sel = next((q for q in D.get('GD', []) if q[3] and abs(q[0] - lon) <= .0125 and abs(q[1] - lat) <= .0125), None)
+        if sel:
+            d.update(gd_n=sel[2], gd_kva=round(sel[3] / sel[2]), gd_beban=sel[4])
         SV['f1:' + pid] = {'k': 'f1', 'pool': pid, 'id': pid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
         print(pid, g['kab'], len(isi[g['tim']]), 'truk; GI', d['gi_n'], d['gi_km'], 'km')
     D['SV'] = SV
@@ -239,4 +289,4 @@ if __name__ == '__main__':
     op = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
     if len(arg) != 2:
         sys.exit(__doc__)
-    main(*arg, dt.datetime.fromisoformat(op.get('mulai', '2026-11-01')))
+    main(*arg, dt.datetime.fromisoformat(op.get('mulai', '2026-11-01')), op.get('armada'))
