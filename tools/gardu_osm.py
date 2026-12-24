@@ -3,8 +3,8 @@
 
     python3 tools/gardu_osm.py 2026-12-16.0 [listrik.json]     # listrik.json = singgahan unduhan, sebaiknya di luar repo
 
-Yang dipakai hanya gardu distribusi hasil survei lapangan HOT/InaWARE 2017 (Jakarta) yang mencatat nama atau kode gardu
-PLN, dalam 1 km dari depo. Gardu lain di OpenStreetMap tidak dipakai karena jenisnya tidak pasti. Titiknya sudah dilihat
+Yang dipakai hanya gardu distribusi dari pemetaan HOT/InaWARE (Jakarta) yang mencatat nama atau kode gardu
+PLN, dalam 2 km dari depo. Gardu lain di OpenStreetMap tidak dipakai karena jenisnya tidak pasti. Titiknya sudah dilihat
 pada citra Esri World Imagery zoom 19: gardu berukuran beberapa meter dan sering tertutup pohon, jadi citra satelit tidak
 dapat dipakai untuk menemukan atau memastikan gardu distribusi. Pemetaannya tidak lengkap: gardu yang lebih dekat mungkin
 ada. Kapasitas dan beban gardu tidak tercatat. Depo yang gardunya dari data PLN tidak diubah. Aman diulang.
@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from impor_rekap import HTML, hav
 
-BATAS_M = 1000
+BATAS_M = 2000
 
 
 def tarik(rilis):
