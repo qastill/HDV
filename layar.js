@@ -165,7 +165,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
    ['kalender','Jam operasi pool',esc(a.jamOp||'')||isiA(),'Jam pool buka menurut wawancara (F1).'],
    ['jalan','Shift sopir',esc(SHIFT[a.shift]||a.shift||'')||isiA(),'Cara sopir bergantian menurut wawancara (F1). Makin banyak shift, makin pendek waktu truk diam di pool.'],
    ['malam','Parkir malam di pool',a.parkir!=null?nf(a.parkir)+' truk':isiA(),'Jumlah truk yang biasanya parkir di pool pada malam hari (F1). Truk inilah yang bisa dicas di pool pada malam hari.']]],
-  ['C. Armada',[['truk','Jumlah armada',nf(a.armadaF1||a.nT)+' truk','Jumlah truk menurut formulir pool (F1). Data truk (F2) terisi untuk '+nf(a.nT)+' truk.'],
+  ['C. Armada',[['truk','Jumlah truk',nf(a.armadaF1||a.nT)+' truk','Jumlah truk menurut formulir pool (F1). Data truk (F2) terisi untuk '+nf(a.nF2)+' truk.'],
    AR.length?['truk','Komposisi',esc(AR2),'Komposisi menurut kelas dan jenis truk (F1). HDV: truk besar (JBB lebih dari 12 ton); MDV: truk sedang.']:null,
    ['kg5','Bodi',cnt(a.bodi||[])||isiA(),'Jenis bodi dari data truk (F2), angka dalam kurung = jumlah truk.'],
    ['ukur','Kapasitas',cnt((a.kap||[]).slice(0,4))||isiA(),'Kapasitas muatan yang paling banyak dari data truk (F2).'],
@@ -232,7 +232,7 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  ${a.pln||a.kvaMx?`<div class="ly-cmps">${bar('Daya tersambung PLN sekarang',a.pln,'pln','kVA')}${bar('Beban puncak eksisting',a.bebanKw,'eks','kW')}${bar('Kebutuhan mengecas, malam tersibuk',a.kvaMx,'cas','kVA',1)}</div>`:''}
  ${daftarPoin([['',[['colokan','Daya tersambung PLN',a.pln?kv(a.pln)+' kVA'+(a.plnK?' <small>estimasi</small>':''):isiA(),a.plnK?'Estimasi menurut jumlah truk: sampai 3 truk 1.300 VA, 4–6 truk 2.200 VA, 7 truk atau lebih 5.500 VA. Perlu dicocokkan dengan rekening PLN pool.':'Daya langganan PLN pool sekarang (F1 bagian C).'],['ukur','Beban puncak eksisting',a.bebanKw!=null?nf(a.bebanKw)+' kW':isiA(),'Beban listrik tertinggi pool sekarang (F1 bagian C).'],
   ['tiang','Jarak ke tiang/gardu PLN terdekat',a.jarakTiang!=null?nf(a.jarakTiang)+' m':isiA(),'Makin dekat, makin murah menyambung daya tambahan.'],
-  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.luasDgn?' (gabungan dengan '+esc(a.luasDgn)+')':'')+(a.nT?' · ± '+nf(a.luas/((a.armadaF1||a.nT)+(a.luasDgn?truk().filter(t=>t.pool===a.luasDgn).length:0)))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah armada. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
+  a.luas?['gudang','Luas pool',nf(a.luas)+' m²'+(a.luasDgn?' (gabungan dengan '+esc(a.luasDgn)+')':'')+(a.nT?' · ± '+nf(a.luas/((a.armadaF1||a.nT)+(a.luasDgn?truk().filter(t=>t.pool===a.luasDgn).length:0)))+' m² per truk':''),'Luas lahan pool (F1), dibagi jumlah truk. Pengisi daya dan jalur keluar-masuk truk harus muat di lahan ini.']:null,
   ['baterai','Ruang untuk charger',a.ruang?'Ada':'Belum ada','Apakah pool punya lahan untuk memasang pengisi daya (F1).'],
   ['bendera','Rencana truk listrik',a.isiRen?a.rencana?'Sudah ada':'Belum':isiA(),'Apakah perusahaan sudah merencanakan truk listrik (F1).']]]])}</section>
  ${R.length?`<section class="ly-card"><h2>Yang kami sarankan</h2><div class="ly-sars">${R.map((r,i)=>`<details class="ly-sar" style="--i:${i}"${i?'':' open'}><summary><span class="ly-sari">${ic(REKI[r[0]]||'bendera')}</span><b>${nf(i+1)}. ${esc(r[1])}</b></summary><p>${esc(r[2])}</p></details>`).join('')}</div></section>`:''}
