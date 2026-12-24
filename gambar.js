@@ -45,7 +45,7 @@ function hariTruk(R){const W=720,l=150,pw=W-l-16,rh=54,t=34,H=t+R.length*rh+34;r
  legenda(x,[[C.abu,'beroperasi'],[C.jingga,'parkir, tetapi pengisian ditunda sampai 22.00'],[C.hijau,'jendela pengisian']],l,14)})}
 /* rantai pasokan listrik dari gardu induk sampai pengisi daya */
 function rantai(it){const W=720,n=it.length,g=26,w=(W-g*(n-1))/n,h=196,WR={ok:C.hijau,cek:C.jingga,sempit:C.merah,netral:C.biru};return kv(W,h+26,x=>{it.forEach(([ik,j,k,s],i)=>{const X=i*(w+g),c=WR[s];kotak(x,X,0,w,h,10,'#fff',c);x.fillStyle=c;x.beginPath();x.roundRect(X,0,w,8,[10,10,0,0]);x.fill();IK[ik](x,X+w/2-21,20,42,c);const m=bungkus(x,j,X+w/2,80,w-12,{s:13,b:1,a:'center',c,lh:16});bungkus(x,k,X+w/2,84+m*16+4,w-12,{s:11.5,a:'center',lh:15});if(i<n-1)panah(x,X+w+3,h/2,X+w+g-3,h/2,C.abu,2.5)});
- legenda(x,[[C.hijau,'memadai'],[C.jingga,'perlu dicek per lokasi'],[C.merah,'titik sempit utama']],0,h+15)})}
+ legenda(x,[[C.hijau,'memadai'],[C.jingga,'perlu dikonfirmasi per lokasi'],[C.merah,'kendala utama']],0,h+15)})}
 /* tahapan: anak panah lebar berisi angka truk */
 function tahap(it){const W=720,n=it.length,w=W/n,h=176;return kv(W,h,x=>it.forEach(([a,j,k,c],i)=>{const X=i*w,e=16;x.fillStyle=c;x.beginPath();x.moveTo(X+2,0);x.lineTo(X+w-e,0);x.lineTo(X+w-2,32);x.lineTo(X+w-e,64);x.lineTo(X+2,64);if(i)x.lineTo(X+e,32);x.fill();tk(x,a,X+(i?24:14),32,{s:20,b:1,c:'#fff'});bungkus(x,j,X+10,88,w-22,{b:1,c,lh:16});bungkus(x,k,X+10,124,w-22,{s:11.5,lh:15})}))}
 
