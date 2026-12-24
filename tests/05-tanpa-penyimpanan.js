@@ -6,7 +6,7 @@ await p.goto('http://localhost:8765/');await p.waitForTimeout(3500);await p.clic
 ok(/Server belum aktif · tersimpan di perangkat/.test(await T('en-st')),'server belum aktif → status jelas: '+(await T('en-st')).replace(/\n/g,' | '));
 await p.click('#en-pool');await p.fill('#en-pq','P2');await p.click('#en-pl [data-pool="P2"]');await p.fill('#en-pin','pin-saya');await p.click('#en-login button[type=submit]');await p.waitForTimeout(800);
 const set=async(k,v)=>{const el=p.locator(`#en-body [data-k="${k}"]`).first();if((await el.evaluate(e=>e.tagName))==='SELECT')await el.selectOption(v);else await el.fill(String(v))};
-await p.click('.tab[data-tab=f2]');for(const [k,v] of [['kelas','H'],['kml','3'],['odo0','1000'],['parkir','A']])await set(k,v);await p.click('#f2f button[type=submit]');await p.waitForTimeout(200);
+await p.click('.tab[data-tab=f2]');for(const [k,v] of [['kelas','H'],['kml','3'],['parkir','A']])await set(k,v);await p.click('#f2f button[type=submit]');await p.waitForTimeout(200);
 await p.click('.tab[data-tab=f3]');await p.waitForTimeout(200);await set('mulai','06.00');await p.fill('#f3-rows .tr[data-i="0"] [data-k=b]','06.10');await p.fill('#f3-rows .tr[data-i="0"] [data-k=t]','09.10');await p.fill('#f3-rows .tr[data-i="0"] [data-k=odo]','1120');await set('odo_akhir','1120');await set('tiba_parkir','18.00');await set('parkir','A');await p.click('#f3f button[type=submit]:not([data-next])');await p.click('#en-sync');await p.waitForTimeout(1500);
 ok(/2\s+entri menunggu unggah/.test(await T('en-st')),'entri tetap aman di perangkat: '+(await T('en-st')).replace(/\n/g,' | '));
 ok(/1 \/ 3\.500/.test(await T('hs'))&&/120 km/.test(await T('hs')),'hasil survei tetap dihitung dari entri di perangkat (1 truk-hari, 120 km)');
