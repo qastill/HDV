@@ -18,7 +18,7 @@ tanpa tur → tidak jalan (Minggu = libur, karena tidak ada keberangkatan hari M
 
 Nama perusahaan, gudang, toko, alamat toko, sopir, dan pelat tidak dimuat: toko ditulis "Toko 1, Kab. X". Daftar gudang
 disimpan di luar repo, JSON: [{"tim","wil","kab","kawasan","prov","titik":[lat,lon],"alamat","pln_va","luas_m2"}]. "alamat" (tanpa nama
-perusahaan) dimuat sebagai alamat_maps karena pengelola data mengizinkannya terbuka. Titik hanya untuk
+perusahaan) dimuat sebagai alamat_maps karena pengelola data mengizinkannya terbuka; "alamat_ket" menandai alamat perkiraan. Titik hanya untuk
 menghitung gardu induk terdekat, tidak disimpan. Kode pool = wil + nomor berikutnya di wilayah itu.
 
 Pakai:  python3 tools/impor_ekspor_tugas.py ekspor.xlsx gudang.json [--mulai=2026-11-01]
@@ -30,6 +30,7 @@ import openpyxl
 from impor_rekap import HTML, hav
 
 M, H = dt.timedelta(minutes=1), 60
+ARMADA = dict(merek='Mitsubishi', tahun=2020)
 TIPE = {'CDD': dict(kap='19,2 m³', kml=5.3, muat=1344000), 'CDE': dict(kap='9 m³', kml=6.5, muat=912000)}
 KOLOM = {'loc': 'LOCATION ID', 'mulai': 'SLOT START', 'eta': 'CURRENT ETA', 'sel': 'COMPLETED AT', 'vol': 'VOLUME', 'tur': 'TOUR ID', 'tim': 'TEAM NAME',
          'rid': 'RIDER ID', 'tgl': 'DISPATCH DATE', 'tr': 'TRAVELLED DISTANCE (KMS)', 'pl': 'PLANNED DISTANCE (KMS)', 'kota': 'CITY'}
@@ -217,13 +218,13 @@ def main(path, gudang, mulai):
             pola['R'] += 1
             st[jn] += 1
             st['satu toko tiap hari'] += not satu[False]
-            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'],
+            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'], **ARMADA,
                      rute_asal=f"{g['kawasan']}, {g['kab'].replace('Kabupaten', 'Kab.')}", rute_tujuan=kota.most_common(1)[0][0] if kota else 'Toko', parkir='A', sumber='tugas')
             SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': d}
         lat, lon = g['titik']
         gi = min(GI, key=lambda q: hav(lat, lon, q['lat'], q['lon']))
         d = dict(kab=g['kab'], kawasan=g['kawasan'], prov=g['prov'], jenis_usaha='3pl', pola='R', komoditas=['9'], pln_va=g.get('pln_va'), luas_m2=g.get('luas_m2'),
-                 mdv_rigid=len(isi[g['tim']]), hdv_rigid=0, hdv_tt=0, jarak_est='tugas', alamat_maps=g.get('alamat'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
+                 mdv_rigid=len(isi[g['tim']]), hdv_rigid=0, hdv_tt=0, jarak_est='tugas', alamat_maps=g.get('alamat'), alamat_ket=g.get('alamat_ket'), gi_n=re.sub(r'^GI\s+', '', gi['n']),
                  gi_km=round(hav(lat, lon, gi['lat'], gi['lon']), 1), gi_mva=gi.get('cap') or gi.get('mva'), gi_ld=gi.get('ld'))
         SV['f1:' + pid] = {'k': 'f1', 'pool': pid, 'id': pid, 'ts': ts, 'data': {k: v for k, v in d.items() if v not in (None, '', [])}}
         print(pid, g['kab'], len(isi[g['tim']]), 'truk; GI', d['gi_n'], d['gi_km'], 'km')
