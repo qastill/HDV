@@ -153,9 +153,10 @@ function pool(id){const L=lap();if(!L)return memuat();const a=L.P.find(x=>x.pool
  /* ① profil pool: poin formal bernomor, tiap poin bersimbol dan bisa diketuk untuk penjelasannya; identitas perusahaan tetap rahasia */
  const P1=`<div class="ds-hero"><span class="ds-av st-${st}" aria-hidden="true">${esc(inisial(nm))}</span><div class="ds-ht"><h1 class="ly-h">${esc(nm)}</h1><p class="ly-sub">${esc(a.kab||'')}${a.prov?`${a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}</p></div></div>
  <p class="ds-ket">Ketuk tiap poin untuk penjelasannya.</p>
- ${daftarPoin([['A. Identitas',[['pool','Nama pool',esc(nm),'Nama pool disusun dari lokasi pool dan asal rute truk-truknya. Nama perusahaan, alamat, dan koordinat pool dirahasiakan (formulir pool F1 bagian E).'],
+ ${daftarPoin([['A. Identitas',[['pool','Nama pool',esc(nm),'Nama pool disusun dari lokasi pool dan asal rute truk-truknya. Nama perusahaan dirahasiakan (formulir pool F1 bagian E).'],
    (k=>['laporan','Kode survei',esc(id)+(k.pendek?` <small>${esc(k.pendek)}</small>`:''),esc(k.teks)])(window.svKode(id)),
-   ['pin','Lokasi',a.kw||a.kab||a.prov?`${esc([a.kw,a.kab].filter(Boolean).join(' · '))}${a.prov?`${a.kw||a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kawasan, kabupaten/kota, dan provinsi pool, dari formulir pool (F1). Alamat dan koordinat pool tidak ditampilkan.'],
+   ['pin','Lokasi',a.kw||a.kab||a.prov?`${esc([a.kw,a.kab].filter(Boolean).join(' · '))}${a.prov?`${a.kw||a.kab?', ':''}<span data-lok>${esc(a.prov)}</span>`:''}`:isiA(),'Kawasan, kabupaten/kota, dan provinsi pool, dari formulir pool (F1).'+(a.almt?'':' Alamat pool ini tidak ditampilkan.')],
+   a.almt?['pin','Alamat',`<a class="pf-gml" href="${gmapsC(a)}" target="_blank" rel="noopener"><span data-lok>${esc(a.almt)}</span> <span class="ds-gm">Buka di Google Maps ›</span></a>`,'Alamat pool dari daftar gudang pengelola data. Ketuk alamatnya untuk membuka lokasinya di Google Maps. Google mencari dari teks alamat, jadi periksa titiknya sebelum berangkat.']:null,
    ['gedung','Bidang bisnis',esc(BISNIS[a.usaha]||USAHA[a.usaha]||a.usaha||'')||isiA(),'Jenis usaha pengelola pool menurut wawancara (F1): pemilik barang yang mengangkut muatannya sendiri, jasa angkutan (3PL), atau forwarder.'],
    ['kom','Komoditas',esc((a.kom||[]).join(', '))||isiA(),'Jenis barang yang paling sering diangkut truk pool ini (F1).'],
    ['bendera','Operator logistik besar',a.ob?'Ya':'Tidak','Penilaian surveyor di formulir pool (F1): apakah pengelola termasuk operator logistik besar.']]],
@@ -671,6 +672,8 @@ const usahaD=d=>{if(disurvei(d))return '';const p=String(d.perusahaan||'').trim(
  if(p&&!/tidak teridentifikasi/i.test(p))u=NKL.test(p)?'':p;else{const m=String(d.nama||'').match(/\b(PT|CV|UD)\b\.?\s*(\S.*)$/i);if(m&&!NKL.test(m[2])&&!/^(emkl|pool|depo|depot|tbbm|terminal|garasi)\b/i.test(m[2])&&m[2].trim().split(/\s+/).length<=5)u=m[1].toUpperCase()+' '+rapi(m[2])}
  return u&&sm(u)!==sm(namaD(d))?u:''};
 /* Google Maps: petunjuk arah langsung ke titik depo dari lokasi pengguna (hanya depo peta publik; koordinat pool tersurvei rahasia) */
+/* pool survei yang alamatnya boleh terbuka: cari di Google Maps dari teks alamat, dilengkapi kota/kabupaten dan provinsi bila belum disebut */
+const gmapsC=a=>{const t=a.almt.toLowerCase(),k=String(a.kab||'').replace(/^(Kabupaten|Kab\.|Kota)\s+/,'');return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([a.almt,t.includes(k.toLowerCase())?'':a.kab,t.includes(String(a.prov||'').toLowerCase())?'':a.prov].filter(Boolean).join(', '))};
 const gmaps=d=>`https://www.google.com/maps/dir/?api=1&destination=${(+d.lat).toFixed(6)},${(+d.lon).toFixed(6)}`,gmapsA=d=>d.lat!=null&&d.lon!=null&&!disurvei(d)?`<a class="pf-gm" href="${gmaps(d)}" target="_blank" rel="noopener">${ic('pin')}<span>Petunjuk arah di Google Maps</span><span class="ly-go" aria-hidden="true">›</span></a>`:'';
 /* keanggotaan ASDEKI (tools/impor_asdeki.py): nama anggota, DPW, dan kapasitas/fasilitas hanya bila benar-benar diisi di sumber */
 const asFas=a=>[a.f&&a.f.length?'Ada: '+a.f.join(', '):'',a.ft&&a.ft.length?'tidak ada: '+a.ft.join(', '):''].filter(Boolean).join('; '),
