@@ -30,6 +30,7 @@ import openpyxl
 from impor_rekap import HTML, hav
 
 M, H = dt.timedelta(minutes=1), 60
+ARMADA = dict(merek='Mitsubishi', tahun=2020)
 TIPE = {'CDD': dict(kap='19,2 m³', kml=5.3, muat=1344000), 'CDE': dict(kap='9 m³', kml=6.5, muat=912000)}
 KOLOM = {'loc': 'LOCATION ID', 'mulai': 'SLOT START', 'eta': 'CURRENT ETA', 'sel': 'COMPLETED AT', 'vol': 'VOLUME', 'tur': 'TOUR ID', 'tim': 'TEAM NAME',
          'rid': 'RIDER ID', 'tgl': 'DISPATCH DATE', 'tr': 'TRAVELLED DISTANCE (KMS)', 'pl': 'PLANNED DISTANCE (KMS)', 'kota': 'CITY'}
@@ -217,7 +218,7 @@ def main(path, gudang, mulai):
             pola['R'] += 1
             st[jn] += 1
             st['satu toko tiap hari'] += not satu[False]
-            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'],
+            d = dict(kelas='M', status='U', jenis='R', bodi='box', sumbu='4x2', bbm='S', kap=t['kap'], pola='R', komoditas='9', kml=t['kml'], kira=['kml'], **ARMADA,
                      rute_asal=f"{g['kawasan']}, {g['kab'].replace('Kabupaten', 'Kab.')}", rute_tujuan=kota.most_common(1)[0][0] if kota else 'Toko', parkir='A', sumber='tugas')
             SV['f2:' + tid] = {'k': 'f2', 'pool': pid, 'id': tid, 'ts': ts, 'data': d}
         lat, lon = g['titik']
