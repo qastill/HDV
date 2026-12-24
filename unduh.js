@@ -605,46 +605,46 @@ async function presentasi(o){await window.GB.siapGambar();const {B,L,G,HT}=lapor
   ['② Di mana depot, dan gardu mana yang terdekat?',`${nf(G.n)} depot dipetakan terhadap ${nf(G.gi)} gardu induk; median jarak depot ke gardu induk terdekat ${nf(G.md,1)} km.`],
   ['③ Apakah kapasitas gardu induk mencukupi?',P1&&P1.giMva?`Kebutuhan tiap pool paling besar ${nf(pgx[0],1)}% kapasitas gardu induk terdekatnya (pool ${pgx[1].pool}, ${pgx[1].gi} ${nf(pgx[1].giMva)} MVA). ${nf(G.giL)} dari ${nf(G.gi)} gardu induk memiliki data beban.`:`${nf(G.giL)} gardu induk memiliki data beban; ${nf(G.g80)} di antaranya berbeban di atas 80%.`],
   ['④ Kapan waktu pengisian yang paling efektif, dan berapa dayanya?',ada&&P1?`Pengisian paling efektif mulai pukul 22.00 sampai truk berangkat (umumnya ${jam10(A.depM)}). Pada 100% truk listrik di ${nf(P.length)} pool: ${nf(A.E/1000,1)} MWh per malam, daya bergilir ${nf(Math.round(A.kvaMx/10)*10)} kVA (serentak ${nf(Math.round(A.kvaS/10)*10)} kVA).`:'Catatan perjalanan belum tersedia.']];
- slide('Tujuan dan pertanyaan kajian',Q.map(([q,a],i)=>sp(.6+(i%2)*6.15,1.55+Math.floor(i/2)*2.6,5.95,2.4,[{t:q,sz:18,b:1,c:HIJAU},{t:a,sz:15,sp:800}],{fill:MUDA,rr:1,pad:.25})).join(''));
+ slide('Tujuan kajian',Q.map(([q,a],i)=>sp(.6+(i%2)*6.15,1.55+Math.floor(i/2)*2.6,5.95,2.4,[{t:q,sz:18,b:1,c:HIJAU},{t:a,sz:15,sp:800}],{fill:MUDA,rr:1,pad:.25})).join(''));
  slideG('Angka utama','Ringkasan eksekutif');
  /* 3. capaian */
  const cap=[['Truk tersurvei',C.truk,T.truk],['Lembar catatan perjalanan',C.hari,T.hari],['Pool tersurvei',C.pool],['Depot dipetakan',G.n]];
- slide('Capaian survei terhadap sasaran',cap.map(([l,v,t],i)=>sp(.6+i*3.08,1.7,2.9,2.6,[{t:nf(v),sz:44,b:1,c:HIJAU,al:'ctr'},{t:t==null?' ':`dari ${nf(t)}`,sz:16,c:ABU,al:'ctr',sp:0},{t:l,sz:16,b:1,al:'ctr',sp:900}],{fill:MUDA,rr:1,an:'ctr'})).join('')+sp(.6,4.6,12.1,1.6,[{t:`Pool tersurvei: ${nf(C.pool)}. Kualitas lembar: ${nf(C.q.A)} lengkap, ${nf(C.q.B)} dengan koreksi kecil, ${nf(C.q.C)} rekonstruksi.`,sz:16},{t:C.tgl&&C.tgl[0]?`Catatan perjalanan ${tglP(C.tgl[0],false)} – ${tglP(C.tgl[1])}.`:'',sz:16}]));
+ slide('Capaian pekerjaan',cap.map(([l,v,t],i)=>sp(.6+i*3.08,1.7,2.9,2.6,[{t:nf(v),sz:44,b:1,c:HIJAU,al:'ctr'},{t:t==null?' ':`dari ${nf(t)}`,sz:16,c:ABU,al:'ctr',sp:0},{t:l,sz:16,b:1,al:'ctr',sp:900}],{fill:MUDA,rr:1,an:'ctr'})).join('')+sp(.6,4.6,12.1,1.6,[{t:`Pool tersurvei: ${nf(C.pool)}. Kualitas lembar: ${nf(C.q.A)} lengkap, ${nf(C.q.B)} dengan koreksi kecil, ${nf(C.q.C)} rekonstruksi.`,sz:16},{t:C.tgl&&C.tgl[0]?`Catatan perjalanan ${tglP(C.tgl[0],false)} – ${tglP(C.tgl[1])}.`:'',sz:16}]));
  /* 3b. sebaran provinsi dan kelas truk */
  if(BYK){const m={};L.pools.forEach(x=>{const o=m[x.prov||'–']=m[x.prov||'–']||[0,0,0,0];o[0]++;o[1]+=x.nF2});const pr=Object.fromEntries(L.pools.map(x=>[x.pool,x.prov||'–']));window.svTrukSemua().forEach(t=>{const o=m[pr[t.pool]];if(o)o[t.x.kelas==='M'?2:3]++});const R=Object.entries(m).sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0])).map(([n,o])=>[n].concat(o.map(v=>nf(v)))),h=Math.ceil(R.length/2),jl=i=>nf(Object.values(m).reduce((s,o)=>s+o[i],0));
   slide('Sebaran wilayah survei',[R.slice(0,h),R.slice(h)].map((r,i)=>tbl(.6+i*6.2,1.45,5.9,['Provinsi','Pool','Truk','MDV','HDV'],r,[3,.9,.9,.9,.9],11,.33)).join('')+sp(.6,6.4,12.1,.5,[{t:`Jumlah: ${nf(R.length)} provinsi, ${jl(0)} pool, ${jl(1)} truk (MDV ${jl(2)}, HDV ${jl(3)}).`,sz:14,b:1}]))}
- slideG('Sebaran truk tersurvei','Sebaran truk tersurvei menurut provinsi');slideG('Ukuran pool','Ukuran armada per pool');
+ slideG('Sebaran truk tersurvei','Peta wilayah survei');slideG('Ukuran pool','Ukuran armada');
  /* 4. pola operasi */
- {const t=B.find(b=>b.t==='tb'&&b.cap.includes('Profil operasional menurut pola'));if(t)slide('Profil operasi menurut pola',tbl(.6,1.45,12.1,t.head,t.rows,[3.4].concat(t.head.slice(1).map(()=>2)),13,.345)+sp(.6,6.4,12.1,.5,[{t:'Semua kolom memakai definisi dan data yang sama dengan Laporan Akhir.',sz:13,c:ABU,al:'ctr'}]))}
- slideG('Satu hari operasi','Profil operasi harian menurut pola');slideG('Sebaran jarak tempuh harian','Distribusi jarak tempuh harian');slideG('Tempat parkir malam','Lokasi parkir malam');
- slideG('Hari operasi yang tercakup satu kali isi','Cakupan hari operasi dengan satu kali pengisian');slideG('Kecocokan truk','Kecocokan baterai per truk');
- slideG('Beban pengisian seluruh pool','Profil beban dan waktu pengisian daya');
+ {const t=B.find(b=>b.t==='tb'&&b.cap.includes('Profil operasional menurut pola'));if(t)slide('Pola operasi',tbl(.6,1.45,12.1,t.head,t.rows,[3.4].concat(t.head.slice(1).map(()=>2)),13,.345)+sp(.6,6.4,12.1,.5,[{t:'Semua kolom memakai definisi dan data yang sama dengan Laporan Akhir.',sz:13,c:ABU,al:'ctr'}]))}
+ slideG('Satu hari operasi','Profil operasi harian');slideG('Sebaran jarak tempuh harian','Jarak tempuh');slideG('Tempat parkir malam','Lokasi parkir malam');
+ slideG('Hari operasi yang tercakup satu kali isi','Kapasitas baterai');slideG('Kecocokan truk','Kesesuaian baterai');
+ slideG('Beban pengisian seluruh pool','Waktu pengisian daya');
  /* 7. kebutuhan per pool */
- if(P.length)slide('Kebutuhan listrik pada skenario 100% truk listrik',tbl(.6,1.6,12.1,['Pool','Truk sesuai','Belum sesuai','Waktu pengisian','Energi per malam','Daya bergilir','Daya serentak','Gardu induk terdekat','Porsi kapasitas GI'],
-  (BYK?PDY.slice(0,9):P).map(a=>[a.pool,nf(a.fit.ok),nf(a.fit.mepet+a.fit.warn+a.fit.bad),`22.00–${jam10(a.depM)}`,nf(a.E/1000,1)+' MWh',nf(kva(a))+' kVA',nf(Math.round(a.kvaS/10)*10)+' kVA',a.gi?`${a.gi} (${jarakL(a.giKm)})`:'–',porsi(a)==null?'–':nf(porsi(a),1)+'%']).concat(BYK?[[PDY.slice(9),`${nf(P.length-9)} pool lainnya`],[P,'Semua pool']].map(([D,n])=>{const J=f=>D.reduce((s,a)=>s+(f(a)||0),0);return[n,nf(J(a=>a.fit.ok)),nf(J(a=>a.fit.mepet+a.fit.warn+a.fit.bad)),'–',nf(J(a=>a.E)/1000,1)+' MWh',nf(Math.round(J(a=>a.kvaMx)/10)*10)+' kVA',nf(Math.round(J(a=>a.kvaS)/10)*10)+' kVA','–','–']}):[]),[1.1,1,1.1,1.4,1.3,1.2,1.3,1.9,1.2],BYK?12:13)
+ if(P.length)slide('Skenario 100% truk listrik',tbl(.6,1.4,12.1,['Pool','Truk sesuai','Belum sesuai','Waktu pengisian','Energi per malam','Daya bergilir','Daya serentak','Gardu induk terdekat','Porsi kapasitas GI'],
+  (BYK?PDY.slice(0,9):P).map(a=>[a.pool,nf(a.fit.ok),nf(a.fit.mepet+a.fit.warn+a.fit.bad),`22.00–${jam10(a.depM)}`,nf(a.E/1000,1)+' MWh',nf(kva(a))+' kVA',nf(Math.round(a.kvaS/10)*10)+' kVA',a.gi?`${a.gi} (${jarakL(a.giKm)})`:'–',porsi(a)==null?'–':nf(porsi(a),1)+'%']).concat(BYK?[[PDY.slice(9),`${nf(P.length-9)} pool lainnya`],[P,'Semua pool']].map(([D,n])=>{const J=f=>D.reduce((s,a)=>s+(f(a)||0),0);return[n,nf(J(a=>a.fit.ok)),nf(J(a=>a.fit.mepet+a.fit.warn+a.fit.bad)),'–',nf(J(a=>a.E)/1000,1)+' MWh',nf(Math.round(J(a=>a.kvaMx)/10)*10)+' kVA',nf(Math.round(J(a=>a.kvaS)/10)*10)+' kVA','–','–']}):[]),[1.6,1,1.1,1.4,1.3,1.2,1.3,1.9,1.2],BYK?11:13)
   +sp(.6,BYK?6.2:3.4,12.1,BYK?.7:2.8,[{t:`Truk listrik acuan: baterai ${L.as.batT}, konsumsi ${L.as.kwhT}. Daya bergilir = energi malam tersibuk dibagi jendela pengisian; daya serentak = semua pengisi daya menyala bersamaan.${BYK?' Tabel memuat sembilan pool dengan kebutuhan daya terbesar; rincian semua pool ada di Lampiran A Laporan Akhir.':''}`,sz:BYK?12:14,c:ABU}]));
- slideG('Daya PLN sekarang','Daya tersambung PLN dan kebutuhan pool');slideG('Rantai pasokan','Rantai pasokan listrik ke depot');
- slideG('Gardu distribusi menurut bebannya','Kondisi pembebanan gardu distribusi','Data PLN Jawa Barat dan sekitarnya. Gardu berbeban di atas 80% tidak lagi menyisakan daya yang aman.');
+ slideG('Daya PLN sekarang','Daya tersambung PLN');slideG('Rantai pasokan','Rantai pasokan listrik');
+ slideG('Gardu distribusi menurut bebannya','Beban gardu distribusi','Data PLN Jawa Barat dan sekitarnya. Gardu berbeban di atas 80% tidak lagi menyisakan daya yang aman.');
  {const tb=(k,j,cw,sz,ket)=>{const t=B.find(b=>b.t==='tb'&&b.cap.includes(k));if(t)slide(j,tbl(.6,1.5,12.1,t.head,t.rows,cw,sz,Math.min(sz>13?.6:.33,4.7/(t.rows.length+1)))+sp(.6,6.35,12.1,.6,[{t:ket||t.note||'',sz:13,c:ABU}]))};
- tb('Sebab besarnya kebutuhan','Sebab kebutuhan daya berbeda antarpool',[1,1,1.5,1.7,1.4,1.4,4.6],12);
- tb('Kemampuan tiap ukuran','Kemampuan tiap ukuran pengisi daya',[1.4,1.6,1.9,1.9,1.9,5],14);
- tb('Daya sekarang, kebutuhan','Pilihan sambungan listrik menurut pool',[2,2,2,2,5],13);
- tb('Gardu distribusi terdekat','Gardu distribusi terdekat dari depot',[4,1.4,2,2.4,2.4,2.2],14);
+ tb('Sebab besarnya kebutuhan','Faktor kebutuhan daya',[1,1,1.5,1.7,1.4,1.4,4.6],12);
+ tb('Kemampuan tiap ukuran','Kapasitas pengisi daya',[1.4,1.6,1.9,1.9,1.9,5],14);
+ tb('Daya sekarang, kebutuhan','Pilihan sambungan listrik',[2,2,2,2,5],13);
+ tb('Gardu distribusi terdekat','Jarak gardu distribusi',[4,1.4,2,2.4,2.4,2.2],14);
  tb('Jumlah truk listrik yang tertampung','Daya tampung gardu distribusi',[2.2,1.6,1.6,1.7,1.7,1.7,1.7],14);
- tb('Sisa daya gardu distribusi','Sisa daya gardu distribusi terdekat',[4,1.6,1.4,2,1.6,2],15);
- tb('Kecukupan gardu distribusi','Kecukupan gardu distribusi bagi pool tersurvei',[2.6,5.6,1.6,1.4,2.2],15,'Memakai beban gardu PLN di sekitar pool bila tersedia, selain itu acuan 100–250 kVA. Gardu yang benar-benar melayani pool perlu dikonfirmasi ke PLN.');
- tb('Beban gardu distribusi di sekitar pool','Beban gardu distribusi di sekitar pool',[1.3,1.4,1.6,1.6,1.7,1.7,1.8,2.2],11);
- tb('Sisa daya penyulang 20 kV','Sisa daya penyulang 20 kV',[1.6,2.6,2,2.2,2.4,2.4],13);
- tb('Sisa daya gardu induk di sistem Jakarta','Sisa daya gardu induk sistem Jakarta',[3.6,1.8,2,2.2,2.4,2],14);
- slideG('Kebutuhan pool terhadap acuan gardu','Pengaruh pengisian bergilir terhadap kecukupan gardu');
- {const t=B.find(b=>b.t==='tb'&&b.cap.includes('Pool yang memerlukan pemeriksaan'));if(t)slide('Pool yang memerlukan penguatan gardu',tbl(.6,1.5,12.1,t.head,t.rows.slice(0,12),[1.3,1,1.6,1.8,1.8,2,4.2],13,.35)+sp(.6,6.4,12.1,.5,[{t:'Kebutuhan pada 100% truk listrik dengan pengisian bergilir; gardu dibebani paling tinggi 80%.'+(t.rows.length>12?` ${nf(t.rows.length-12)} pool lain perlu dikonfirmasi ke PLN.`:''),sz:13,c:ABU}]))}}
+ tb('Sisa daya gardu distribusi','Sisa daya gardu distribusi',[4,1.6,1.4,2,1.6,2],15);
+ tb('Kecukupan gardu distribusi','Kecukupan gardu distribusi',[2.6,5.6,1.6,1.4,2.2],15,'Memakai beban gardu PLN di sekitar pool bila tersedia, selain itu acuan 100–250 kVA. Gardu yang benar-benar melayani pool perlu dikonfirmasi ke PLN.');
+ tb('Beban gardu distribusi di sekitar pool','Gardu distribusi di sekitar pool',[1.3,1.4,1.6,1.6,1.7,1.7,1.8,2.2],11);
+ tb('Sisa daya penyulang 20 kV','Sambungan tegangan menengah 20 kV',[1.6,2.6,2,2.2,2.4,2.4],13);
+ tb('Sisa daya gardu induk di sistem Jakarta','Gardu induk sistem Jakarta',[3.6,1.8,2,2.2,2.4,2],14);
+ slideG('Kebutuhan pool terhadap acuan gardu','Pengisian bergilir');
+ {const t=B.find(b=>b.t==='tb'&&b.cap.includes('Pool yang memerlukan pemeriksaan'));if(t)slide('Kebutuhan gardu baru',tbl(.6,1.4,12.1,t.head,t.rows.slice(0,12),[1,1,1.5,1.7,1.7,1.7,5.4],12,.34)+sp(.6,6.4,12.1,.5,[{t:'Kebutuhan pada 100% truk listrik dengan pengisian bergilir; gardu dibebani paling tinggi 80%.'+(t.rows.length>12?` ${nf(t.rows.length-12)} pool lain perlu dikonfirmasi ke PLN.`:''),sz:13,c:ABU}]))}}
  /* pemetaan */
  slideG('Depot truk dan gardu induk di Indonesia','Peta depot dan gardu induk',`${nf(G.n)} depot di ${nf(G.prov)} provinsi; median jarak ke gardu induk ${nf(G.md,1)} km.`);
- slideG('Contoh satu depot','Studi kasus satu depot dan gardu terdekat');
- slideG('daya mampu pasok','Neraca daya sistem pada waktu beban puncak');
+ slideG('Contoh satu depot','Studi kasus depot');
+ slideG('daya mampu pasok','Studi kasus Kalimantan Barat');
  /* 9. kesimpulan dan rekomendasi */
- slideG('Cara mengenali jenis pool','Cara mengenali jenis pool');slideG('Gambaran satu pool','Gambaran satu pool dari tiap jenis','Satu kotak gardu mewakili 250 kVA.');slideG('Tiga jenis pool','Kesimpulan menurut jenis pool');slideG('Empat keadaan truk','Arti truk yang sudah sesuai','Setiap truk dinilai dari hari terjauhnya, bukan dari rata-ratanya.');
- slideG('pemakaian baterai tiap kategori','Gambaran satu hari pada tiap kategori rute','Bidang merah muda adalah waktu beban puncak.');slideG('Tiga kategori rute','Kesimpulan menurut kategori rute');
+ slideG('Cara mengenali jenis pool','Klasifikasi jenis pool');slideG('Gambaran satu pool','Profil jenis pool','Satu kotak gardu mewakili 250 kVA.');slideG('Tiga jenis pool','Kesimpulan per jenis pool');slideG('Empat keadaan truk','Kriteria kesesuaian truk','Setiap truk dinilai dari hari terjauhnya, bukan dari rata-ratanya.');
+ slideG('pemakaian baterai tiap kategori','Profil kategori rute','Bidang merah muda adalah waktu beban puncak.');slideG('Tiga kategori rute','Kesimpulan per kategori rute');
  const rk=lepas('8.4',6);
  if(rk.length)slide('Rekomendasi',sp(.6,1.5,12.1,5.3,rk.map(t=>({t,bul:1,sz:16,sp:900}))));
  {const t=B.find(b=>b.t==='tb'&&b.cap.includes('Rekomendasi pengisian daya menurut kategori rute'));if(t)slide('Rekomendasi pengisian daya',tbl(.6,1.5,12.1,t.head,t.rows,t.w,12,Math.min(.75,4.7/(t.rows.length+1))))}
