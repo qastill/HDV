@@ -9,22 +9,22 @@ await pilihPool(p,POOL);await p.fill('#en-pin',PIN);await p.fill('#en-enm','Uji 
 ok(/admin/.test(await T('en-st')),'masuk dengan PIN → '+(await T('en-st')).replace(/\n/g,' | '));
 // F1
 await p.click('.tab[data-tab=f1]');const set=async(k,v)=>{const el=p.locator(`#en-body [data-k="${k}"]`).first();const tag=await el.evaluate(e=>e.type==='hidden'?'SEG':e.tagName);if(tag==='SEG')await p.click(`#en-body .seg[data-seg="${k}"] button[data-v="${v}"]`);else if(tag==='SELECT')await el.selectOption(v);else await el.fill(String(v))};
-for(const [k,v] of [['perusahaan','PT Uji Rahasia'],['nama_pool','Pool Uji'],['kab','Subang'],['prov','Jawa Barat'],['lat','-6.2637'],['lon','107.1758'],['jenis_usaha','3pl'],['pola','P'],['hdv_rigid','20'],['hdv_tt','40'],['pln_va','197000'],['beban_kw','120'],['jarak_gardu_m','150'],['ruang_charger','Y']])await set(k,v);
+for(const [k,v] of [['perusahaan','PT Uji Rahasia'],['nama_pool','Pool Uji'],['kab','Subang'],['prov','Jawa Barat'],['lat','-6.2637'],['lon','107.1758'],['jenis_usaha','3pl'],['pola','P'],['hdv_rigid','20'],['hdv_tt','40'],['pln_va','197000'],['jarak_gardu_m','150']])await set(k,v);
 await p.locator('#en-body [data-k=komoditas] input[value="6"]').check();
 const f1c=await T('f1-calc');ok(/60 unit/.test(f1c)&&/Sukatani · 2,9 km/.test(f1c)&&/120 MVA/.test(f1c)&&/197 kVA/.test(f1c),'F1 hitung otomatis: armada, GI terdekat, kapasitas GI, daya tersambung → '+f1c.replace(/\n/g,' ').slice(0,150));
 await p.click('#f1f button[type=submit]:not([data-next])');await p.waitForTimeout(300);ok(await p.evaluate(()=>[...document.querySelectorAll('#f1f details.sec')].every(d=>/s-(ok|isi|kosong)/.test(d.className))&&/s-(ok|isi)/.test(document.querySelector('#f1f details.sec').className)&&document.querySelector('#en-alur [data-tab=f1]').classList.contains('s-ok')),'F1 tersimpan: langkah 1 hijau, tiap bagian diberi warna isian');
 // F2: dua truk
 await p.click('.tab[data-tab=f2]');
-for(const t of [{kelas:'H',status:'U',jenis:'T',bodi:'car carrier',tahun:2019,bbm:'S',kml:3.2,pola:'P',komoditas:'6',odo0:120000,parkir:'A',tiba_h0:'19.30'},{kelas:'H',status:'U',jenis:'R',bodi:'box',tahun:2021,bbm:'S',kml:4.0,pola:'P',komoditas:'6',odo0:80000,parkir:'A',tiba_h0:'18.10'}]){for(const [k,v] of Object.entries(t))await set(k,v);await p.click('#f2f button[data-lagi]');await p.waitForTimeout(250)}
+for(const t of [{kelas:'H',status:'U',jenis:'T',bodi:'car carrier',bbm:'S',kml:3.2,pola:'P',komoditas:'6',parkir:'A'},{kelas:'H',status:'U',jenis:'R',bodi:'box',bbm:'S',kml:4.0,pola:'P',komoditas:'6',parkir:'A'}]){for(const [k,v] of Object.entries(t))await set(k,v);await p.click('#f2f button[data-lagi]');await p.waitForTimeout(250)}
 ok((await p.locator('#en-tkl .tk[data-truk]:not([data-truk="+"])').count())===2,'F2: dua truk terdaftar di daftar truk pool, kode otomatis '+(await p.locator('#en-tkl .tk .tkn b').allInnerTexts()).join(', '));
 // F3 hari 1 truk 1
 ok((await T('en-tkl')).includes('0 dari 14 lembar'),'daftar truk: 0 dari 14 lembar');
 await p.click('.tab[data-tab=f3]');await p.waitForTimeout(300);ok(await p.evaluate(P=>document.querySelector('#en-tkl .tk.on').dataset.truk===P+'-001'&&document.querySelector('#f3-h button.on').textContent==='1',POOL),'langkah 3 membuka diary truk pertama, hari 1');
-ok((await p.inputValue('#e-odo_awal'))==='120000','F3 odometer awal terisi dari F2 (120000)');
+ok((await p.inputValue('#e-odo_awal'))==='','F3 hari 1: odometer awal kosong, diisi dari dasbor truk');await set('odo_awal',120000);
 await set('mulai','06.00');
 const trip=async(i,o)=>{for(const [k,v] of Object.entries(o)){const el=p.locator(`#f3-rows .tr[data-i="${i}"] [data-k="${k}"]`);if((await el.evaluate(e=>e.tagName))==='SELECT')await el.selectOption(v);else await el.fill(String(v))}};
 await trip(0,{b:'06.30',ke:'Pelabuhan Patimban',t:'08.00',odo:120060,keg:'1',lama:90,muat:'K'});
-await trip(1,{b:'09.30',dari:'Patimban',ke:'Cikarang',t:'12.30',odo:120170,keg:'2',lama:60,bbm:80,muat:'P'});
+await trip(1,{b:'09.30',dari:'Patimban',ke:'Cikarang',t:'12.30',odo:120170,keg:'2',lama:60,muat:'P'});
 await p.click('#f3-add');await trip(2,{b:'13.30',dari:'Cikarang',ke:'Pool',t:'17.45',odo:120285,keg:'6',muat:'K'});
 await set('odo_akhir',120285);await set('tiba_parkir','17.45');await set('parkir','A');
 let chk=await T('f3-chk');ok(/285 km/.test(chk)&&/Lolos/.test(chk)&&/342 kWh/.test(chk),'F3 cek logika langsung: 285 km, lolos, setara 342 kWh');
@@ -64,6 +64,6 @@ await ctx.unroute('**/api/survey');await p.reload();await p.waitForTimeout(4000)
 ok(/4 \/ 3\.500/.test(await T('hs')),'hasil sekarang 4 truk-hari');
 // CSV
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=trip]')]);const csv=fs.readFileSync(await dl.path(),'utf8');ok(csv.split('\n').length===6&&/Pelabuhan Patimban/.test(csv),'unduh CSV perjalanan: '+(csv.split('\n').length-1)+' baris');
-const [dk]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=kamus]')]);ok(fs.readFileSync(await dk.path(),'utf8').split('\n').length>60,'unduh kamus data');
+const [dk]=await Promise.all([p.waitForEvent('download'),p.click('[data-csv=kamus]')]);{const B=fs.readFileSync(await dk.path(),'utf8').split('\n').map(b=>b.split(',').slice(0,2).join(':')),K=await p.evaluate(()=>{const S=svSkema(),k=(f,L)=>L.map(x=>f+':'+x.k);return[...k('F1',S.F1.flatMap(s=>s[1])),...k('F2',S.F2),...k('F3',S.F3H.concat(S.F3F)),...k('F3-perjalanan',S.F3T)]}),H=K.filter(k=>!B.includes(k));ok(K.length>35&&!H.length,'unduh kamus data: menjelaskan seluruh '+K.length+' isian formulir '+H.join())}
 await p.locator('#en').screenshot({path:'e-matrix.png'});
 ok(errs.length===0,'tanpa galat JS '+errs.join(' | '));await b.close();process.exit(fail?1:0)})();

@@ -59,7 +59,7 @@ Aturannya:
 - Layar **Pool** adalah satu dasbor layar penuh dengan 3 panel (di laptop/desktop: ① kiri atas, ② kanan atas, ③ lebar di bawah; tiap panel digulir sendiri dan halaman tidak bergulir. Di ponsel panel bertumpuk dan daftar truk digulir di dalam panelnya):
   - **① Profil pool**: judulnya **nama pool**, bukan kode. Nama disusun dari daftar pool atau lokasi asal rute utama truk-truknya (misalnya *Pool IT Pontianak (Siantan)*). Isinya poin formal bernomor dan bersimbol, tanpa narasi, dalam 4 kelompok:
     - A. Identitas: nama pool, kode survei, lokasi, bidang bisnis, komoditas, operator logistik besar;
-    - B. Operasi: pola operasi, jam operasi, shift sopir, parkir malam di pool;
+    - B. Operasi: pola operasi, jam operasi dan parkir malam di pool (bila tercatat);
     - C. Armada: jumlah, komposisi (dengan diagram batang), bodi, kapasitas, merek, tahun buat;
     - D. Survei: truk dengan diary, lembar diary, periode, tanggal wawancara, persetujuan.
 
@@ -117,9 +117,11 @@ Aturannya:
 
 Data survei masuk lewat rekap Excel lapangan (`tools/impor_rekap.py`). Formulir isian F1–F3 masih ada untuk keadaan darurat lewat tautan `…/pantau_hdv_depo_gardu.html#isi` (mode entri, tampilan lama); di luar mode itu tampilan lama tidak terlihat.
 
-**Lewat tol.** Tiap perjalanan F3 punya isian **Lewat tol? (Y/T)** dan **Ruas/gerbang tol**:
-- Isian ini ada di formulir web, di lampiran formulir Laporan Akhir, dan di unduhan perjalanan.
-- Di rekap Excel, isiannya berupa dua kolom di ujung lembar "F3 Singgah": `Lewat tol (Y/T)` dan `Ruas/gerbang tol`. Pengimpor membaca kolom ini menurut judulnya.
+**Isian pokok saja.** Formulir F1–F3 hanya memuat isian yang dipakai menjawab pertanyaan RFP. Isian yang hampir selalu kosong dan tidak dipakai menghitung sudah dilepas dari formulir web, formulir cetak, lampiran Laporan Akhir, dan Excel:
+- F1: shift sopir, truk parkir malam, jam operasi, beban puncak eksisting, ruang untuk charger, rencana truk listrik, tanggal wawancara.
+- F2: tahun, odometer awal, jam tiba terakhir (H0).
+- F3: isi BBM (liter), lewat tol, ruas/gerbang tol, dan penutup hari ke-8.
+- Nilai lama yang sudah tercatat tidak dihapus dari data: tetap tampil di layar Pool dan Truk, dan tidak hilang bila lembarnya disimpan ulang. Pengimpor rekap tetap membaca kolom `Lewat tol (Y/T)` dan `Ruas/gerbang tol` bila ada; porsi lewat tol tampil di layar pola yang datanya ada.
 - **Pola ditetapkan per truk, bukan per pool.** Satu pool bisa punya truk quasi-shuttle dan truk regional sekaligus. Kode pola truk diambil dari rekap (F2). Pengimpor lalu mengubah regional → quasi-shuttle bila diary truk itu menunjukkan semua malam parkir di pool dan hanya satu tujuan bongkar selama seminggu; truk tanpa diary mengikuti truk lain dengan tujuan rute yang sama. Kode asal disimpan di `pola_asal`. Aturan ini hanya satu arah (quasi-shuttle dari rekap tidak diubah). Di profil pool, baris **Pola operasi** menampilkan campurannya per truk, dan pernyataan pengelola di F1 ditulis di sampingnya.
 - **Daftar truk di layar Pool mengikuti klasifikasi asal.** Bila Pool dibuka dari layar pola (mis. *Regional multi-tujuan*), panel *Profil per truk* hanya menampilkan truk berpola itu (PTK2: 44 dari 75 truk), dengan catatan "Hanya truk … : N dari M truk pool ini". Bila dibuka dari layar komoditas, hanya truk komoditas itu. Tombol di atas daftar (*Semua · 75*, *Regional multi-tujuan · 44*, *Quasi-shuttle · 31*) bisa mengganti saringan. Navigasi truk sebelum/sesudah di Detail truk tetap di dalam saringan itu ("1 dari 31 truk quasi-shuttle"). Panel Insight (kesimpulan dan kebutuhan listrik) tetap dihitung untuk seluruh pool, karena pengisi daya dipasang per pool. Pool yang dibuka langsung atau dari peta menampilkan semua truk.
 - **Komoditas juga per truk**: satu komoditas utama per truk (F2). Diary perjalanan tidak mencatat muatan per perjalanan. Pool bisa mengangkut beberapa komoditas; capaian 8 kelompok dihitung dari truk.
@@ -239,9 +241,9 @@ Berkas Excel sumber (`DATA GI DAN TRAFO.xlsx`, `beban GI.xlsx`, `Gardu_Beban_Lok
 
 | Kartu | Berkas | Isi |
 |---|---|---|
-| 📄 Laporan akhir | Word (.docx) dan PDF (halaman cetak → Simpan sebagai PDF) | Laporan formal yang disusun otomatis dari data saat tombol ditekan: ringkasan eksekutif, pendahuluan, metodologi, kemajuan terhadap sasaran (500 truk / 3.500 lembar / 8 komoditas / 3 operator), hasil dan pembahasan, kesimpulan dan rekomendasi, keterbatasan; lampiran rincian per truk, daftar istilah, dan **formulir survei F1–F3** (semua isian dan pilihan jawabannya). |
-| 🗂️ Database | Excel (.xlsx) | 13 lembar: diary harian, perjalanan, truk, pool, statistik survei, depo, statistik depo, gardu induk, trafo GI, gardu distribusi terdekat, sebaran gardu distribusi, kamus data. |
-| 🖥️ Presentasi | PowerPoint (.pptx, 16:9) | Dibangkitkan dari data yang sama dengan laporan: sampul, empat pertanyaan dan jawabannya, capaian, operasi per pola, grafik jarak dan jam tiba, kebutuhan daya bila 100% listrik, pasokan sistem, rekomendasi, tindak lanjut. |
+| 📄 Laporan akhir | Word (.docx) dan PDF (halaman cetak → Simpan sebagai PDF) | Laporan formal yang disusun otomatis dari data saat tombol ditekan: ringkasan eksekutif, pendahuluan, metodologi, kemajuan terhadap sasaran (500 truk / 3.500 lembar / 8 komoditas / 3 operator), sebaran per provinsi, hasil dan pembahasan, kesimpulan dan rekomendasi, keterbatasan; lampiran rincian per pool (per truk bila pool tidak lebih dari 15), daftar istilah, dan **formulir survei F1–F3** (semua isian dan pilihan jawabannya). |
+| 🗂️ Database | Excel (.xlsx) | 13 lembar: diary harian, perjalanan, truk, pool, statistik survei, depo, statistik depo, gardu induk, trafo GI, gardu distribusi terdekat, sebaran gardu distribusi, kamus data. Lembar Truk memuat jarak, energi, pengisi daya, dan kecocokan baterai hasil hitungan. Kolom survei yang belum punya satu isian pun tidak ikut diunduh dan muncul lagi sendiri begitu ada datanya; layar Pool dan Truk juga menyembunyikan isian yang kosong. |
+| 🖥️ Presentasi | PowerPoint (.pptx, 16:9) | Dibangkitkan dari data yang sama dengan laporan: sampul, empat pertanyaan dan jawabannya, capaian, sebaran per provinsi, operasi per pola, grafik jarak dan jam tiba, kebutuhan daya bila 100% listrik, pasokan sistem, rekomendasi, tindak lanjut, lampiran semua pool. |
 | 📍 Peta | Shapefile + GeoJSON (.zip) | 5 lapisan WGS84 (`depo`, `gardu_induk`, `gardu_distribusi_terdekat`, `gardu_distribusi_sebaran`, `transmisi`) dalam .shp/.shx/.dbf/.prj/.cpg, salinan GeoJSON di folder `geojson/`, dan `BACA_SAYA.txt`. |
 
 Semua berkas dibuat di peramban tanpa pustaka luar.
