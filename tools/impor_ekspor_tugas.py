@@ -175,12 +175,11 @@ def cocokkan(isi, U):
                 k = [q for q, u in U.items() if q not in A and u['sub'] == sub.get(tim) and u['jenis'] == jn and pisah(q)[:2] == (a, n) and (urut(z, pisah(q)[2]) or urut(pisah(q)[2], z))]
                 if len(k) == 1:
                     A[p] = U[k[0]]
-    N = collections.Counter(u['sub'] for u in U.values() if u['jenis'] in TIPE and u['jalan'])
     K = collections.defaultdict(collections.Counter)
     for u in U.values():
         if u['jenis'] in KECIL and u['jalan']:
             K[u['sub']][KECIL[u['jenis']]] += 1
-    return A, {t: max(N[s], len(isi[t])) for t, s in sub.items()}, {t: dict(K[s]) for t, s in sub.items()}
+    return A, {t: len(isi[t]) for t in sub}, {t: dict(K[s]) for t, s in sub.items()}
 
 
 def main(path, gudang, mulai, armada=None):
