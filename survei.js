@@ -17,12 +17,12 @@ function poolsAll(){const ids=new Set(POOLS.map(p=>p[0]));Object.values(all()).f
   return{id,nm:poolLabel(id),pola:POLA_L[f.pola]||'–',kom:Array.isArray(f.komoditas)&&f.komoditas.length?f.komoditas.map(i=>KOM[+i-1]).filter(Boolean).join(', '):'–',plan:false}})}
 function poolBaru(){const ada=new Set(poolsAll().map(p=>p.id)),r=new Uint32Array(4);let id;do{crypto.getRandomValues(r);id='N'+[...r].map(x=>ALF[x%ALF.length]).join('')}while(ada.has(id));return id}
 /* arti kode pool: 3 huruf kota/kabupaten + nomor pool di sana, P1–P10 (daftar rencana), atau N + 4 huruf acak (dibuat di formulir) */
-const WIL={PTK:'Pontianak',IDM:'Indramayu',CRB:'Cirebon',BKS:'Bekasi',MJK:'Mojokerto'};
+const WIL={PTK:'Pontianak',IDM:'Indramayu',CRB:'Cirebon',BKS:'Bekasi',MJK:'Mojokerto',ABR:'Aceh Barat',AMB:'Ambon',ASH:'Asahan',BDG:'Bandung',BDL:'Bandar Lampung',BGO:'Bungo',BGR:'Bogor',BJR:'Banjar',BKL:'Bengkulu',BKT:'Bukittinggi',BLL:'Buleleng',BLS:'Bengkalis',BMS:'Banyumas',BNA:'Banda Aceh',BON:'Bone',BPN:'Balikpapan',BTM:'Batam',BWI:'Banyuwangi',CJR:'Cianjur',CLP:'Cilacap',DLS:'Deli Serdang',DPS:'Denpasar',END:'Ende',GRT:'Garut',GSK:'Gresik',GTO:'Gorontalo',HST:'Hulu Sungai Tengah',INH:'Indragiri Hulu',JKT:'Jakarta Timur',JKU:'Jakarta Utara',JMB:'Jambi',JMR:'Jember',KDR:'Kediri',KRO:'Karo',KTM:'Kutai Timur',LBB:'Labuhanbatu',LGS:'Langsa',LHT:'Lahat',LLG:'Lubuklinggau',LPT:'Lampung Timur',LPU:'Lampung Utara',LSM:'Lhokseumawe',MAD:'Madiun',MGL:'Magelang',MGR:'Manggarai',MKS:'Makassar',MLG:'Malang',MND:'Manado',MTR:'Mataram',OKI:'Ogan Komering Ilir',OKU:'Ogan Komering Ulu',PAL:'Palu',PBL:'Probolinggo',PDG:'Padang',PKL:'Pekalongan',PKU:'Pekanbaru',PLG:'Palembang',PLP:'Palopo',PMK:'Pamekasan',PMS:'Pematangsiantar',PRE:'Parepare',PRS:'Pringsewu',PSP:'Padangsidimpuan',PSR:'Pasuruan',PTI:'Pati',SBG:'Subang',SBL:'Sibolga',SDA:'Sidoarjo',SKB:'Sukabumi',SKH:'Sukoharjo',SLK:'Solok',SLM:'Sleman',SMD:'Samarinda',SMG:'Semarang',SRG:'Serang',STG:'Sintang',SUM:'Sumedang',TBN:'Tuban',TGL:'Tegal',TLB:'Tulang Bawang',TNG:'Tangerang',TSM:'Tasikmalaya',TTE:'Ternate'};
 window.svKode=function(id){const s=String(id||''),m=s.match(/^([A-Z]{3})(\d{1,2})$/),w=m&&(WIL[m[1]]||m[1]),rh='Kode dipakai sebagai pengganti nama, karena nama dan alamat perusahaan dirahasiakan.';
  return m?{pendek:`pool ke-${m[2]} di ${w}`,teks:`${rh} ${m[1]} = ${w}, ${m[2]} = pool ke-${m[2]} di sana. Nomor truk = kode pool + nomor urut, misalnya ${s}-001 adalah truk nomor 1 di pool ini.`}
  :/^P\d+$/.test(s)?{pendek:'pool rencana',teks:`${rh} P = pool dari daftar rencana survei, diikuti nomor urutnya. Nomor truk = kode pool + nomor urut, misalnya ${s}-001.`}
  :{pendek:'',teks:`${rh} Kode ini dibuat otomatis oleh formulir (N diikuti empat huruf atau angka acak). Nomor truk = kode pool + nomor urut, misalnya ${s}-001.`}};
-const KODE_T='Kode pool = 3 huruf kota/kabupaten + nomor pool di sana. '+Object.entries(WIL).map(([k,v])=>k+' = '+v).join(', ')+'. Contoh: BKS2 = pool ke-2 di Bekasi. Dipakai sebagai pengganti nama karena identitas perusahaan dirahasiakan.',KODE_K='Kode truk = kode pool + nomor urut, pengganti nomor polisi. Contoh: BKS2-001 = truk nomor 1 di pool BKS2.';
+const KODE_T='Kode pool = 3 huruf kota/kabupaten + nomor pool di sana. '+Object.entries(WIL).slice(0,5).map(([k,v])=>k+' = '+v).join(', ')+', dan seterusnya. Contoh: BKS2 = pool ke-2 di Bekasi. Dipakai sebagai pengganti nama karena identitas perusahaan dirahasiakan.',KODE_K='Kode truk = kode pool + nomor urut, pengganti nomor polisi. Contoh: BKS2-001 = truk nomor 1 di pool BKS2.';
 window.svKodeTeks=[KODE_T,KODE_K];
 window.svPools=()=>poolsAll().filter(p=>!p.plan).map(p=>[p.id,p.nm,p.pola,p.kom]);
 
@@ -49,7 +49,9 @@ const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(_){}},keepS
 /* Entri hasil impor rekap lapangan (D.SV) ikut dihitung; entri di server dan di perangkat menimpanya bila kodenya sama. */
 const SYS=()=>(typeof D!=='undefined'&&D&&D.SYS)||null;
 const IMP=()=>window.SV_TANPA_IMPOR?{}:(typeof D!=='undefined'&&D&&D.SV)||{};
-const all=()=>view||memo||(memo={...IMP(),...S,...L.dirty}),list=(k,pool)=>Object.values(all()).filter(r=>r.k===k&&r.data&&(!pool||r.pool===pool)),rec=(k,id)=>{const r=all()[k+':'+id];return r&&r.data?r.data:null};
+/* Hitungan seluruh survei disimpan selama datanya (all()) dan asumsinya (AS) sama; objek all() selalu diganti saat ada entri baru. */
+let CK={o:null};const sekali=(k,f)=>{const o=all(),as=JSON.stringify(typeof AS==='undefined'?0:AS);if(CK.o!==o||CK.as!==as)CK={o,as};return k in CK?CK[k]:(CK[k]=f())};
+const all=()=>view||memo||(memo={...IMP(),...S,...L.dirty}),list=(k,pool)=>{const g=sekali('list',()=>{const m={};Object.values(all()).forEach(r=>{if(r&&r.k&&r.data)(m[r.k]=m[r.k]||[]).push(r)});return m})[k]||[];return pool?g.filter(r=>r.pool===pool):g.slice()},rec=(k,id)=>{const r=all()[k+':'+id];return r&&r.data?r.data:null};
 function save(k,id,data){L.dirty[k+':'+id]={k,pool:id.split(/[-:]/)[0],id,ts:Date.now(),data};memo=null;keep();clearTimeout(tPush);tPush=setTimeout(push,TUNDA);refresh()}
 async function pull(){try{let r=await fetch(API,{headers:L.pin?{'x-pin':L.pin}:{},cache:'no-store'}),bad='';if(r.status===401){bad=(await r.json().catch(()=>({}))).error||'PIN salah';r=await fetch(API,{cache:'no-store'})}
   if(r.status===401&&location.protocol!=='file:'){location.reload();return}
@@ -83,7 +85,8 @@ function dayCalc(x,prevOdo){const w=[],o0=num(x.odo_awal),o1=num(x.odo_akhir);le
  return{km:x.status==='T'?0:kmDay,n,w,st,tp,liters,auto,T}}
 
 /* ---- kumpulan truk-hari untuk hasil ---- */
-function days(){const T2={};list('f2').forEach(r=>T2[r.id]=r.data);const D3=list('f3').map(r=>{const [truk,h]=r.id.split(':'),t=T2[truk]||{};return{pool:r.pool,truk,hari:+h,x:r.data,kelas:t.kelas||'',pola:t.pola||'',kom:t.komoditas||'',c:dayCalc(r.data)}});
+function days(){return sekali('days',hitungHari).slice()}
+function hitungHari(){const T2={};list('f2').forEach(r=>T2[r.id]=r.data);const D3=list('f3').map(r=>{const [truk,h]=r.id.split(':'),t=T2[truk]||{};return{pool:r.pool,truk,hari:+h,x:r.data,kelas:t.kelas||'',pola:t.pola||'',kom:t.komoditas||'',c:dayCalc(r.data)}});
  const by={};D3.forEach(d=>by[d.truk+':'+d.hari]=d);D3.forEach(d=>{const nx=by[d.truk+':'+(d.hari+1)],start=nx?(nx.c.st!=null?nx.c.st:(nx.c.T[0]&&nx.c.T[0].b)):(d.hari===7?tm(d.x.h8_berangkat):null);
   d.dwell=d.c.tp!=null&&start!=null&&d.x.status!=='T'?(start%1440+1440-d.c.tp):null;if(d.dwell!=null&&(d.dwell<=0||d.dwell>2000))d.dwell=null});return D3}
 window.svCount=function(){const th={},reg={};list('f3').forEach(r=>{if(!r.data.status||!r.data.tgl)return;const k=r.pool+'|'+r.data.tgl;th[k]=(th[k]||0)+1});list('f2').forEach(r=>reg[r.pool]=(reg[r.pool]||0)+1);return{th,reg}};
@@ -261,7 +264,7 @@ function akData(A,pool){const P=A.filter(d=>d.pool===pool);if(!P.length)return n
  const nT=(F&&F.n)||T2.length||truk.length,sk=truk.length?nT/truk.length:1,kvaS=truk.length?sk*sum(truk.map(t=>t.cls))/.95:null,need=J.map(d=>eH(d)/.9),pln=num(f.pln_va)?num(f.pln_va)/1000:null,
   cnt=(arr2,fn)=>{const c={};arr2.forEach(x=>{const k=fn(x);if(k)c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])},th=T2.map(t=>+t.tahun).filter(Boolean),tg=P.map(d=>d.x.tgl).filter(Boolean).sort();
  return{pool,lab:poolLabel(pool),prov:f.prov||'',kab:f.kab||'',kw:f.kawasan||'',ob:f.op_besar==='Y',pola:POLA4[f.pola]||'',kom:(Array.isArray(f.komoditas)?f.komoditas:[f.komoditas]).filter(Boolean).map(k=>KOM[+k-1]).filter(Boolean),
-  jamOp:f.jam_operasi||'',usaha:f.jenis_usaha||'',shift:f.shift||'',bebanKw:num(f.beban_kw),setuju:f.setuju||'',tglW:f.tgl||'',est:['log','diary','kirim','gps'].includes(f.jarak_est),estSrc:f.jarak_est||'',foto:Array.isArray(f.foto)?f.foto.filter(x=>x&&/^foto\/[\w.-]+\.jpg$/.test(x.f)):[],ruang:f.ruang_charger==='Y',rencana:f.rencana_ev==='Y',parkir:num(f.parkir_unit),armadaF1:sum([num(f.mdv_rigid),num(f.hdv_rigid),num(f.hdv_tt)])||null,hdvR:num(f.hdv_rigid),hdvT:num(f.hdv_tt),mdvR:num(f.mdv_rigid),
+  jamOp:f.jam_operasi||'',usaha:f.jenis_usaha||'',shift:f.shift||'',bebanKw:num(f.beban_kw),setuju:f.setuju||'',tglW:f.tgl||'',est:['log','diary','kirim','gps','tugas'].includes(f.jarak_est),estSrc:f.jarak_est||'',foto:Array.isArray(f.foto)?f.foto.filter(x=>x&&/^foto\/[\w.-]+\.jpg$/.test(x.f)):[],ruang:f.ruang_charger==='Y',rencana:f.rencana_ev==='Y',parkir:num(f.parkir_unit),armadaF1:sum([num(f.mdv_rigid),num(f.hdv_rigid),num(f.hdv_tt)])||null,hdvR:num(f.hdv_rigid),hdvT:num(f.hdv_tt),mdvR:num(f.mdv_rigid),
   nT,nF2:T2.length,nD:new Set(P.map(d=>d.truk)).size,lembar:P.length,tgl:tg.length?[tg[0],tg[tg.length-1]]:null,tglT:blnTeks(tg),qA:P.filter(d=>d.x.kualitas==='A').length,
   merek:cnt(T2,t=>String(t.merek||'').split(' ')[0]).slice(0,4),jenis:cnt(T2,t=>t.jenis==='T'?'Tractor + trailer':t.jenis==='R'?'Rigid':''),kap:cnt(T2,t=>t.kap),bodi:cnt(T2,t=>t.bodi),umur:th.length?new Date().getFullYear()-med(th):null,thMin:th.length?Math.min(...th):null,thMax:th.length?Math.max(...th):null,
   kmMed:med(km),kmAvg:avg(km),kmP90:q(km,.9),kmMax:km.length?Math.max(...km):null,jalan:su.length?su.filter(d=>d.x.status==='J').length/su.length:null,trip:J.length?med(J.map(d=>d.c.n).filter(Boolean)):null,kosong:tk>0?kmw('K')/tk:null,kml,kmlK,kmlJ,nKira:P.filter(d=>d.x.kira).length,
@@ -334,7 +337,8 @@ function akPane(A){A_AK=A;const ps=akPools(A);if(!ps.includes(akSel))akSel=ps[0]
  return `<div class="card pad ak" id="ak"><div class="aksel"><label>Pool <select id="ak-pool">${ps.map(p=>`<option value="${esc(p)}"${p===akSel?' selected':''}>${esc(p)} · ${esc(poolLabel(p))}</option>`).join('')}</select></label></div><div id="ak-b">${akHtml(akData(A,akSel))}</div></div>`}
 function akDraw(){const b=$('ak-b');if(b)b.innerHTML=akHtml(akData(A_AK,akSel))}
 /* ---- data Laporan Akhir (menu Unduh): capaian terhadap target RFP, statistik gabungan, dan analisa tiap pool ---- */
-window.svLaporan=function(){const A=days(),F1=list('f1'),F2=list('f2'),PD=akPools(A),P=PD.map(p=>akData(A,p)).filter(Boolean);
+window.svLaporan=()=>sekali('svLaporan',svLaporan_);
+function svLaporan_(){const A=days(),F1=list('f1'),F2=list('f2'),PD=akPools(A),P=PD.map(p=>akData(A,p)).filter(Boolean);
  const J=A.filter(d=>d.x.status==='J'&&d.c.km>0),km=J.map(d=>d.c.km),su=A.filter(d=>d.x.status),pk=A.filter(d=>d.x.parkir),dw=A.filter(d=>d.dwell!=null&&d.x.parkir==='A').map(d=>d.dwell/60),arr=A.filter(d=>d.c.tp!=null&&d.x.parkir==='A').map(d=>d.c.tp%1440),dep=J.filter(d=>d.c.st!=null).map(d=>d.c.st%1440);
  const sd=a=>{if(a.length<2)return null;const m=avg(a);return Math.sqrt(sum(a.map(v=>(v-m)*(v-m)))/(a.length-1))},st=a=>a.length?{n:a.length,avg:avg(a),med:med(a),sd:sd(a),min:Math.min(...a),max:Math.max(...a),q1:q(a,.25),q3:q(a,.75),p90:q(a,.9)}:null;
  const tr=A.flatMap(d=>d.c.T||[]),mu=tr.filter(t=>t.muat),kmw=k=>sum(mu.filter(t=>t.muat===k).map(t=>Math.max(t.d||0,0))),tk=kmw('K')+kmw('S')+kmw('P'),tg=A.map(d=>d.x.tgl).filter(Boolean).sort();
@@ -352,7 +356,8 @@ window.svLaporan=function(){const A=days(),F1=list('f1'),F2=list('f2'),PD=akPool
    E:sm('E'),Emx:sm('Emx'),kvaJ:sm('kvaJ'),kvaMx:sm('kvaMx'),kvaS:sm('kvaS'),kwPk:sm('kwPk'),fit,mix:Object.keys(mix).map(Number).sort((a,b)=>a-b).map(c=>[c,mix[c]]),nTruk:sum(P.map(a=>a.truk.length)),b300:sum(P.map(a=>a.b300)),nPendek:sum(P.map(a=>a.nPendek))},
   as:{kwh:AS.kwh,bat:AS.bat,kwhM:AS.kwhM,batM:AS.batM,...asTeks(F2.map(r=>r.data.kelas)),eff:.9,pf:.95},sys:S||null}};
 /* ---- layar alur: data per truk dan per pola operasi ---- */
-window.svTrukSemua=function(){const A=days(),f0={...flt};flt.kelas='';flt.pola='';let T;try{T=tkData(A)}finally{Object.assign(flt,f0)}const ak={};akPools(A).forEach(p=>{const a=akData(A,p);if(a)a.truk.forEach(t=>ak[t.id]=t)});
+window.svTrukSemua=()=>sekali('svTrukSemua',svTrukSemua_);
+function svTrukSemua_(){const A=days(),f0={...flt};flt.kelas='';flt.pola='';let T;try{T=tkData(A)}finally{Object.assign(flt,f0)}const ak={};akPools(A).forEach(p=>{const a=akData(A,p);if(a)a.truk.forEach(t=>ak[t.id]=t)});
  return T.map(t=>({id:t.id,pool:t.pool,polas:[...new Set(t.dy.map(d=>d.pola).filter(Boolean))],x:t.x,nJ:t.nJ,kmMed:t.km,kmMax:t.kmMax,ak:ak[t.id]||null,dy:t.dy.map(d=>{const R=(d.x.trips||[]).filter(r=>r&&(r.b||r.t||r.ke||r.odo));
   return{hari:d.hari,tgl:d.x.tgl,status:d.x.status,km:d.c.km,parkir:d.x.parkir,kira:d.x.kira||'',mulai:d.c.st,tiba:d.c.tp,x:d.x,lit:d.c.liters||0,trips:R.map((r,i)=>{const c=d.c.T[i]||{};return{b:r.b||'',t:r.t||'',m0:c.b??null,m1:c.t??null,lama:c.lama||0,k:+r.keg||0,dari:r.dari||'',ke:r.ke||'',keg:KEG[(+r.keg||0)-1]||'',tol:r.tol==='Y'||r.tol==='T'?r.tol:'',ruas:r.ruas||'',km:c.d??null,odo:r.odo??'',muat:r.muat||'',bbm:r.bbm??'',cat:r.cat||''}})}})}))};
 window.svPola=function(){const A=days(),sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,v)=>x+(v-m)*(v-m),0)/(a.length-1))},av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
