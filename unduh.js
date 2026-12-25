@@ -579,7 +579,10 @@ table{border-collapse:collapse;width:100%;font-size:10pt;line-height:1.3;border-
 async function laporanCetak(){const w=window.open('','_blank');if(w)w.document.write('<p style="font:16px system-ui;padding:24px">Menyiapkan laporan…</p>');await window.GB.siapGambar();const h=laporanHTML(),bl=new Blob([h],{type:'text/html;charset=utf-8'});if(w)w.location.replace(URL.createObjectURL(bl));else simpan('laporan-akhir-pantau-hdv.html',bl);return bl}
 
 /* ---------- Presentasi (.pptx, 16:9): dibangkitkan dari basis data yang sama dengan Laporan Akhir ---------- */
-async function presentasi(o){await window.GB.siapGambar();const {B,L,G,HT}=laporanIsi(o),C=L.cap,T=L.target,A=L.all,P=L.P,ada=!!(A.km&&A.km.n),tgl=tglP(L.tgl);
+async function presentasi(o){await window.GB.siapGambar();const {B,L,G,HT}=laporanIsi(o);
+ /* catatan truk cadangan dan sampel pelabuhan hanya ditampilkan di laporan, tidak di slide */
+ B.forEach(b=>{if(b.note)b.note=b.note.replace(/ ?\S+ truk (cadangan )?tidak memiliki catatan perjalanan, sehingga tidak ikut dinilai\.|Kategori pelabuhan baru diwakili .+ gambaran awal\./g,'')});
+ const C=L.cap,T=L.target,A=L.all,P=L.P,ada=!!(A.km&&A.km.n),tgl=tglP(L.tgl);
  const E=v=>Math.round(v*914400),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
  const polos=t=>String(t??'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1'),HIJAU='24569A',GELAP='231F20',ABU='5B6B79',MUDA='EEF4FA';
  const lepas=(h,n)=>{const i=B.findIndex(b=>b.t==='h2'&&b.x.startsWith(h));if(i<0)return[];const o=[];for(let j=i+1;j<B.length&&!/h1|h2/.test(B[j].t);j++)if(B[j].t==='ol'||B[j].t==='ul')o.push(...B[j].it);return o.slice(0,n||6).map(polos)};
@@ -632,7 +635,7 @@ async function presentasi(o){await window.GB.siapGambar();const {B,L,G,HT}=lapor
  tb('Gardu distribusi terdekat','Jarak gardu distribusi',[4,1.4,2,2.4,2.4,2.2],14);
  tb('Jumlah truk listrik yang tertampung','Daya tampung gardu distribusi',[2.2,1.6,1.6,1.7,1.7,1.7,1.7],14);
  tb('Sisa daya gardu distribusi','Sisa daya gardu distribusi',[4,1.6,1.4,2,1.6,2],15);
- tb('Kecukupan gardu distribusi','Kecukupan gardu distribusi',[2.6,5.6,1.6,1.4,2.2],15,'Memakai beban gardu PLN di sekitar pool bila tersedia, selain itu acuan 100–250 kVA. Gardu yang benar-benar melayani pool perlu dikonfirmasi ke PLN.');
+ tb('Kecukupan gardu distribusi','Kecukupan gardu distribusi',[2.6,5.6,1.6,1.4,2.2],15,'Memakai beban gardu PLN di sekitar pool bila tersedia, selain itu acuan 100–250 kVA.');
  tb('Beban gardu distribusi di sekitar pool','Gardu distribusi di sekitar pool',[1.3,1.4,1.6,1.6,1.7,1.7,1.8,2.2],11);
  tb('Sisa daya penyulang 20 kV','Sambungan tegangan menengah 20 kV',[1.6,2.6,2,2.2,2.4,2.4],13);
  tb('Sisa daya gardu induk di sistem Jakarta','Gardu induk sistem Jakarta',[3.6,1.8,2,2.2,2.4,2],14);
